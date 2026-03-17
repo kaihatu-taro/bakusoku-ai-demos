@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>その他なんでもデモ | 爆速AI開発ツール</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#00d4ff;--accent2:#7c3aed;--bg-dark:#0a0e1a;--bg-card:#141828;--bg-card2:#1a1f35;--border-color:#2a2f45;--gradient-1:linear-gradient(135deg,#00d4ff,#7c3aed);--gradient-ume:linear-gradient(135deg,#22c55e,#16a34a);--gradient-take:linear-gradient(135deg,#3b82f6,#6366f1);--gradient-matsu:linear-gradient(135deg,#f59e0b,#ef4444)}
+*{font-family:'Noto Sans JP',sans-serif}
+body{background:var(--bg-dark);color:#e2e8f0;min-height:100vh}
+.demo-header{background:linear-gradient(135deg,#0a0e1a 0%,#1a1040 50%,#0a1628 100%);border-bottom:1px solid var(--border-color);padding:1.5rem 0}
+.demo-header h1{font-size:1.5rem;font-weight:900;background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-pills .nav-link{color:#94a3b8;border:1px solid transparent;border-radius:12px;padding:.6rem 1.5rem;font-weight:700;transition:all .3s}
+.nav-pills .nav-link.active.ume{background:var(--gradient-ume);color:#fff}.nav-pills .nav-link.active.take{background:var(--gradient-take);color:#fff}.nav-pills .nav-link.active.matsu{background:var(--gradient-matsu);color:#fff}
+.nav-pills .nav-link:not(.active):hover{border-color:#475569;color:#e2e8f0}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px}
+.glow-border{border:1px solid rgba(0,212,255,.3);box-shadow:0 0 20px rgba(0,212,255,.1)}
+.ai-badge{background:linear-gradient(135deg,#7c3aed,#ec4899);padding:2px 8px;border-radius:8px;font-size:.7rem;font-weight:700;color:#fff}
+.btn-accent{background:var(--gradient-1);border:none;color:#fff;font-weight:700;border-radius:10px}.btn-accent:hover{opacity:.9;color:#fff}
+.hearing-step{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1rem;margin-bottom:.75rem;transition:all .3s}
+.hearing-step.active-step{border-color:var(--accent);box-shadow:0 0 15px rgba(0,212,255,.15)}
+.hearing-step.completed{border-color:#22c55e;opacity:.7}
+.feature-check{padding:.4rem .75rem;border-radius:8px;margin-bottom:.25rem;font-size:.85rem;transition:all .2s;cursor:pointer;border:1px solid transparent}
+.feature-check:hover{background:rgba(0,212,255,.05)}
+.feature-check.checked{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3)}
+.proposal-section{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1rem;margin-bottom:.75rem}
+.mockup-frame{background:var(--bg-dark);border:2px solid var(--border-color);border-radius:12px;padding:.5rem;position:relative}
+.mockup-topbar{background:var(--bg-card2);border-radius:8px 8px 0 0;padding:.5rem 1rem;display:flex;gap:.25rem;align-items:center}
+.mockup-dot{width:8px;height:8px;border-radius:50%}
+.mockup-content{padding:1rem;min-height:200px}
+.workflow-node{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:10px;padding:.75rem;text-align:center;font-size:.8rem;cursor:move;transition:all .2s}
+.workflow-node:hover{border-color:var(--accent);transform:scale(1.02)}
+.workflow-node.trigger{border-color:#22c55e}.workflow-node.action{border-color:#3b82f6}.workflow-node.condition{border-color:#f59e0b}.workflow-node.end{border-color:#ef4444}
+.integration-card{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1rem;text-align:center;transition:all .3s}
+.integration-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.chat-container{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;max-height:350px;overflow-y:auto;padding:1rem}
+.chat-msg{margin-bottom:.75rem;display:flex;gap:.5rem}
+.chat-msg.user{flex-direction:row-reverse}
+.chat-bubble{background:var(--bg-dark);border:1px solid var(--border-color);border-radius:12px;padding:.5rem .75rem;max-width:80%;font-size:.85rem}
+.chat-msg.user .chat-bubble{background:rgba(0,212,255,.1);border-color:rgba(0,212,255,.3)}
+.chat-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#fff;flex-shrink:0}
+.ai-feature-card{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1rem;height:100%;transition:all .3s}
+.ai-feature-card:hover{border-color:var(--accent2);transform:translateY(-2px)}
+.ai-feature-card .icon{font-size:2rem;margin-bottom:.5rem}
+.price-highlight{font-size:1.5rem;font-weight:900;background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.req-category{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1rem;margin-bottom:.75rem}
+.req-item{display:flex;align-items:center;gap:.5rem;padding:.3rem 0;font-size:.85rem}
+.req-item input[type="checkbox"]{accent-color:var(--accent)}
+.estimate-row{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.9rem}
+.flow-connector{text-align:center;color:var(--accent);padding:.25rem 0}
+</style>
+</head>
+<body>
+<div class="demo-header">
+<div class="container">
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+<div><a href="../index.html" class="text-decoration-none text-secondary me-3"><i class="bi bi-arrow-left"></i> 戻る</a><h1 class="d-inline-block mb-0">その他なんでも</h1></div>
+<div class="d-flex align-items-center gap-2"><span class="ai-badge"><i class="bi bi-stars"></i> AI搭載</span><span class="text-secondary small">デモ #12</span></div>
+</div>
+</div>
+</div>
+
+<div class="container-fluid py-3">
+<ul class="nav nav-pills justify-content-center gap-2 mb-4" id="tierTabs">
+<li class="nav-item"><button class="nav-link ume active" data-tier="ume" onclick="switchTier('ume')"><i class="bi bi-flower1 me-1"></i>梅ライト</button></li>
+<li class="nav-item"><button class="nav-link take" data-tier="take" onclick="switchTier('take')"><i class="bi bi-tree me-1"></i>竹スタンダード</button></li>
+<li class="nav-item"><button class="nav-link matsu" data-tier="matsu" onclick="switchTier('matsu')"><i class="bi bi-gem me-1"></i>松プレミアム</button></li>
+</ul>
+
+<!-- ===== 梅ライト ===== -->
+<div class="tier-content" id="tier-ume">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-6">
+<h5 class="mb-3"><i class="bi bi-chat-left-text me-2 text-info"></i>ヒアリングフォーム</h5>
+<div id="hearingForm">
+<div class="hearing-step active-step" id="step1">
+<div class="d-flex justify-content-between align-items-center mb-2"><h6 class="mb-0 small"><span class="badge bg-info me-1">1</span>事業内容</h6><span class="badge bg-info">回答中</span></div>
+<div class="mb-2"><label class="form-label small">会社名</label><input type="text" class="form-control form-control-sm bg-dark border-secondary text-light" placeholder="例: 株式会社SMILE70" id="companyName"></div>
+<div class="mb-2"><label class="form-label small">業種</label>
+<select class="form-select form-select-sm bg-dark border-secondary text-light" id="industrySelect">
+<option value="">選択してください</option><option>製造業（機械）</option><option>製造業（電子）</option><option>製造業（食品）</option><option>建設業</option><option>小売業</option><option>サービス業</option><option>IT・情報通信</option><option>その他</option>
+</select></div>
+<div class="mb-2"><label class="form-label small">従業員数</label>
+<select class="form-select form-select-sm bg-dark border-secondary text-light" id="employeeCount">
+<option value="">選択してください</option><option>1〜10名</option><option>11〜50名</option><option>51〜100名</option><option>101〜300名</option><option>301名以上</option>
+</select></div>
+<button class="btn btn-accent btn-sm" onclick="nextStep(1)">次へ <i class="bi bi-arrow-right"></i></button>
+</div>
+<div class="hearing-step" id="step2">
+<div class="d-flex justify-content-between align-items-center mb-2"><h6 class="mb-0 small"><span class="badge bg-secondary me-1">2</span>課題・要望</h6><span class="badge bg-secondary">未回答</span></div>
+<div class="mb-2"><label class="form-label small">現在の課題（複数選択可）</label>
+<div class="d-flex flex-wrap gap-1" id="challenges">
+<span class="segment-chip" onclick="toggleChip(this)">業務効率化</span>
+<span class="segment-chip" onclick="toggleChip(this)">顧客管理</span>
+<span class="segment-chip" onclick="toggleChip(this)">在庫管理</span>
+<span class="segment-chip" onclick="toggleChip(this)">売上分析</span>
+<span class="segment-chip" onclick="toggleChip(this)">社内コミュニケーション</span>
+<span class="segment-chip" onclick="toggleChip(this)">ペーパーレス化</span>
+<span class="segment-chip" onclick="toggleChip(this)">人材管理</span>
+</div></div>
+<div class="mb-2"><label class="form-label small">具体的なご要望</label><textarea class="form-control form-control-sm bg-dark border-secondary text-light" rows="3" placeholder="例: 生産管理と在庫管理を連携させたい..." id="requestDetail"></textarea></div>
+<button class="btn btn-accent btn-sm" onclick="nextStep(2)">次へ <i class="bi bi-arrow-right"></i></button>
+</div>
+<div class="hearing-step" id="step3">
+<div class="d-flex justify-content-between align-items-center mb-2"><h6 class="mb-0 small"><span class="badge bg-secondary me-1">3</span>ご予算・納期</h6><span class="badge bg-secondary">未回答</span></div>
+<div class="mb-2"><label class="form-label small">ご予算</label>
+<select class="form-select form-select-sm bg-dark border-secondary text-light" id="budgetSelect">
+<option value="">選択してください</option><option>〜50万円</option><option>50〜100万円</option><option>100〜300万円</option><option>300万円以上</option><option>要相談</option>
+</select></div>
+<div class="mb-2"><label class="form-label small">希望納期</label>
+<select class="form-select form-select-sm bg-dark border-secondary text-light" id="deadlineSelect">
+<option value="">選択してください</option><option>1ヶ月以内</option><option>2〜3ヶ月</option><option>半年以内</option><option>急ぎではない</option>
+</select></div>
+<button class="btn btn-accent btn-sm" onclick="generateProposal()"><i class="bi bi-magic me-1"></i>提案書を生成</button>
+</div>
+</div>
+</div>
+<div class="col-lg-6">
+<h5 class="mb-3"><i class="bi bi-file-earmark-text me-2 text-info"></i>テンプレート提案プレビュー</h5>
+<div id="proposalPreview" class="card p-3">
+<div class="text-center text-secondary py-4"><i class="bi bi-arrow-left-circle d-block mb-2" style="font-size:2rem"></i><p class="small">ヒアリングフォームに回答すると<br>AIが最適な提案書を生成します</p></div>
+</div>
+
+<h5 class="mt-3 mb-3"><i class="bi bi-list-check me-2 text-info"></i>基本機能チェックリスト</h5>
+<div class="card p-3">
+<div class="feature-check checked" onclick="toggleFeature(this)"><i class="bi bi-check-circle-fill text-success me-2"></i>レスポンシブデザイン</div>
+<div class="feature-check checked" onclick="toggleFeature(this)"><i class="bi bi-check-circle-fill text-success me-2"></i>ユーザー認証</div>
+<div class="feature-check checked" onclick="toggleFeature(this)"><i class="bi bi-check-circle-fill text-success me-2"></i>データベース連携</div>
+<div class="feature-check" onclick="toggleFeature(this)"><i class="bi bi-circle text-secondary me-2"></i>メール通知</div>
+<div class="feature-check" onclick="toggleFeature(this)"><i class="bi bi-circle text-secondary me-2"></i>CSV出力</div>
+<div class="feature-check" onclick="toggleFeature(this)"><i class="bi bi-circle text-secondary me-2"></i>ダッシュボード</div>
+</div>
+
+<h5 class="mt-3 mb-3"><i class="bi bi-stars me-2 text-info"></i>AI機能デモ</h5>
+<div class="card p-3 glow-border">
+<h6 class="small mb-2"><span class="ai-badge me-1"><i class="bi bi-stars"></i></span>AI要約機能</h6>
+<textarea class="form-control form-control-sm bg-dark border-secondary text-light mb-2" rows="3" placeholder="長い文章を入力してください..." id="aiSummaryInput">本日の生産実績について報告いたします。MC-5000の生産台数は計画比105%の21台を達成しました。品質面では不良率0.2%と目標の0.5%を大幅に下回りました。一方、TL-200については部品供給の遅延により計画比85%の17台に留まりました。来週以降の部品調達について仕入先と調整中です。また、新規受注のCNC-800については治具の設計が完了し、来月から量産開始予定です。</textarea>
+<button class="btn btn-outline-info btn-sm" onclick="aiSummarize()"><i class="bi bi-magic me-1"></i>AIで要約</button>
+<div id="aiSummaryResult" class="mt-2"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ===== 竹スタンダード ===== -->
+<div class="tier-content" id="tier-take" style="display:none">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-7">
+<h5 class="mb-3"><i class="bi bi-palette me-2 text-info"></i>オリジナルデザイン提案</h5>
+<div class="mockup-frame mb-3">
+<div class="mockup-topbar">
+<div class="mockup-dot" style="background:#ef4444"></div>
+<div class="mockup-dot" style="background:#f59e0b"></div>
+<div class="mockup-dot" style="background:#22c55e"></div>
+<span class="ms-2 small text-secondary">production-management.example.co.jp</span>
+</div>
+<div class="mockup-content">
+<div class="d-flex justify-content-between align-items-center mb-3">
+<h6 class="mb-0" style="color:var(--accent)"><i class="bi bi-gear-wide-connected me-1"></i>生産管理システム</h6>
+<div class="d-flex gap-1"><span class="badge bg-success">稼働中</span><span class="badge bg-info">リアルタイム</span></div>
+</div>
+<div class="row g-2 mb-3">
+<div class="col-3"><div class="bg-dark rounded p-2 text-center"><small class="text-secondary d-block">今日の生産</small><strong class="text-success">156台</strong></div></div>
+<div class="col-3"><div class="bg-dark rounded p-2 text-center"><small class="text-secondary d-block">計画達成率</small><strong class="text-info">103%</strong></div></div>
+<div class="col-3"><div class="bg-dark rounded p-2 text-center"><small class="text-secondary d-block">不良率</small><strong class="text-warning">0.3%</strong></div></div>
+<div class="col-3"><div class="bg-dark rounded p-2 text-center"><small class="text-secondary d-block">稼働率</small><strong style="color:var(--accent)">94%</strong></div></div>
+</div>
+<div class="bg-dark rounded p-2 mb-2">
+<div class="d-flex justify-content-between small mb-1"><span>MC-5000</span><span class="text-success">21/20台 (105%)</span></div>
+<div class="progress" style="height:6px"><div class="progress-bar bg-success" style="width:100%"></div></div>
+</div>
+<div class="bg-dark rounded p-2 mb-2">
+<div class="d-flex justify-content-between small mb-1"><span>TL-200</span><span class="text-warning">17/20台 (85%)</span></div>
+<div class="progress" style="height:6px"><div class="progress-bar bg-warning" style="width:85%"></div></div>
+</div>
+<div class="bg-dark rounded p-2">
+<div class="d-flex justify-content-between small mb-1"><span>CNC-800</span><span class="text-info">準備中</span></div>
+<div class="progress" style="height:6px"><div class="progress-bar bg-info" style="width:20%"></div></div>
+</div>
+</div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-gear me-2 text-info"></i>中級機能ショーケース</h5>
+<div class="row g-3 mb-3">
+<div class="col-md-6"><div class="card p-3 h-100"><i class="bi bi-graph-up text-info d-block mb-2" style="font-size:1.5rem"></i><strong class="small d-block mb-1">売上分析ダッシュボード</strong><small class="text-secondary">リアルタイムで売上データを可視化。前年比・目標比の自動計算</small></div></div>
+<div class="col-md-6"><div class="card p-3 h-100"><i class="bi bi-box-seam text-success d-block mb-2" style="font-size:1.5rem"></i><strong class="small d-block mb-1">在庫管理・発注アラート</strong><small class="text-secondary">在庫が閾値を下回ると自動通知。発注書の自動生成</small></div></div>
+<div class="col-md-6"><div class="card p-3 h-100"><i class="bi bi-calendar-check text-warning d-block mb-2" style="font-size:1.5rem"></i><strong class="small d-block mb-1">生産スケジューラ</strong><small class="text-secondary">ガントチャート形式で生産計画を管理。ドラッグ&ドロップ対応</small></div></div>
+<div class="col-md-6"><div class="card p-3 h-100"><i class="bi bi-file-earmark-bar-graph text-danger d-block mb-2" style="font-size:1.5rem"></i><strong class="small d-block mb-1">帳票・レポート出力</strong><small class="text-secondary">PDF/Excel形式で各種帳票を自動生成。カスタムテンプレート対応</small></div></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-plug me-2 text-info"></i>外部連携デモ（1サービス）</h5>
+<div class="card p-3">
+<div class="d-flex align-items-center gap-3 mb-2">
+<i class="bi bi-line" style="font-size:2rem;color:#06c755"></i>
+<div><strong class="small">LINE通知連携</strong><br><small class="text-secondary">生産異常・在庫アラートをLINEに即時通知</small></div>
+<span class="badge bg-success ms-auto">接続済み</span>
+</div>
+<div class="bg-dark rounded p-2">
+<small class="text-secondary d-block mb-1">通知プレビュー:</small>
+<div class="d-flex gap-2 align-items-start">
+<div class="rounded-circle bg-success d-flex align-items-center justify-content-center" style="width:28px;height:28px;min-width:28px"><i class="bi bi-exclamation-triangle text-white" style="font-size:.8rem"></i></div>
+<div class="bg-dark rounded p-2 small" style="border:1px solid #22c55e">
+<strong class="text-warning">[在庫アラート]</strong><br>
+TL-200用ボールベアリング<br>残数: <span class="text-danger fw-bold">12個</span>（閾値: 20個）<br>
+<small class="text-secondary">推奨: 100個発注</small>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-lg-5">
+<h5 class="mb-3"><i class="bi bi-sliders me-2 text-info"></i>管理パネル</h5>
+<div class="card p-3 mb-3">
+<div class="row g-2 text-center mb-3">
+<div class="col-4"><div class="bg-dark rounded p-2"><h5 class="text-info mb-0">12</h5><small class="text-secondary">機能数</small></div></div>
+<div class="col-4"><div class="bg-dark rounded p-2"><h5 class="text-success mb-0">24</h5><small class="text-secondary">ユーザー</small></div></div>
+<div class="col-4"><div class="bg-dark rounded p-2"><h5 class="text-warning mb-0">1</h5><small class="text-secondary">外部連携</small></div></div>
+</div>
+<div class="d-flex justify-content-between small py-2 border-bottom" style="border-color:var(--border-color)!important"><span>システムバージョン</span><span class="text-info">v2.1.0</span></div>
+<div class="d-flex justify-content-between small py-2 border-bottom" style="border-color:var(--border-color)!important"><span>最終バックアップ</span><span class="text-success">2026/03/17 06:00</span></div>
+<div class="d-flex justify-content-between small py-2"><span>ディスク使用量</span><span class="text-warning">2.4GB / 10GB</span></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-stars me-2 text-info"></i>AI機能デモ（2-3種類）</h5>
+<div class="row g-3">
+<div class="col-12"><div class="ai-feature-card"><div class="icon text-info"><i class="bi bi-translate"></i></div><strong class="small d-block mb-1">AI自動翻訳</strong><small class="text-secondary d-block mb-2">技術文書を自動で多言語翻訳</small><input class="form-control form-control-sm bg-dark border-secondary text-light mb-1" value="加工精度が従来比10倍向上しました" id="translateInput"><button class="btn btn-outline-info btn-sm" onclick="aiTranslate()"><i class="bi bi-magic me-1"></i>翻訳</button><div id="translateResult" class="mt-1"></div></div></div>
+<div class="col-12"><div class="ai-feature-card"><div class="icon text-warning"><i class="bi bi-lightbulb"></i></div><strong class="small d-block mb-1">AI需要予測</strong><small class="text-secondary d-block mb-2">過去の受注データからAIが需要を予測</small><button class="btn btn-outline-warning btn-sm" onclick="aiPredict()"><i class="bi bi-graph-up me-1"></i>予測実行</button><div id="predictResult" class="mt-1"></div></div></div>
+<div class="col-12"><div class="ai-feature-card"><div class="icon" style="color:#ec4899"><i class="bi bi-chat-dots"></i></div><strong class="small d-block mb-1">AIチャットアシスタント</strong><small class="text-secondary d-block mb-2">業務に関する質問にAIが回答</small><div class="d-flex gap-1"><input class="form-control form-control-sm bg-dark border-secondary text-light" placeholder="質問を入力..." id="chatInput"><button class="btn btn-outline-info btn-sm" onclick="aiChat()"><i class="bi bi-send"></i></button></div><div id="chatResult" class="mt-1"></div></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ===== 松プレミアム ===== -->
+<div class="tier-content" id="tier-matsu" style="display:none">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-7">
+<h5 class="mb-3"><i class="bi bi-wrench-adjustable me-2 text-info"></i>フルカスタム提案ビルダー</h5>
+<div class="card p-3 mb-3">
+<p class="small text-secondary mb-3">必要な機能を選択すると、AIが最適な構成と見積りを自動生成します</p>
+<div class="req-category">
+<h6 class="small mb-2"><i class="bi bi-database me-2 text-info"></i>基本システム</h6>
+<div class="req-item"><input type="checkbox" checked onchange="updateEstimate()"><span>ユーザー認証・権限管理</span><span class="ms-auto badge bg-success">標準</span></div>
+<div class="req-item"><input type="checkbox" checked onchange="updateEstimate()"><span>ダッシュボード</span><span class="ms-auto badge bg-success">標準</span></div>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>マルチテナント対応</span><span class="ms-auto badge bg-info">オプション</span></div>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>多言語対応（日/英/中）</span><span class="ms-auto badge bg-info">オプション</span></div>
+</div>
+<div class="req-category">
+<h6 class="small mb-2"><i class="bi bi-gear me-2 text-warning"></i>業務機能</h6>
+<div class="req-item"><input type="checkbox" checked onchange="updateEstimate()"><span>生産管理</span><span class="ms-auto badge bg-success">標準</span></div>
+<div class="req-item"><input type="checkbox" checked onchange="updateEstimate()"><span>在庫管理</span><span class="ms-auto badge bg-success">標準</span></div>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>品質管理（ISO対応）</span><span class="ms-auto badge bg-info">オプション</span></div>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>設備保全管理</span><span class="ms-auto badge bg-info">オプション</span></div>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>原価計算</span><span class="ms-auto badge bg-warning text-dark">高度</span></div>
+</div>
+<div class="req-category">
+<h6 class="small mb-2"><i class="bi bi-plug me-2 text-danger"></i>外部連携</h6>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>基幹システム連携</span><span class="ms-auto badge bg-warning text-dark">高度</span></div>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>会計ソフト連携</span><span class="ms-auto badge bg-info">オプション</span></div>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>IoTセンサー連携</span><span class="ms-auto badge bg-danger">プレミアム</span></div>
+</div>
+<div class="req-category">
+<h6 class="small mb-2"><i class="bi bi-stars me-2" style="color:#7c3aed"></i>AI機能</h6>
+<div class="req-item"><input type="checkbox" checked onchange="updateEstimate()"><span>AI予知保全</span><span class="ms-auto badge bg-info">オプション</span></div>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>AI需要予測</span><span class="ms-auto badge bg-info">オプション</span></div>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>AI画像検査</span><span class="ms-auto badge bg-danger">プレミアム</span></div>
+<div class="req-item"><input type="checkbox" onchange="updateEstimate()"><span>AI自然言語レポート</span><span class="ms-auto badge bg-warning text-dark">高度</span></div>
+</div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-diagram-2 me-2 text-info"></i>ビジネスロジック ワークフローエディタ</h5>
+<div class="card p-3 mb-3">
+<div class="d-flex gap-2 mb-3 flex-wrap">
+<div class="workflow-node trigger"><i class="bi bi-play-circle me-1"></i>トリガー</div>
+<div class="flow-connector"><i class="bi bi-arrow-right"></i></div>
+<div class="workflow-node condition"><i class="bi bi-question-circle me-1"></i>条件分岐</div>
+<div class="flow-connector"><i class="bi bi-arrow-right"></i></div>
+<div class="workflow-node action"><i class="bi bi-lightning me-1"></i>アクション</div>
+<div class="flow-connector"><i class="bi bi-arrow-right"></i></div>
+<div class="workflow-node end"><i class="bi bi-stop-circle me-1"></i>完了</div>
+</div>
+<div class="bg-dark rounded p-3">
+<h6 class="small text-info mb-2">サンプル: 在庫不足自動発注フロー</h6>
+<div class="d-flex flex-column align-items-center">
+<div class="workflow-node trigger w-75 mb-1"><i class="bi bi-clock me-1"></i>毎日9:00に在庫チェック</div>
+<div class="flow-connector"><i class="bi bi-arrow-down"></i></div>
+<div class="workflow-node condition w-75 mb-1"><i class="bi bi-question-circle me-1"></i>在庫数 < 閾値？</div>
+<div class="d-flex gap-3 w-75">
+<div class="flex-fill text-center">
+<small class="text-success">YES</small>
+<div class="flow-connector"><i class="bi bi-arrow-down"></i></div>
+<div class="workflow-node action mb-1"><i class="bi bi-envelope me-1"></i>発注書自動生成<br>→ 仕入先へメール</div>
+<div class="flow-connector"><i class="bi bi-arrow-down"></i></div>
+<div class="workflow-node action"><i class="bi bi-bell me-1"></i>担当者へLINE通知</div>
+</div>
+<div class="flex-fill text-center">
+<small class="text-danger">NO</small>
+<div class="flow-connector"><i class="bi bi-arrow-down"></i></div>
+<div class="workflow-node end"><i class="bi bi-check-circle me-1"></i>正常終了<br>ログ記録</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-lg-5">
+<h5 class="mb-3"><i class="bi bi-calculator me-2 text-info"></i>自動見積り</h5>
+<div class="card p-3 mb-3" id="estimateCard">
+<div class="text-center mb-3">
+<small class="text-secondary">概算見積り金額</small>
+<div class="price-highlight" id="totalEstimate">¥1,850,000</div>
+<small class="text-secondary">（税抜）開発期間: 約2.5ヶ月</small>
+</div>
+<div class="estimate-row"><span>基本システム</span><span class="text-info" id="est-base">¥500,000</span></div>
+<div class="estimate-row"><span>業務機能</span><span class="text-info" id="est-biz">¥600,000</span></div>
+<div class="estimate-row"><span>外部連携</span><span class="text-info" id="est-ext">¥0</span></div>
+<div class="estimate-row"><span>AI機能</span><span class="text-info" id="est-ai">¥300,000</span></div>
+<div class="estimate-row fw-bold border-top mt-2 pt-2" style="border-color:var(--accent)!important"><span>合計</span><span class="text-success" id="est-total">¥1,400,000</span></div>
+<div class="estimate-row"><span>月額保守費</span><span class="text-warning" id="est-monthly">¥30,000/月</span></div>
+<button class="btn btn-accent w-100 mt-3" onclick="alert('提案書PDFを生成しました（デモ）')"><i class="bi bi-file-earmark-pdf me-1"></i>提案書PDFを生成</button>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-link-45deg me-2 text-info"></i>複数システム連携</h5>
+<div class="row g-2 mb-3">
+<div class="col-4"><div class="integration-card"><i class="bi bi-database text-info d-block mb-1" style="font-size:1.5rem"></i><small>基幹</small><br><span class="badge bg-success" style="font-size:.6rem">接続</span></div></div>
+<div class="col-4"><div class="integration-card"><i class="bi bi-calculator text-warning d-block mb-1" style="font-size:1.5rem"></i><small>会計</small><br><span class="badge bg-success" style="font-size:.6rem">接続</span></div></div>
+<div class="col-4"><div class="integration-card"><i class="bi bi-cpu text-danger d-block mb-1" style="font-size:1.5rem"></i><small>IoT</small><br><span class="badge bg-success" style="font-size:.6rem">接続</span></div></div>
+<div class="col-4"><div class="integration-card"><i class="bi bi-people text-success d-block mb-1" style="font-size:1.5rem"></i><small>CRM</small><br><span class="badge bg-success" style="font-size:.6rem">接続</span></div></div>
+<div class="col-4"><div class="integration-card"><i class="bi bi-envelope text-primary d-block mb-1" style="font-size:1.5rem"></i><small>メール</small><br><span class="badge bg-success" style="font-size:.6rem">接続</span></div></div>
+<div class="col-4"><div class="integration-card"><i class="bi bi-chat-dots d-block mb-1" style="font-size:1.5rem;color:#06c755"></i><small>LINE</small><br><span class="badge bg-success" style="font-size:.6rem">接続</span></div></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-headset me-2 text-info"></i>専属サポートチャット</h5>
+<div class="chat-container mb-3" id="supportChat">
+<div class="chat-msg"><div class="chat-avatar" style="background:var(--gradient-1)">S</div><div class="chat-bubble">こんにちは！専属サポートチームです。ご質問やご要望がありましたら、いつでもお気軽にどうぞ。</div></div>
+<div class="chat-msg user"><div class="chat-avatar" style="background:linear-gradient(135deg,#22c55e,#16a34a)">お</div><div class="chat-bubble">在庫管理の閾値を品目ごとに設定できますか？</div></div>
+<div class="chat-msg"><div class="chat-avatar" style="background:var(--gradient-1)">S</div><div class="chat-bubble">はい、可能です！品目マスタの「自動発注設定」から、品目ごとに最小在庫数・発注点・発注単位を個別設定できます。設定方法をお伝えしましょうか？</div></div>
+</div>
+<div class="d-flex gap-2">
+<input type="text" class="form-control form-control-sm bg-dark border-secondary text-light" placeholder="メッセージを入力..." id="supportInput">
+<button class="btn btn-accent btn-sm" onclick="sendSupportMsg()"><i class="bi bi-send"></i></button>
+</div>
+
+<h5 class="mt-3 mb-3"><i class="bi bi-stars me-2 text-info"></i>全AI機能ショーケース</h5>
+<div class="row g-2">
+<div class="col-6"><div class="ai-feature-card p-2"><i class="bi bi-eye text-info d-block mb-1"></i><strong style="font-size:.75rem">AI画像検査</strong></div></div>
+<div class="col-6"><div class="ai-feature-card p-2"><i class="bi bi-graph-up-arrow text-success d-block mb-1"></i><strong style="font-size:.75rem">AI需要予測</strong></div></div>
+<div class="col-6"><div class="ai-feature-card p-2"><i class="bi bi-wrench text-warning d-block mb-1"></i><strong style="font-size:.75rem">AI予知保全</strong></div></div>
+<div class="col-6"><div class="ai-feature-card p-2"><i class="bi bi-chat-dots d-block mb-1" style="color:#ec4899"></i><strong style="font-size:.75rem">AIアシスタント</strong></div></div>
+<div class="col-6"><div class="ai-feature-card p-2"><i class="bi bi-translate d-block mb-1" style="color:#7c3aed"></i><strong style="font-size:.75rem">AI自動翻訳</strong></div></div>
+<div class="col-6"><div class="ai-feature-card p-2"><i class="bi bi-file-text text-danger d-block mb-1"></i><strong style="font-size:.75rem">AIレポート</strong></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function switchTier(tier){
+document.querySelectorAll('.tier-content').forEach(el=>el.style.display='none');
+document.getElementById('tier-'+tier).style.display='block';
+document.querySelectorAll('#tierTabs .nav-link').forEach(btn=>btn.classList.remove('active'));
+document.querySelector(`[data-tier="${tier}"]`).classList.add('active');
+}
+
+// 梅 - ヒアリングステップ
+function nextStep(current){
+const step=document.getElementById('step'+current);
+step.classList.remove('active-step');step.classList.add('completed');
+step.querySelector('.badge:last-child').className='badge bg-success';
+step.querySelector('.badge:last-child').textContent='回答済み';
+const next=document.getElementById('step'+(current+1));
+if(next){next.classList.add('active-step');next.querySelector('.badge:last-child').className='badge bg-info';next.querySelector('.badge:last-child').textContent='回答中';}
+}
+
+function toggleChip(el){el.classList.toggle('active');}
+function toggleFeature(el){
+el.classList.toggle('checked');
+const icon=el.querySelector('i');
+if(el.classList.contains('checked')){icon.className='bi bi-check-circle-fill text-success me-2';}
+else{icon.className='bi bi-circle text-secondary me-2';}
+}
+
+// 梅 - 提案書生成
+function generateProposal(){
+const company=document.getElementById('companyName').value||'サンプル株式会社';
+const industry=document.getElementById('industrySelect').value||'製造業（機械）';
+const employees=document.getElementById('employeeCount').value||'51〜100名';
+const budget=document.getElementById('budgetSelect').value||'100〜300万円';
+const preview=document.getElementById('proposalPreview');
+preview.innerHTML=`
+<div class="text-center mb-3"><h5 class="text-info">ご提案書</h5><small class="text-secondary">${company} 様</small></div>
+<div class="proposal-section"><h6 class="small text-info mb-2">1. ヒアリング結果</h6><div class="small"><div class="d-flex justify-content-between py-1 border-bottom" style="border-color:var(--border-color)!important"><span class="text-secondary">業種</span><span>${industry}</span></div><div class="d-flex justify-content-between py-1 border-bottom" style="border-color:var(--border-color)!important"><span class="text-secondary">従業員数</span><span>${employees}</span></div><div class="d-flex justify-content-between py-1"><span class="text-secondary">ご予算</span><span>${budget}</span></div></div></div>
+<div class="proposal-section"><h6 class="small text-info mb-2">2. 推奨プラン</h6><div class="text-center"><span class="badge bg-success px-3 py-2">梅ライトプラン</span><p class="small mt-2 mb-0">基本的な業務効率化に最適。レスポンシブ対応、ユーザー認証、DB連携を含む標準構成です。AI要約機能1つを標準搭載。</p></div></div>
+<div class="proposal-section"><h6 class="small text-info mb-2">3. 概算見積り</h6><div class="text-center"><div class="price-highlight">¥480,000</div><small class="text-secondary">（税抜）開発期間: 約3週間</small></div></div>
+<div class="text-center mt-3"><button class="btn btn-accent btn-sm"><i class="bi bi-download me-1"></i>PDF保存</button></div>`;
+}
+
+// 梅 - AI要約
+function aiSummarize(){
+const el=document.getElementById('aiSummaryResult');
+el.innerHTML='<div class="text-info small mt-1"><i class="bi bi-hourglass-split me-1"></i>AI要約中...</div>';
+setTimeout(()=>{
+el.innerHTML='<div class="bg-dark rounded p-2 mt-1 small"><span class="ai-badge mb-1"><i class="bi bi-stars"></i> AI要約</span><br>MC-5000: 計画超過(105%)、品質良好。TL-200: 部品遅延で計画未達(85%)、調整中。CNC-800: 治具設計完了、来月量産開始。</div>';
+},1000);
+}
+
+// 竹 - AI翻訳
+function aiTranslate(){
+const el=document.getElementById('translateResult');
+el.innerHTML='<div class="text-info small"><i class="bi bi-hourglass-split me-1"></i>翻訳中...</div>';
+setTimeout(()=>{
+el.innerHTML='<div class="small mt-1"><div class="d-flex gap-1 mb-1"><span class="badge bg-secondary">EN</span><span>Processing accuracy has improved 10x compared to conventional models.</span></div><div class="d-flex gap-1"><span class="badge bg-secondary">ZH</span><span>加工精度比以往提高了10倍。</span></div></div>';
+},800);
+}
+
+// 竹 - AI需要予測
+function aiPredict(){
+const el=document.getElementById('predictResult');
+el.innerHTML='<div class="text-info small"><i class="bi bi-hourglass-split me-1"></i>予測計算中...</div>';
+setTimeout(()=>{
+el.innerHTML=`<div class="small mt-1"><div class="d-flex justify-content-between"><span>MC-5000</span><span class="text-success">+15% <i class="bi bi-arrow-up"></i></span></div><div class="progress mb-1" style="height:4px"><div class="progress-bar bg-success" style="width:75%"></div></div><div class="d-flex justify-content-between"><span>TL-200</span><span class="text-warning">+3% <i class="bi bi-arrow-up"></i></span></div><div class="progress mb-1" style="height:4px"><div class="progress-bar bg-warning" style="width:53%"></div></div><div class="d-flex justify-content-between"><span>CNC-800</span><span class="text-info">新規</span></div><div class="progress" style="height:4px"><div class="progress-bar bg-info" style="width:40%"></div></div></div>`;
+},1200);
+}
+
+// 竹 - AIチャット
+function aiChat(){
+const input=document.getElementById('chatInput');
+const q=input.value.trim();if(!q)return;
+const el=document.getElementById('chatResult');
+el.innerHTML='<div class="text-info small"><i class="bi bi-hourglass-split me-1"></i>回答生成中...</div>';
+input.value='';
+setTimeout(()=>{
+const answers={'在庫':'現在の在庫状況：MC-5000(8台)、TL-200(15台)。TL-200用ボールベアリングが閾値以下です。','生産':'本日の生産実績：MC-5000が21台(計画比105%)、TL-200が17台(計画比85%)です。','品質':'今月の不良率は0.3%で目標の0.5%を下回っています。主な不良原因は寸法精度(60%)です。'};
+let answer='ご質問ありがとうございます。詳細なデータを確認いたします。担当者にお繋ぎしましょうか？';
+for(const[key,val]of Object.entries(answers)){if(q.includes(key)){answer=val;break;}}
+el.innerHTML=`<div class="bg-dark rounded p-2 mt-1 small"><span class="ai-badge mb-1"><i class="bi bi-stars"></i></span> ${answer}</div>`;
+},800);
+}
+
+// 松 - 見積り更新
+function updateEstimate(){
+const checks=document.querySelectorAll('#tier-matsu .req-item input[type="checkbox"]');
+const prices=[50000,80000,150000,100000,200000,150000,120000,100000,200000,250000,150000,300000,300000,200000,350000,250000];
+let base=0,biz=0,ext=0,ai=0;
+checks.forEach((c,i)=>{
+if(!c.checked)return;
+if(i<4)base+=prices[i];
+else if(i<9)biz+=prices[i];
+else if(i<12)ext+=prices[i];
+else ai+=prices[i];
+});
+document.getElementById('est-base').textContent='¥'+base.toLocaleString();
+document.getElementById('est-biz').textContent='¥'+biz.toLocaleString();
+document.getElementById('est-ext').textContent='¥'+ext.toLocaleString();
+document.getElementById('est-ai').textContent='¥'+ai.toLocaleString();
+const total=base+biz+ext+ai;
+document.getElementById('est-total').textContent='¥'+total.toLocaleString();
+document.getElementById('totalEstimate').textContent='¥'+total.toLocaleString();
+const monthly=Math.round(total*0.02/1000)*1000;
+document.getElementById('est-monthly').textContent='¥'+monthly.toLocaleString()+'/月';
+}
+
+// 松 - サポートチャット
+function sendSupportMsg(){
+const input=document.getElementById('supportInput');
+const text=input.value.trim();if(!text)return;
+const chat=document.getElementById('supportChat');
+chat.innerHTML+=`<div class="chat-msg user"><div class="chat-avatar" style="background:linear-gradient(135deg,#22c55e,#16a34a)">お</div><div class="chat-bubble">${text}</div></div>`;
+input.value='';
+chat.scrollTop=chat.scrollHeight;
+setTimeout(()=>{
+const responses=['承知いたしました。すぐに確認いたします。','はい、その機能は対応可能です。詳細な仕様を確認させてください。','ご要望を開発チームに共有いたします。通常1〜2営業日でご回答いたします。','お気づきいただきありがとうございます。改善対応を進めます。'];
+const reply=responses[Math.floor(Math.random()*responses.length)];
+chat.innerHTML+=`<div class="chat-msg"><div class="chat-avatar" style="background:var(--gradient-1)">S</div><div class="chat-bubble">${reply}</div></div>`;
+chat.scrollTop=chat.scrollHeight;
+},1000);
+}
+
+// segment-chip style (reused from梅)
+const style=document.createElement('style');
+style.textContent='.segment-chip{display:inline-block;padding:4px 12px;border-radius:20px;font-size:.8rem;cursor:pointer;transition:all .2s;border:1px solid var(--border-color);background:transparent;color:#94a3b8;margin:2px}.segment-chip.active{background:rgba(0,212,255,.15);border-color:var(--accent);color:var(--accent)}';
+document.head.appendChild(style);
+
+// Initialize estimate
+updateEstimate();
+</script>
+</body>
+</html>

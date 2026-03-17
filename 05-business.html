@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>業務システムデモ | 爆速AI開発</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root { --accent: #0d6efd; --accent-glow: rgba(13,110,253,0.3); }
+body { background: #0a0e1a; color: #e0e0e0; font-family: 'Segoe UI', 'Hiragino Sans', sans-serif; min-height: 100vh; }
+.hero-section { background: linear-gradient(135deg, #0a0e1a 0%, #1a1a3e 50%, #0a0e1a 100%); padding: 2rem 0; text-align: center; border-bottom: 1px solid rgba(13,110,253,0.2); }
+.hero-section h1 { font-size: 2rem; font-weight: 700; }
+.hero-section h1 i { color: var(--accent); }
+.tier-tabs .nav-link { color: #aaa; border: 1px solid #333; margin: 0 4px; border-radius: 8px 8px 0 0; padding: 10px 24px; font-weight: 600; }
+.tier-tabs .nav-link.active { color: #fff; }
+.tier-tabs .nav-link[data-tier="ume"].active { background: #2d7d46; border-color: #2d7d46; }
+.tier-tabs .nav-link[data-tier="take"].active { background: #1565c0; border-color: #1565c0; }
+.tier-tabs .nav-link[data-tier="matsu"].active { background: #b8860b; border-color: #b8860b; }
+.card { background: #141828; border: 1px solid #2a2a4a; border-radius: 12px; }
+.card-header { font-weight: 600; }
+.table { color: #e0e0e0; }
+.table thead th { border-color: #333; color: #aaa; font-size: 0.85rem; }
+.table tbody td { border-color: #222; vertical-align: middle; }
+.table tbody tr:hover { background: rgba(13,110,253,0.05); }
+.badge-ume { background: #2d7d46; }
+.badge-take { background: #1565c0; }
+.badge-matsu { background: #b8860b; }
+.btn-accent { background: var(--accent); border: none; color: #fff; }
+.btn-accent:hover { background: #0b5ed7; color: #fff; }
+.ai-alert { background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.3); border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+.ai-alert i { color: #ffc107; }
+.stat-card { background: linear-gradient(135deg, #1a1a3e, #141828); border: 1px solid #2a2a4a; border-radius: 12px; padding: 20px; text-align: center; }
+.stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--accent); }
+.stat-card .stat-label { color: #888; font-size: 0.85rem; }
+.workflow-step { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 8px; margin-bottom: 8px; background: #1a1a3e; }
+.workflow-step .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+.sidebar-nav { background: #0f1320; border-right: 1px solid #2a2a4a; min-height: calc(100vh - 200px); }
+.sidebar-nav .nav-link { color: #aaa; padding: 10px 16px; border-radius: 0; border-left: 3px solid transparent; }
+.sidebar-nav .nav-link:hover, .sidebar-nav .nav-link.active { color: #fff; background: rgba(13,110,253,0.1); border-left-color: var(--accent); }
+.search-highlight { background: rgba(13,110,253,0.2); border: 1px solid rgba(13,110,253,0.4); border-radius: 8px; padding: 12px; margin-top: 12px; }
+.mobile-frame { width: 280px; height: 500px; border: 3px solid #444; border-radius: 24px; overflow: hidden; margin: 0 auto; background: #0a0e1a; }
+.mobile-frame .mobile-header { background: var(--accent); padding: 8px 12px; font-size: 0.8rem; font-weight: 600; }
+.mobile-frame .mobile-body { padding: 8px; font-size: 0.75rem; overflow-y: auto; height: calc(100% - 40px); }
+.chart-placeholder { background: linear-gradient(135deg, #1a1a3e, #0a0e1a); border: 1px dashed #2a2a4a; border-radius: 12px; padding: 40px; text-align: center; }
+.integration-card { background: #1a1a3e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 16px; text-align: center; transition: transform 0.2s; }
+.integration-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.role-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="hero-section">
+  <h1><i class="bi bi-building"></i> 業務システムデモ</h1>
+  <p class="text-muted mb-0">爆速AI開発 — 3つのプランで最適な業務システムを</p>
+</div>
+
+<div class="container-fluid py-3">
+  <ul class="nav nav-tabs tier-tabs justify-content-center mb-4" role="tablist">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" data-tier="ume" href="#ume" role="tab">🌸 梅ライト</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" data-tier="take" href="#take" role="tab">🎋 竹スタンダード</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" data-tier="matsu" href="#matsu" role="tab">🏆 松プレミアム</a></li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- ============ 梅ライト ============ -->
+    <div class="tab-pane fade show active" id="ume" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="ai-alert">
+            <i class="bi bi-robot me-2"></i><strong>AI検索アシスタント:</strong> 自然言語で顧客データを検索できます。例「東京都の法人顧客を表示」
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-people me-2"></i>顧客管理</span>
+              <div>
+                <button class="btn btn-sm btn-accent" onclick="showAddModal('ume')"><i class="bi bi-plus-lg me-1"></i>新規登録</button>
+                <button class="btn btn-sm btn-outline-secondary ms-1" onclick="exportCSV('ume')"><i class="bi bi-download me-1"></i>CSV出力</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="input-group mb-3">
+                <span class="input-group-text bg-dark border-secondary"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control bg-dark border-secondary text-white" placeholder="顧客名・会社名で検索..." id="umeSearch" oninput="filterTable('ume')">
+                <button class="btn btn-outline-info" onclick="aiSearch('ume')"><i class="bi bi-robot me-1"></i>AI検索</button>
+              </div>
+              <div id="umeAiResult"></div>
+              <div class="table-responsive">
+                <table class="table table-sm" id="umeTable">
+                  <thead><tr><th>ID</th><th>顧客名</th><th>会社名</th><th>電話番号</th><th>地域</th><th>操作</th></tr></thead>
+                  <tbody id="umeTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-bar-chart me-2"></i>概要</div>
+            <div class="card-body">
+              <div class="stat-card mb-2"><div class="stat-value" id="umeCount">0</div><div class="stat-label">登録顧客数</div></div>
+              <div class="stat-card"><div class="stat-value text-success" id="umeRegion">-</div><div class="stat-label">最多地域</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-lightbulb me-2"></i>梅プランの特徴</div>
+            <div class="card-body">
+              <ul class="list-unstyled small">
+                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>単一モジュール管理</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>データ検索・入力フォーム</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>CSV出力</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>レスポンシブ対応</li>
+                <li><i class="bi bi-check-circle text-success me-2"></i>AIデータ検索</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 竹スタンダード ============ -->
+    <div class="tab-pane fade" id="take" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="ai-alert">
+            <i class="bi bi-exclamation-triangle me-2"></i><strong>AI異常検知:</strong> 在庫番号 <strong>INV-0042</strong> の在庫数が安全在庫を下回っています。発注を推奨します。
+          </div>
+        </div>
+        <div class="col-md-2">
+          <div class="sidebar-nav rounded p-0">
+            <nav class="nav flex-column py-2">
+              <a class="nav-link active" href="#" onclick="switchTakeModule('orders',this)"><i class="bi bi-cart me-2"></i>受注管理</a>
+              <a class="nav-link" href="#" onclick="switchTakeModule('inventory',this)"><i class="bi bi-box-seam me-2"></i>在庫管理</a>
+              <a class="nav-link" href="#" onclick="switchTakeModule('customers',this)"><i class="bi bi-people me-2"></i>顧客管理</a>
+              <a class="nav-link" href="#" onclick="switchTakeModule('approval',this)"><i class="bi bi-check2-square me-2"></i>承認ワークフロー</a>
+              <a class="nav-link" href="#" onclick="switchTakeModule('reports',this)"><i class="bi bi-file-earmark-bar-graph me-2"></i>レポート</a>
+            </nav>
+          </div>
+        </div>
+        <div class="col-md-10">
+          <!-- Orders Module -->
+          <div id="takeModule-orders">
+            <div class="row g-3 mb-3">
+              <div class="col-md-3"><div class="stat-card"><div class="stat-value">156</div><div class="stat-label">今月の受注</div></div></div>
+              <div class="col-md-3"><div class="stat-card"><div class="stat-value text-success">¥12.8M</div><div class="stat-label">受注金額</div></div></div>
+              <div class="col-md-3"><div class="stat-card"><div class="stat-value text-warning">23</div><div class="stat-label">承認待ち</div></div></div>
+              <div class="col-md-3"><div class="stat-card"><div class="stat-value text-info">98.2%</div><div class="stat-label">納期遵守率</div></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-cart me-2"></i>受注一覧</span>
+                <div>
+                  <span class="role-badge bg-primary me-2">ログイン: 営業部長</span>
+                  <button class="btn btn-sm btn-accent" onclick="showAddModal('take-order')"><i class="bi bi-plus-lg me-1"></i>新規受注</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-sm">
+                    <thead><tr><th>受注番号</th><th>顧客</th><th>商品</th><th>数量</th><th>金額</th><th>ステータス</th><th>操作</th></tr></thead>
+                    <tbody id="takeOrdersBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Inventory Module -->
+          <div id="takeModule-inventory" style="display:none">
+            <div class="card">
+              <div class="card-header"><i class="bi bi-box-seam me-2"></i>在庫管理</div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-sm">
+                    <thead><tr><th>品番</th><th>品名</th><th>現在庫</th><th>安全在庫</th><th>状態</th></tr></thead>
+                    <tbody>
+                      <tr><td>INV-0041</td><td>SUS304 丸棒 φ20</td><td>250</td><td>100</td><td><span class="badge bg-success">適正</span></td></tr>
+                      <tr><td>INV-0042</td><td>SS400 フラットバー</td><td class="text-danger fw-bold">15</td><td>50</td><td><span class="badge bg-danger">要発注</span></td></tr>
+                      <tr><td>INV-0043</td><td>アルミ板 A5052</td><td>180</td><td>80</td><td><span class="badge bg-success">適正</span></td></tr>
+                      <tr><td>INV-0044</td><td>真鍮丸棒 C3604</td><td>65</td><td>50</td><td><span class="badge bg-warning">注意</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Customers Module -->
+          <div id="takeModule-customers" style="display:none">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people me-2"></i>顧客管理（統合）</span>
+                <button class="btn btn-sm btn-accent" onclick="showAddModal('ume')"><i class="bi bi-plus-lg me-1"></i>新規登録</button>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-sm">
+                    <thead><tr><th>ID</th><th>顧客名</th><th>会社名</th><th>取引額（累計）</th><th>ランク</th></tr></thead>
+                    <tbody>
+                      <tr><td>C-001</td><td>山田太郎</td><td>山田製作所</td><td>¥15,200,000</td><td><span class="badge bg-warning">ゴールド</span></td></tr>
+                      <tr><td>C-002</td><td>佐藤花子</td><td>佐藤工業</td><td>¥8,500,000</td><td><span class="badge bg-secondary">シルバー</span></td></tr>
+                      <tr><td>C-003</td><td>鈴木一郎</td><td>鈴木金属</td><td>¥32,100,000</td><td><span class="badge" style="background:#b8860b">プラチナ</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Approval Module -->
+          <div id="takeModule-approval" style="display:none">
+            <div class="card">
+              <div class="card-header"><i class="bi bi-check2-square me-2"></i>承認ワークフロー</div>
+              <div class="card-body">
+                <h6 class="mb-3">承認待ち案件</h6>
+                <div class="workflow-step"><div class="step-num">1</div><div class="flex-grow-1"><strong>見積承認 #V-2026-089</strong><br><small class="text-muted">山田製作所 — ¥2,400,000 — 申請者: 田中</small></div><div><button class="btn btn-sm btn-success me-1" onclick="approveItem(this)">承認</button><button class="btn btn-sm btn-outline-danger" onclick="rejectItem(this)">差戻</button></div></div>
+                <div class="workflow-step"><div class="step-num">2</div><div class="flex-grow-1"><strong>発注承認 #P-2026-156</strong><br><small class="text-muted">SUS304 丸棒 500本 — ¥850,000 — 申請者: 佐藤</small></div><div><button class="btn btn-sm btn-success me-1" onclick="approveItem(this)">承認</button><button class="btn btn-sm btn-outline-danger" onclick="rejectItem(this)">差戻</button></div></div>
+                <div class="workflow-step"><div class="step-num">3</div><div class="flex-grow-1"><strong>値引承認 #D-2026-012</strong><br><small class="text-muted">鈴木金属 — 10%値引 — 申請者: 高橋</small></div><div><button class="btn btn-sm btn-success me-1" onclick="approveItem(this)">承認</button><button class="btn btn-sm btn-outline-danger" onclick="rejectItem(this)">差戻</button></div></div>
+              </div>
+            </div>
+          </div>
+          <!-- Reports Module -->
+          <div id="takeModule-reports" style="display:none">
+            <div class="card">
+              <div class="card-header"><i class="bi bi-file-earmark-bar-graph me-2"></i>レポート生成</div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label">レポート種別</label>
+                    <select class="form-select bg-dark border-secondary text-white"><option>月次売上レポート</option><option>在庫回転率レポート</option><option>顧客分析レポート</option><option>納期遵守率レポート</option></select>
+                  </div>
+                  <div class="col-md-3"><label class="form-label">期間（開始）</label><input type="date" class="form-control bg-dark border-secondary text-white" value="2026-03-01"></div>
+                  <div class="col-md-3"><label class="form-label">期間（終了）</label><input type="date" class="form-control bg-dark border-secondary text-white" value="2026-03-17"></div>
+                  <div class="col-md-2 d-flex align-items-end"><button class="btn btn-accent w-100" onclick="generateReport()"><i class="bi bi-gear me-1"></i>生成</button></div>
+                </div>
+                <div id="reportResult" class="mt-3" style="display:none">
+                  <div class="chart-placeholder"><i class="bi bi-bar-chart fs-1 text-muted"></i><p class="mt-2 text-muted">レポートが生成されました</p><p class="text-success fw-bold">月次売上: ¥12,800,000（前月比 +8.5%）</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 松プレミアム ============ -->
+    <div class="tab-pane fade" id="matsu" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="ai-alert">
+            <i class="bi bi-stars me-2"></i><strong>AI最適化提案:</strong> 過去3ヶ月のデータ分析結果: SUS304丸棒の発注ロットを現在の100本→150本に増やすと、<strong>年間約¥480,000のコスト削減</strong>が見込めます。
+          </div>
+        </div>
+        <!-- BI Dashboard -->
+        <div class="col-lg-8">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-speedometer2 me-2"></i>BIダッシュボード</div>
+            <div class="card-body">
+              <div class="row g-3 mb-3">
+                <div class="col-3"><div class="stat-card"><div class="stat-value">¥38.4M</div><div class="stat-label">四半期売上</div></div></div>
+                <div class="col-3"><div class="stat-card"><div class="stat-value text-success">+12.3%</div><div class="stat-label">前年同期比</div></div></div>
+                <div class="col-3"><div class="stat-card"><div class="stat-value text-info">342</div><div class="stat-label">アクティブ取引先</div></div></div>
+                <div class="col-3"><div class="stat-card"><div class="stat-value text-warning">96.8%</div><div class="stat-label">顧客満足度</div></div></div>
+              </div>
+              <canvas id="matsuBiChart" height="200"></canvas>
+            </div>
+          </div>
+          <!-- External Integration -->
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-plug me-2"></i>外部システム連携パネル</div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-3"><div class="integration-card"><i class="bi bi-cloud fs-3 text-primary"></i><p class="mt-2 mb-1 fw-bold">基幹システム</p><span class="badge bg-success">接続中</span></div></div>
+                <div class="col-md-3"><div class="integration-card"><i class="bi bi-bank fs-3 text-success"></i><p class="mt-2 mb-1 fw-bold">会計システム</p><span class="badge bg-success">接続中</span></div></div>
+                <div class="col-md-3"><div class="integration-card"><i class="bi bi-truck fs-3 text-info"></i><p class="mt-2 mb-1 fw-bold">物流システム</p><span class="badge bg-warning">同期中</span></div></div>
+                <div class="col-md-3"><div class="integration-card"><i class="bi bi-envelope fs-3 text-danger"></i><p class="mt-2 mb-1 fw-bold">メールシステム</p><span class="badge bg-success">接続中</span></div></div>
+              </div>
+            </div>
+          </div>
+          <!-- AI Optimization Suggestions -->
+          <div class="card">
+            <div class="card-header"><i class="bi bi-robot me-2"></i>AI最適化提案一覧</div>
+            <div class="card-body">
+              <div class="list-group list-group-flush">
+                <div class="list-group-item bg-transparent border-secondary"><div class="d-flex justify-content-between"><strong>在庫最適化</strong><span class="badge bg-danger">優先度: 高</span></div><small>SS400フラットバーの安全在庫を50→70に引上推奨。直近3ヶ月で2回欠品発生。</small></div>
+                <div class="list-group-item bg-transparent border-secondary"><div class="d-flex justify-content-between"><strong>価格見直し</strong><span class="badge bg-warning">優先度: 中</span></div><small>アルミ板A5052の仕入原価が市場平均より8%高い。代替サプライヤー3社を提案可能。</small></div>
+                <div class="list-group-item bg-transparent border-secondary"><div class="d-flex justify-content-between"><strong>営業効率化</strong><span class="badge bg-info">優先度: 低</span></div><small>訪問回数が多い割に受注率が低い顧客5社を特定。オンライン対応への切替を推奨。</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <!-- Mobile App View -->
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-phone me-2"></i>モバイルアプリビュー</div>
+            <div class="card-body d-flex justify-content-center">
+              <div class="mobile-frame">
+                <div class="mobile-header d-flex justify-content-between align-items-center"><span>業務システム</span><i class="bi bi-bell"></i></div>
+                <div class="mobile-body">
+                  <div class="p-2 mb-2 rounded" style="background:#1a1a3e"><small class="text-muted">本日の承認待ち</small><div class="fw-bold">3件</div></div>
+                  <div class="p-2 mb-2 rounded" style="background:#1a1a3e"><small class="text-muted">在庫アラート</small><div class="text-danger fw-bold">1件 要対応</div></div>
+                  <div class="p-2 mb-2 rounded" style="background:#1a1a3e"><small class="text-muted">今日の予定</small><div>10:00 山田製作所 訪問</div><div>14:00 鈴木金属 打合</div></div>
+                  <div class="p-2 mb-2 rounded" style="background:#1a1a3e"><small class="text-muted">売上速報</small><div class="text-success fw-bold">¥1,250,000</div></div>
+                  <div class="d-flex gap-1 mt-2">
+                    <button class="btn btn-sm btn-primary flex-fill" style="font-size:0.65rem">受注入力</button>
+                    <button class="btn btn-sm btn-outline-primary flex-fill" style="font-size:0.65rem">在庫確認</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-trophy me-2"></i>松プランの特徴</div>
+            <div class="card-body">
+              <ul class="list-unstyled small">
+                <li class="mb-2"><i class="bi bi-check-circle text-warning me-2"></i>フルカスタム業務システム</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-warning me-2"></i>外部システム連携</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-warning me-2"></i>BIダッシュボード</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-warning me-2"></i>モバイルアプリ対応</li>
+                <li><i class="bi bi-check-circle text-warning me-2"></i>AI最適化提案</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="addModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content bg-dark border-secondary">
+  <div class="modal-header border-secondary"><h5 class="modal-title" id="modalTitle">新規登録</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="modalBody"></div>
+  <div class="modal-footer border-secondary"><button class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button><button class="btn btn-accent" id="modalSave">保存</button></div>
+</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+// Data storage
+const STORAGE_KEY = 'biz-demo-customers';
+const ORDER_KEY = 'biz-demo-orders';
+
+const defaultCustomers = [
+  {id:1, name:'山田太郎', company:'山田製作所', phone:'078-555-0101', region:'神戸市'},
+  {id:2, name:'佐藤花子', company:'佐藤工業', phone:'06-555-0202', region:'大阪市'},
+  {id:3, name:'鈴木一郎', company:'鈴木金属', phone:'078-555-0303', region:'明石市'},
+  {id:4, name:'高橋美咲', company:'高橋機械', phone:'072-555-0404', region:'堺市'},
+  {id:5, name:'田中健二', company:'田中精密', phone:'078-555-0505', region:'神戸市'},
+  {id:6, name:'渡辺直美', company:'渡辺鉄工', phone:'06-555-0606', region:'大阪市'},
+];
+
+const defaultOrders = [
+  {id:'ORD-2026-001', customer:'山田製作所', product:'SUS304丸棒 φ20', qty:200, amount:480000, status:'承認済'},
+  {id:'ORD-2026-002', customer:'鈴木金属', product:'アルミ板 A5052', qty:50, amount:350000, status:'出荷済'},
+  {id:'ORD-2026-003', customer:'佐藤工業', product:'真鍮丸棒 C3604', qty:100, amount:220000, status:'承認待ち'},
+  {id:'ORD-2026-004', customer:'高橋機械', product:'SS400フラットバー', qty:300, amount:540000, status:'製造中'},
+];
+
+function loadData(key, defaults) {
+  const d = localStorage.getItem(key);
+  if (!d) { localStorage.setItem(key, JSON.stringify(defaults)); return [...defaults]; }
+  return JSON.parse(d);
+}
+function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+let customers = loadData(STORAGE_KEY, defaultCustomers);
+let orders = loadData(ORDER_KEY, defaultOrders);
+
+function renderUmeTable(filter='') {
+  const f = filter.toLowerCase();
+  const filtered = customers.filter(c => !f || c.name.toLowerCase().includes(f) || c.company.toLowerCase().includes(f));
+  const tbody = document.getElementById('umeTableBody');
+  tbody.innerHTML = filtered.map(c => `<tr>
+    <td>${c.id}</td><td>${c.name}</td><td>${c.company}</td><td>${c.phone}</td><td>${c.region}</td>
+    <td>
+      <button class="btn btn-sm btn-outline-primary me-1" onclick="editCustomer(${c.id})"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-sm btn-outline-danger" onclick="deleteCustomer(${c.id})"><i class="bi bi-trash"></i></button>
+    </td>
+  </tr>`).join('');
+  document.getElementById('umeCount').textContent = customers.length;
+  const regions = {};
+  customers.forEach(c => { regions[c.region] = (regions[c.region]||0)+1; });
+  const top = Object.entries(regions).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('umeRegion').textContent = top ? top[0] : '-';
+}
+
+function renderTakeOrders() {
+  const tbody = document.getElementById('takeOrdersBody');
+  tbody.innerHTML = orders.map(o => {
+    const sc = {承認済:'success',出荷済:'info',承認待ち:'warning',製造中:'primary'}[o.status]||'secondary';
+    return `<tr><td>${o.id}</td><td>${o.customer}</td><td>${o.product}</td><td>${o.qty}</td><td>¥${o.amount.toLocaleString()}</td><td><span class="badge bg-${sc}">${o.status}</span></td><td><button class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></button></td></tr>`;
+  }).join('');
+}
+
+function filterTable(tier) { renderUmeTable(document.getElementById('umeSearch').value); }
+
+function showAddModal(type) {
+  const modal = new bootstrap.Modal(document.getElementById('addModal'));
+  document.getElementById('modalTitle').textContent = '新規顧客登録';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="mb-3"><label class="form-label">顧客名</label><input type="text" class="form-control bg-dark border-secondary text-white" id="newName"></div>
+    <div class="mb-3"><label class="form-label">会社名</label><input type="text" class="form-control bg-dark border-secondary text-white" id="newCompany"></div>
+    <div class="mb-3"><label class="form-label">電話番号</label><input type="text" class="form-control bg-dark border-secondary text-white" id="newPhone"></div>
+    <div class="mb-3"><label class="form-label">地域</label><select class="form-select bg-dark border-secondary text-white" id="newRegion"><option>神戸市</option><option>大阪市</option><option>明石市</option><option>堺市</option><option>東京都</option></select></div>`;
+  document.getElementById('modalSave').onclick = () => {
+    const n = document.getElementById('newName').value, co = document.getElementById('newCompany').value;
+    if (!n || !co) return alert('顧客名と会社名は必須です');
+    customers.push({id: Math.max(...customers.map(c=>c.id),0)+1, name:n, company:co, phone:document.getElementById('newPhone').value, region:document.getElementById('newRegion').value});
+    saveData(STORAGE_KEY, customers);
+    renderUmeTable();
+    modal.hide();
+  };
+  modal.show();
+}
+
+function editCustomer(id) {
+  const c = customers.find(x=>x.id===id);
+  if (!c) return;
+  const modal = new bootstrap.Modal(document.getElementById('addModal'));
+  document.getElementById('modalTitle').textContent = '顧客編集';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="mb-3"><label class="form-label">顧客名</label><input type="text" class="form-control bg-dark border-secondary text-white" id="editName" value="${c.name}"></div>
+    <div class="mb-3"><label class="form-label">会社名</label><input type="text" class="form-control bg-dark border-secondary text-white" id="editCompany" value="${c.company}"></div>
+    <div class="mb-3"><label class="form-label">電話番号</label><input type="text" class="form-control bg-dark border-secondary text-white" id="editPhone" value="${c.phone}"></div>
+    <div class="mb-3"><label class="form-label">地域</label><input type="text" class="form-control bg-dark border-secondary text-white" id="editRegion" value="${c.region}"></div>`;
+  document.getElementById('modalSave').onclick = () => {
+    c.name = document.getElementById('editName').value;
+    c.company = document.getElementById('editCompany').value;
+    c.phone = document.getElementById('editPhone').value;
+    c.region = document.getElementById('editRegion').value;
+    saveData(STORAGE_KEY, customers);
+    renderUmeTable();
+    modal.hide();
+  };
+  modal.show();
+}
+
+function deleteCustomer(id) {
+  if (!confirm('この顧客を削除しますか？')) return;
+  customers = customers.filter(c=>c.id!==id);
+  saveData(STORAGE_KEY, customers);
+  renderUmeTable();
+}
+
+function exportCSV() {
+  const header = 'ID,顧客名,会社名,電話番号,地域\n';
+  const rows = customers.map(c=>`${c.id},${c.name},${c.company},${c.phone},${c.region}`).join('\n');
+  const blob = new Blob(['\uFEFF'+header+rows], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'customers.csv'; a.click();
+}
+
+function aiSearch() {
+  const q = document.getElementById('umeSearch').value || '神戸市の顧客';
+  const div = document.getElementById('umeAiResult');
+  div.innerHTML = '<div class="search-highlight"><i class="bi bi-robot me-2 text-info"></i><strong>AI検索中...</strong></div>';
+  setTimeout(() => {
+    const kobe = customers.filter(c=>c.region==='神戸市');
+    div.innerHTML = `<div class="search-highlight"><i class="bi bi-robot me-2 text-info"></i><strong>AI検索結果:</strong> 「${q}」に該当する顧客は<strong>${kobe.length}件</strong>です。最も取引額が大きいのは<strong>${kobe[0]?.company||'なし'}</strong>です。</div>`;
+  }, 800);
+}
+
+function switchTakeModule(mod, el) {
+  document.querySelectorAll('[id^="takeModule-"]').forEach(d=>d.style.display='none');
+  document.getElementById('takeModule-'+mod).style.display='';
+  document.querySelectorAll('.sidebar-nav .nav-link').forEach(a=>a.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function approveItem(btn) {
+  const row = btn.closest('.workflow-step');
+  row.innerHTML = '<div class="step-num bg-success"><i class="bi bi-check"></i></div><div class="flex-grow-1"><strong>承認済み</strong></div><span class="badge bg-success">完了</span>';
+}
+function rejectItem(btn) {
+  const row = btn.closest('.workflow-step');
+  row.innerHTML = '<div class="step-num bg-danger"><i class="bi bi-x"></i></div><div class="flex-grow-1"><strong>差戻済み</strong></div><span class="badge bg-danger">差戻</span>';
+}
+
+function generateReport() { document.getElementById('reportResult').style.display = ''; }
+
+// Initialize
+renderUmeTable();
+renderTakeOrders();
+
+// Matsu BI Chart
+if (document.getElementById('matsuBiChart')) {
+  new Chart(document.getElementById('matsuBiChart'), {
+    type: 'bar',
+    data: {
+      labels: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+      datasets: [
+        { label: '売上（万円）', data: [980,1050,1280,1150,1320,1410,1250,1380,1500,1420,1550,1680], backgroundColor: 'rgba(13,110,253,0.6)', borderRadius: 4 },
+        { label: '利益（万円）', data: [180,200,250,210,260,290,240,270,310,280,320,350], backgroundColor: 'rgba(25,135,84,0.6)', borderRadius: 4 }
+      ]
+    },
+    options: { responsive:true, scales:{ y:{grid:{color:'#2a2a4a'},ticks:{color:'#888'}}, x:{grid:{color:'#2a2a4a'},ticks:{color:'#888'}} }, plugins:{legend:{labels:{color:'#ccc'}}} }
+  });
+}
+</script>
+</body>
+</html>

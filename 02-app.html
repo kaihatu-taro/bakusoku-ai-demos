@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>スマホアプリ(PWA)デモ | 爆速AI開発</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--accent:#58a6ff;--accent2:#3fb950;--accent3:#f0883e;--gold:#ffd700;--text:#e6edf3;--muted:#8b949e}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI','Hiragino Sans',sans-serif;margin:0}
+.header-bar{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:20px 0;text-align:center;border-bottom:1px solid var(--border)}
+.tier-tabs{display:flex;justify-content:center;gap:8px;padding:16px}.tier-tabs .tab{padding:12px 24px;border-radius:8px;cursor:pointer;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:.3s}
+.tier-tabs .tab.active-ume{border-color:#f97583;color:#f97583;background:rgba(249,117,131,.08)}
+.tier-tabs .tab.active-take{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.08)}
+.tier-tabs .tab.active-matsu{border-color:var(--gold);color:var(--gold);background:rgba(255,215,0,.08)}
+/* Phone frame */
+.phone-wrapper{display:flex;justify-content:center;padding:20px}
+.phone{width:375px;max-width:100%;background:#000;border-radius:36px;border:3px solid #333;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);position:relative}
+.phone-notch{width:150px;height:28px;background:#000;border-radius:0 0 16px 16px;margin:0 auto;position:relative;z-index:10}
+.phone-screen{background:var(--bg);min-height:650px;position:relative;overflow-y:auto;max-height:700px}
+/* App status bar */
+.status-bar{display:flex;justify-content:space-between;padding:4px 20px;font-size:.7rem;color:var(--muted);background:#000}
+/* App nav */
+.app-header{background:var(--card);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.app-header h6{margin:0;font-weight:700}
+.app-bottom-nav{display:flex;background:var(--card);border-top:1px solid var(--border);position:sticky;bottom:0}
+.app-bottom-nav .nav-item{flex:1;text-align:center;padding:8px 0;color:var(--muted);font-size:.65rem;cursor:pointer;transition:.3s}
+.app-bottom-nav .nav-item.active{color:var(--accent)}
+.app-bottom-nav .nav-item i{font-size:1.2rem;display:block;margin-bottom:2px}
+/* App content */
+.app-content{padding:16px;min-height:500px}
+.app-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.app-btn{display:block;width:100%;padding:12px;border-radius:10px;border:none;font-weight:600;cursor:pointer;margin-bottom:8px;transition:.3s}
+.app-btn-primary{background:var(--accent);color:#000}.app-btn-primary:hover{background:#79c0ff}
+.app-btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}.app-btn-outline:hover{border-color:var(--accent)}
+.app-input{width:100%;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);margin-bottom:10px;font-size:.9rem}
+.app-input:focus{border-color:var(--accent);outline:none}
+.app-list-item{display:flex;align-items:center;padding:12px;border-bottom:1px solid var(--border);gap:12px}
+.app-list-item:last-child{border-bottom:none}
+.app-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem}
+/* Push notification */
+.push-notification{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin:8px 16px;display:flex;gap:10px;align-items:flex-start;animation:slideDown .5s ease}
+@keyframes slideDown{from{transform:translateY(-30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.push-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* Screen transitions */
+.app-screen{display:none}.app-screen.active{display:block}
+/* AI recommendation */
+.ai-rec{background:linear-gradient(135deg,rgba(88,166,255,.1),rgba(63,185,80,.1));border:1px solid rgba(88,166,255,.2);border-radius:12px;padding:14px;margin-bottom:12px}
+.ai-badge{background:var(--accent);color:#000;padding:2px 8px;border-radius:4px;font-size:.65rem;font-weight:700}
+/* Payment UI */
+.payment-card{background:linear-gradient(135deg,#1a2a3a,#2d1a0e);border-radius:12px;padding:20px;margin-bottom:12px;position:relative;overflow:hidden}
+.payment-card::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:rgba(255,215,0,.1)}
+/* API integration list */
+.api-item{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg);border-radius:8px;margin-bottom:8px}
+.api-status{width:8px;height:8px;border-radius:50%}
+.api-status.connected{background:var(--accent2)}.api-status.pending{background:var(--accent3)}
+/* Image recognition */
+.img-rec-area{border:2px dashed var(--border);border-radius:12px;padding:30px;text-align:center;cursor:pointer;transition:.3s}
+.img-rec-area:hover{border-color:var(--accent)}
+/* Chart */
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:60px}.mini-chart .bar{flex:1;border-radius:2px 2px 0 0;transition:.3s}
+/* Tier comparison */
+.compare-table{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:20px auto;max-width:900px}
+.compare-table table{width:100%;margin:0}.compare-table th,.compare-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:.85rem}
+.compare-table thead th{background:var(--bg)}
+</style>
+</head>
+<body>
+<div class="header-bar">
+<h2><i class="bi bi-phone"></i> スマホアプリ（PWA）デモ</h2>
+<p class="text-secondary mb-0">モバイルアプリの3プランを体験</p>
+</div>
+
+<div class="tier-tabs">
+<div class="tab active-ume" onclick="switchTier('ume',this)"><i class="bi bi-flower1"></i> 梅ライト<br><small>3画面</small></div>
+<div class="tab" onclick="switchTier('take',this)"><i class="bi bi-flower2"></i> 竹スタンダード<br><small>10画面</small></div>
+<div class="tab" onclick="switchTier('matsu',this)"><i class="bi bi-flower3"></i> 松プレミアム<br><small>20+画面</small></div>
+</div>
+
+<!-- UME APP -->
+<div class="phone-wrapper" id="tier-ume">
+<div class="phone">
+<div class="phone-notch"></div>
+<div class="phone-screen">
+<div class="status-bar"><span>9:41</span><span><i class="bi bi-wifi"></i> <i class="bi bi-battery-full"></i></span></div>
+
+<div id="ume-push" class="push-notification" style="display:none">
+<div class="push-icon"><i class="bi bi-bell text-white"></i></div>
+<div><div class="small fw-bold">新着のお知らせ</div><div class="small text-secondary">本日のおすすめ商品が入荷しました！</div></div>
+</div>
+
+<div id="ume-s-home" class="app-screen active">
+<div class="app-header"><h6><i class="bi bi-shop"></i> マイショップ</h6><span class="badge bg-danger" style="font-size:.65rem">梅</span></div>
+<div class="app-content">
+<div class="ai-rec"><div class="ai-badge mb-1">AI おすすめ</div><div class="small mt-1">あなたの閲覧履歴から、こちらの商品がおすすめです</div>
+<div class="d-flex gap-2 mt-2">
+<div style="flex:1;background:var(--card);border-radius:8px;padding:8px;text-align:center"><i class="bi bi-box-seam text-info fs-4"></i><div class="small mt-1">精密ベアリング</div><div class="small text-warning">&#165;12,800</div></div>
+<div style="flex:1;background:var(--card);border-radius:8px;padding:8px;text-align:center"><i class="bi bi-gear text-success fs-4"></i><div class="small mt-1">ステンレスギア</div><div class="small text-warning">&#165;8,500</div></div>
+</div></div>
+<div class="app-card"><h6 class="small fw-bold">お知らせ</h6>
+<div class="small text-secondary"><i class="bi bi-circle-fill text-info" style="font-size:6px"></i> 春季キャンペーン実施中（3/15〜4/15）</div>
+<div class="small text-secondary mt-1"><i class="bi bi-circle-fill text-success" style="font-size:6px"></i> 新商品「超硬エンドミル」入荷</div>
+</div>
+<div class="app-card"><h6 class="small fw-bold">最近の注文</h6>
+<div class="d-flex justify-content-between small"><span>注文#2026-0315</span><span class="text-success">配送完了</span></div>
+<div class="d-flex justify-content-between small mt-1"><span>注文#2026-0310</span><span class="text-warning">発送中</span></div>
+</div>
+<button class="app-btn app-btn-primary" onclick="showUmeScreen('catalog')">商品を見る</button>
+</div>
+</div>
+
+<div id="ume-s-catalog" class="app-screen">
+<div class="app-header"><span onclick="showUmeScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6>商品カタログ</h6><span></span></div>
+<div class="app-content">
+<input class="app-input" placeholder="商品を検索...">
+<div class="app-card d-flex gap-3"><div style="width:60px;height:60px;background:linear-gradient(135deg,#1a3a5c,#2d333b);border-radius:8px;display:flex;align-items:center;justify-content:center"><i class="bi bi-gear text-info fs-4"></i></div><div class="flex-grow-1"><div class="small fw-bold">精密ベアリング BRG-2000</div><div class="small text-secondary">内径20mm / SUS440C</div><div class="small text-warning fw-bold">&#165;12,800</div></div></div>
+<div class="app-card d-flex gap-3"><div style="width:60px;height:60px;background:linear-gradient(135deg,#1a3a2c,#2d333b);border-radius:8px;display:flex;align-items:center;justify-content:center"><i class="bi bi-wrench text-success fs-4"></i></div><div class="flex-grow-1"><div class="small fw-bold">超硬エンドミル EM-10S</div><div class="small text-secondary">φ10mm / 4枚刃</div><div class="small text-warning fw-bold">&#165;5,400</div></div></div>
+<div class="app-card d-flex gap-3"><div style="width:60px;height:60px;background:linear-gradient(135deg,#3a1a2c,#2d333b);border-radius:8px;display:flex;align-items:center;justify-content:center"><i class="bi bi-box-seam text-danger fs-4"></i></div><div class="flex-grow-1"><div class="small fw-bold">ステンレスシャフト SS-30</div><div class="small text-secondary">φ30mm×200mm / SUS304</div><div class="small text-warning fw-bold">&#165;3,200</div></div></div>
+</div>
+</div>
+
+<div id="ume-s-notify" class="app-screen">
+<div class="app-header"><span onclick="showUmeScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6>通知</h6><span></span></div>
+<div class="app-content">
+<div class="app-card"><div class="d-flex gap-2"><i class="bi bi-bell-fill text-info"></i><div><div class="small fw-bold">注文発送のお知らせ</div><div class="small text-secondary">注文#2026-0310が発送されました</div><div class="small text-secondary mt-1">3分前</div></div></div></div>
+<div class="app-card"><div class="d-flex gap-2"><i class="bi bi-gift-fill text-warning"></i><div><div class="small fw-bold">キャンペーン情報</div><div class="small text-secondary">春季セール！全品10%OFF</div><div class="small text-secondary mt-1">1時間前</div></div></div></div>
+<div class="app-card"><div class="d-flex gap-2"><i class="bi bi-check-circle-fill text-success"></i><div><div class="small fw-bold">注文完了</div><div class="small text-secondary">注文#2026-0315のお届けが完了しました</div><div class="small text-secondary mt-1">昨日</div></div></div></div>
+<button class="app-btn app-btn-primary mt-2" onclick="triggerPush()">プッシュ通知テスト</button>
+</div>
+</div>
+
+<div class="app-bottom-nav">
+<div class="nav-item active" onclick="showUmeScreen('home')"><i class="bi bi-house"></i>ホーム</div>
+<div class="nav-item" onclick="showUmeScreen('catalog')"><i class="bi bi-grid"></i>カタログ</div>
+<div class="nav-item" onclick="showUmeScreen('notify')"><i class="bi bi-bell"></i>通知</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- TAKE APP -->
+<div class="phone-wrapper" id="tier-take" style="display:none">
+<div class="phone">
+<div class="phone-notch"></div>
+<div class="phone-screen">
+<div class="status-bar"><span>9:41</span><span><i class="bi bi-wifi"></i> <i class="bi bi-battery-full"></i></span></div>
+
+<div id="take-s-login" class="app-screen active">
+<div class="app-content" style="padding-top:60px;text-align:center">
+<i class="bi bi-building text-info" style="font-size:3rem"></i>
+<h5 class="mt-2">WorkFlow Pro</h5>
+<p class="small text-secondary">業務管理アプリ</p>
+<input class="app-input" placeholder="メールアドレス" value="demo@example.com">
+<input class="app-input" type="password" placeholder="パスワード" value="********">
+<button class="app-btn app-btn-primary" onclick="showTakeScreen('home')">ログイン</button>
+<button class="app-btn app-btn-outline">新規登録</button>
+<div class="small text-secondary mt-2">パスワードをお忘れの方は<a href="#" class="text-info">こちら</a></div>
+<div class="d-flex gap-2 justify-content-center mt-3">
+<button class="app-btn app-btn-outline" style="width:auto;padding:8px 20px"><i class="bi bi-google"></i> Google</button>
+<button class="app-btn app-btn-outline" style="width:auto;padding:8px 20px"><i class="bi bi-apple"></i> Apple</button>
+</div>
+<span class="badge bg-primary mt-2">竹スタンダード</span>
+</div>
+</div>
+
+<div id="take-s-home" class="app-screen">
+<div class="app-header"><h6><i class="bi bi-grid-3x3-gap"></i> ダッシュボード</h6><div class="app-avatar" style="background:var(--accent);width:30px;height:30px;font-size:.8rem">田</div></div>
+<div class="app-content">
+<div class="ai-rec"><div class="ai-badge mb-1">AI チャットボット</div><div class="small mt-1">田中さん、おはようございます。本日のタスクが3件あります。優先順位を確認しますか？</div>
+<div class="d-flex gap-2 mt-2"><button class="app-btn app-btn-primary" style="width:auto;padding:6px 16px;font-size:.8rem" onclick="showTakeScreen('chat')">確認する</button><button class="app-btn app-btn-outline" style="width:auto;padding:6px 16px;font-size:.8rem">後で</button></div></div>
+<div class="row g-2">
+<div class="col-6"><div class="app-card text-center"><div style="font-size:1.5rem;font-weight:800;color:var(--accent)">12</div><div class="small text-secondary">進行中タスク</div></div></div>
+<div class="col-6"><div class="app-card text-center"><div style="font-size:1.5rem;font-weight:800;color:var(--accent2)">5</div><div class="small text-secondary">完了タスク</div></div></div>
+<div class="col-6"><div class="app-card text-center"><div style="font-size:1.5rem;font-weight:800;color:var(--accent3)">3</div><div class="small text-secondary">期限切れ</div></div></div>
+<div class="col-6"><div class="app-card text-center"><div style="font-size:1.5rem;font-weight:800;color:var(--gold)">89%</div><div class="small text-secondary">達成率</div></div></div>
+</div>
+<h6 class="small fw-bold mt-3">今日のタスク</h6>
+<div class="app-card"><div class="d-flex justify-content-between align-items-center"><div><div class="small fw-bold"><i class="bi bi-circle text-danger" style="font-size:8px"></i> 見積書作成（A社向け）</div><div class="small text-secondary">期限: 本日17:00</div></div><span class="badge bg-danger">急</span></div></div>
+<div class="app-card"><div class="d-flex justify-content-between align-items-center"><div><div class="small fw-bold"><i class="bi bi-circle text-warning" style="font-size:8px"></i> 在庫確認・発注</div><div class="small text-secondary">期限: 明日</div></div><span class="badge bg-warning text-dark">中</span></div></div>
+</div>
+</div>
+
+<div id="take-s-tasks" class="app-screen">
+<div class="app-header"><h6>タスク管理</h6><button style="background:var(--accent);border:none;color:#000;padding:4px 12px;border-radius:6px;font-size:.8rem">+ 追加</button></div>
+<div class="app-content">
+<div class="d-flex gap-2 mb-3"><button class="app-btn app-btn-primary" style="width:auto;padding:4px 12px;font-size:.75rem">全て</button><button class="app-btn app-btn-outline" style="width:auto;padding:4px 12px;font-size:.75rem">進行中</button><button class="app-btn app-btn-outline" style="width:auto;padding:4px 12px;font-size:.75rem">完了</button></div>
+<div class="app-list-item"><input type="checkbox" style="accent-color:var(--accent)"><div class="flex-grow-1"><div class="small fw-bold">月次レポート作成</div><div class="small text-secondary">3/20まで</div></div></div>
+<div class="app-list-item"><input type="checkbox" style="accent-color:var(--accent)"><div class="flex-grow-1"><div class="small fw-bold">新規顧客フォロー（B社）</div><div class="small text-secondary">3/18まで</div></div></div>
+<div class="app-list-item"><input type="checkbox" checked style="accent-color:var(--accent)"><div class="flex-grow-1"><div class="small fw-bold" style="text-decoration:line-through;color:var(--muted)">部品発注（C社向け）</div><div class="small text-secondary">完了</div></div></div>
+<div class="app-list-item"><input type="checkbox" checked style="accent-color:var(--accent)"><div class="flex-grow-1"><div class="small fw-bold" style="text-decoration:line-through;color:var(--muted)">品質検査報告書提出</div><div class="small text-secondary">完了</div></div></div>
+</div>
+</div>
+
+<div id="take-s-chat" class="app-screen">
+<div class="app-header"><span onclick="showTakeScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6><i class="bi bi-robot"></i> AIチャットボット</h6><span></span></div>
+<div class="app-content" style="padding-bottom:60px">
+<div style="background:var(--card);padding:10px;border-radius:10px;margin-bottom:8px;max-width:80%"><div class="small">おはようございます！本日の業務をお手伝いします。</div></div>
+<div style="background:var(--accent);color:#000;padding:10px;border-radius:10px;margin-bottom:8px;max-width:80%;margin-left:auto"><div class="small">今日のスケジュールを教えて</div></div>
+<div style="background:var(--card);padding:10px;border-radius:10px;margin-bottom:8px;max-width:80%"><div class="small">本日のスケジュールです：<br>10:00 A社との打合せ<br>14:00 品質会議<br>16:00 見積書提出期限<br><br>特に見積書は本日中なのでご注意ください。</div></div>
+<div style="position:fixed;bottom:50px;left:0;right:0;padding:8px;background:var(--bg);display:flex;gap:6px;max-width:375px;margin:0 auto">
+<input class="app-input" style="margin:0" placeholder="メッセージを入力..." id="take-chat-in">
+<button style="background:var(--accent);border:none;color:#000;padding:8px 14px;border-radius:10px" onclick="takeChatSend()"><i class="bi bi-send"></i></button>
+</div>
+</div>
+</div>
+
+<div id="take-s-api" class="app-screen">
+<div class="app-header"><span onclick="showTakeScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6>API連携</h6><span></span></div>
+<div class="app-content">
+<div class="api-item"><div class="api-status connected"></div><div class="flex-grow-1"><div class="small fw-bold">Google Calendar</div><div class="small text-secondary">同期済み</div></div><span class="badge bg-success" style="font-size:.65rem">接続中</span></div>
+<div class="api-item"><div class="api-status connected"></div><div class="flex-grow-1"><div class="small fw-bold">Slack通知</div><div class="small text-secondary">同期済み</div></div><span class="badge bg-success" style="font-size:.65rem">接続中</span></div>
+<div class="api-item"><div class="api-status pending"></div><div class="flex-grow-1"><div class="small fw-bold">freee会計</div><div class="small text-secondary">未接続</div></div><button class="app-btn app-btn-outline" style="width:auto;padding:4px 12px;font-size:.7rem">接続</button></div>
+<div class="api-item"><div class="api-status pending"></div><div class="flex-grow-1"><div class="small fw-bold">Salesforce</div><div class="small text-secondary">未接続</div></div><button class="app-btn app-btn-outline" style="width:auto;padding:4px 12px;font-size:.7rem">接続</button></div>
+</div>
+</div>
+
+<div id="take-s-profile" class="app-screen">
+<div class="app-header"><h6>プロフィール</h6><span></span></div>
+<div class="app-content text-center">
+<div class="app-avatar mx-auto" style="width:60px;height:60px;background:var(--accent);font-size:1.5rem">田</div>
+<h6 class="mt-2">田中 太郎</h6>
+<div class="small text-secondary">tanaka@example.com</div>
+<div class="small text-secondary">営業部 主任</div>
+<div class="app-card text-start mt-3">
+<div class="app-list-item"><i class="bi bi-person"></i><span class="small">アカウント設定</span></div>
+<div class="app-list-item"><i class="bi bi-bell"></i><span class="small">通知設定</span></div>
+<div class="app-list-item"><i class="bi bi-shield"></i><span class="small">セキュリティ</span></div>
+<div class="app-list-item"><i class="bi bi-question-circle"></i><span class="small">ヘルプ</span></div>
+<div class="app-list-item" style="color:#f97583"><i class="bi bi-box-arrow-right"></i><span class="small" onclick="showTakeScreen('login')">ログアウト</span></div>
+</div>
+</div>
+</div>
+
+<div class="app-bottom-nav">
+<div class="nav-item active" onclick="showTakeScreen('home')"><i class="bi bi-house"></i>ホーム</div>
+<div class="nav-item" onclick="showTakeScreen('tasks')"><i class="bi bi-list-task"></i>タスク</div>
+<div class="nav-item" onclick="showTakeScreen('chat')"><i class="bi bi-robot"></i>AI</div>
+<div class="nav-item" onclick="showTakeScreen('api')"><i class="bi bi-plug"></i>API</div>
+<div class="nav-item" onclick="showTakeScreen('profile')"><i class="bi bi-person"></i>設定</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MATSU APP -->
+<div class="phone-wrapper" id="tier-matsu" style="display:none">
+<div class="phone">
+<div class="phone-notch"></div>
+<div class="phone-screen">
+<div class="status-bar"><span>9:41</span><span><i class="bi bi-wifi"></i> <i class="bi bi-battery-full"></i></span></div>
+
+<div id="matsu-s-home" class="app-screen active">
+<div class="app-header" style="background:linear-gradient(90deg,var(--card),#2d1a0e)"><h6 style="color:var(--gold)"><i class="bi bi-stars"></i> TechFlow Premium</h6><div class="d-flex gap-2"><i class="bi bi-search text-secondary" style="cursor:pointer"></i><i class="bi bi-bell text-secondary" style="cursor:pointer" onclick="showMatsuScreen('notifications')"></i><div class="app-avatar" style="width:28px;height:28px;background:var(--gold);color:#000;font-size:.7rem">鈴</div></div></div>
+<div class="app-content">
+<div class="ai-rec" style="border-color:rgba(255,215,0,.3);background:linear-gradient(135deg,rgba(255,215,0,.05),rgba(255,215,0,.1))">
+<div class="ai-badge" style="background:var(--gold)"><i class="bi bi-camera"></i> AI画像認識</div>
+<div class="small mt-2">部品の写真を撮影すると、AIが型番・在庫・価格を自動判別します</div>
+<button class="app-btn app-btn-primary mt-2" style="background:var(--gold);padding:8px;font-size:.85rem" onclick="showMatsuScreen('camera')"><i class="bi bi-camera"></i> カメラ起動</button>
+</div>
+<div class="row g-2">
+<div class="col-4"><div class="app-card text-center p-2" onclick="showMatsuScreen('tasks')" style="cursor:pointer"><i class="bi bi-list-task text-info fs-4"></i><div class="small mt-1">タスク</div></div></div>
+<div class="col-4"><div class="app-card text-center p-2" onclick="showMatsuScreen('payment')" style="cursor:pointer"><i class="bi bi-credit-card text-success fs-4"></i><div class="small mt-1">決済</div></div></div>
+<div class="col-4"><div class="app-card text-center p-2" onclick="showMatsuScreen('analytics')" style="cursor:pointer"><i class="bi bi-graph-up text-warning fs-4"></i><div class="small mt-1">分析</div></div></div>
+<div class="col-4"><div class="app-card text-center p-2" onclick="showMatsuScreen('chat')" style="cursor:pointer"><i class="bi bi-robot text-danger fs-4"></i><div class="small mt-1">AI</div></div></div>
+<div class="col-4"><div class="app-card text-center p-2" onclick="showMatsuScreen('api')" style="cursor:pointer"><i class="bi bi-plug text-primary fs-4"></i><div class="small mt-1">API</div></div></div>
+<div class="col-4"><div class="app-card text-center p-2" onclick="showMatsuScreen('team')" style="cursor:pointer"><i class="bi bi-people fs-4" style="color:var(--gold)"></i><div class="small mt-1">チーム</div></div></div>
+</div>
+<h6 class="small fw-bold mt-3">リアルタイムKPI</h6>
+<div class="app-card">
+<div class="d-flex justify-content-between small mb-1"><span>売上目標達成率</span><span class="text-success fw-bold">78%</span></div>
+<div style="background:var(--bg);border-radius:4px;height:8px;overflow:hidden"><div style="background:var(--accent2);width:78%;height:100%;border-radius:4px"></div></div>
+</div>
+<div class="app-card">
+<div class="d-flex justify-content-between small mb-1"><span>顧客満足度</span><span style="color:var(--gold)" class="fw-bold">92%</span></div>
+<div style="background:var(--bg);border-radius:4px;height:8px;overflow:hidden"><div style="background:var(--gold);width:92%;height:100%;border-radius:4px"></div></div>
+</div>
+</div>
+</div>
+
+<div id="matsu-s-camera" class="app-screen">
+<div class="app-header"><span onclick="showMatsuScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6><i class="bi bi-camera"></i> AI画像認識</h6><span></span></div>
+<div class="app-content">
+<div class="img-rec-area" onclick="simulateRecognition()">
+<i class="bi bi-camera fs-1 text-secondary"></i>
+<div class="small text-secondary mt-2">タップして部品を撮影</div>
+<div class="small text-secondary">またはギャラリーから選択</div>
+</div>
+<div id="rec-result" style="display:none" class="mt-3">
+<div class="app-card" style="border-color:var(--gold)">
+<div class="d-flex justify-content-between"><span class="ai-badge" style="background:var(--gold)">認識結果</span><span class="small text-success">信頼度: 97.3%</span></div>
+<h6 class="mt-2">精密ベアリング BRG-2000</h6>
+<div class="small text-secondary">メーカー: NSK / 型番: 6200ZZ</div>
+<div class="small text-secondary">在庫: 48個 / 単価: &#165;12,800</div>
+<div class="d-flex gap-2 mt-2">
+<button class="app-btn app-btn-primary" style="width:auto;padding:6px 16px;font-size:.8rem">発注する</button>
+<button class="app-btn app-btn-outline" style="width:auto;padding:6px 16px;font-size:.8rem">詳細を見る</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="matsu-s-payment" class="app-screen">
+<div class="app-header"><span onclick="showMatsuScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6>決済管理</h6><span></span></div>
+<div class="app-content">
+<div class="payment-card">
+<div class="small text-secondary">今月の売上</div>
+<div style="font-size:1.8rem;font-weight:800;color:var(--gold)">&#165;3,456,000</div>
+<div class="small text-secondary mt-1">前月比 +12.3%</div>
+</div>
+<h6 class="small fw-bold">決済方法</h6>
+<div class="app-card"><div class="d-flex align-items-center gap-2"><i class="bi bi-credit-card text-info"></i><span class="small">クレジットカード（VISA/Master）</span><span class="badge bg-success ms-auto" style="font-size:.6rem">有効</span></div></div>
+<div class="app-card"><div class="d-flex align-items-center gap-2"><i class="bi bi-bank text-success"></i><span class="small">銀行振込</span><span class="badge bg-success ms-auto" style="font-size:.6rem">有効</span></div></div>
+<div class="app-card"><div class="d-flex align-items-center gap-2"><i class="bi bi-phone text-warning"></i><span class="small">PayPay / LINE Pay</span><span class="badge bg-success ms-auto" style="font-size:.6rem">有効</span></div></div>
+<h6 class="small fw-bold mt-2">直近の取引</h6>
+<div class="app-list-item"><div class="flex-grow-1"><div class="small fw-bold">A工業 &#165;450,000</div><div class="small text-secondary">3/15 カード決済</div></div><span class="badge bg-success" style="font-size:.6rem">完了</span></div>
+<div class="app-list-item"><div class="flex-grow-1"><div class="small fw-bold">B製作所 &#165;280,000</div><div class="small text-secondary">3/14 銀行振込</div></div><span class="badge bg-warning text-dark" style="font-size:.6rem">入金待ち</span></div>
+</div>
+</div>
+
+<div id="matsu-s-analytics" class="app-screen">
+<div class="app-header"><span onclick="showMatsuScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6>分析ダッシュボード</h6><span></span></div>
+<div class="app-content">
+<div class="app-card"><h6 class="small">月次売上推移</h6>
+<div class="mini-chart"><div class="bar" style="height:40%;background:var(--accent)"></div><div class="bar" style="height:55%;background:var(--accent)"></div><div class="bar" style="height:45%;background:var(--accent)"></div><div class="bar" style="height:70%;background:var(--accent)"></div><div class="bar" style="height:65%;background:var(--accent)"></div><div class="bar" style="height:80%;background:var(--accent)"></div><div class="bar" style="height:95%;background:var(--gold)"></div></div>
+<div class="d-flex justify-content-between small text-secondary mt-1"><span>9月</span><span>10月</span><span>11月</span><span>12月</span><span>1月</span><span>2月</span><span>3月</span></div>
+</div>
+<div class="row g-2">
+<div class="col-6"><div class="app-card text-center"><div style="font-size:1.2rem;font-weight:800;color:var(--accent2)">&#165;28.5M</div><div class="small text-secondary">年間売上</div></div></div>
+<div class="col-6"><div class="app-card text-center"><div style="font-size:1.2rem;font-weight:800;color:var(--gold)">156</div><div class="small text-secondary">取引先数</div></div></div>
+</div>
+</div>
+</div>
+
+<div id="matsu-s-chat" class="app-screen">
+<div class="app-header"><span onclick="showMatsuScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6 style="color:var(--gold)"><i class="bi bi-stars"></i> AI Premium</h6><span></span></div>
+<div class="app-content" style="padding-bottom:60px">
+<div style="background:var(--card);padding:10px;border-radius:10px;margin-bottom:8px;max-width:85%"><div class="small">TechFlow Premium AIです。テキスト・画像・音声に対応。何でもお聞きください。</div></div>
+<div style="background:var(--gold);color:#000;padding:10px;border-radius:10px;margin-bottom:8px;max-width:80%;margin-left:auto"><div class="small">今月の売上分析をして</div></div>
+<div style="background:var(--card);padding:10px;border-radius:10px;margin-bottom:8px;max-width:85%"><div class="small">今月の売上分析結果です：<br><br><b>総売上: &#165;3,456,000</b>（前月比+12.3%）<br><br>好調カテゴリ：<br>1. 精密部品 +23%<br>2. 工具類 +15%<br><br>改善提案：B製作所への提案見積りが効果的です。</div></div>
+</div>
+</div>
+
+<div id="matsu-s-api" class="app-screen">
+<div class="app-header"><span onclick="showMatsuScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6>API連携（12サービス）</h6><span></span></div>
+<div class="app-content">
+<div class="api-item"><div class="api-status connected"></div><span class="small flex-grow-1">Google Workspace</span><span class="badge bg-success" style="font-size:.6rem">接続中</span></div>
+<div class="api-item"><div class="api-status connected"></div><span class="small flex-grow-1">Slack</span><span class="badge bg-success" style="font-size:.6rem">接続中</span></div>
+<div class="api-item"><div class="api-status connected"></div><span class="small flex-grow-1">freee会計</span><span class="badge bg-success" style="font-size:.6rem">接続中</span></div>
+<div class="api-item"><div class="api-status connected"></div><span class="small flex-grow-1">Salesforce CRM</span><span class="badge bg-success" style="font-size:.6rem">接続中</span></div>
+<div class="api-item"><div class="api-status connected"></div><span class="small flex-grow-1">Stripe決済</span><span class="badge bg-success" style="font-size:.6rem">接続中</span></div>
+<div class="api-item"><div class="api-status connected"></div><span class="small flex-grow-1">SendGrid</span><span class="badge bg-success" style="font-size:.6rem">接続中</span></div>
+</div>
+</div>
+
+<div id="matsu-s-team" class="app-screen">
+<div class="app-header"><span onclick="showMatsuScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6>チーム管理</h6><span></span></div>
+<div class="app-content">
+<div class="app-list-item"><div class="app-avatar" style="background:var(--gold);color:#000">鈴</div><div class="flex-grow-1"><div class="small fw-bold">鈴木 一郎（管理者）</div><div class="small text-secondary">代表取締役</div></div><span class="badge bg-warning text-dark" style="font-size:.6rem">Admin</span></div>
+<div class="app-list-item"><div class="app-avatar" style="background:var(--accent);color:#000">佐</div><div class="flex-grow-1"><div class="small fw-bold">佐藤 花子</div><div class="small text-secondary">営業部長</div></div><span class="badge bg-info" style="font-size:.6rem">Manager</span></div>
+<div class="app-list-item"><div class="app-avatar" style="background:var(--accent2);color:#000">高</div><div class="flex-grow-1"><div class="small fw-bold">高橋 次郎</div><div class="small text-secondary">技術課長</div></div><span class="badge bg-secondary" style="font-size:.6rem">Member</span></div>
+</div>
+</div>
+
+<div id="matsu-s-tasks" class="app-screen">
+<div class="app-header"><span onclick="showMatsuScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6>タスク管理</h6><span></span></div>
+<div class="app-content"><div class="small text-secondary text-center p-4">高度なタスク管理画面（ガントチャート・カンバン対応）</div></div>
+</div>
+
+<div id="matsu-s-notifications" class="app-screen">
+<div class="app-header"><span onclick="showMatsuScreen('home')" style="cursor:pointer"><i class="bi bi-arrow-left"></i></span><h6>通知</h6><span></span></div>
+<div class="app-content">
+<div class="app-card"><i class="bi bi-cash-coin text-success"></i> <span class="small">A工業からの入金 &#165;450,000 を確認しました</span><div class="small text-secondary mt-1">5分前</div></div>
+<div class="app-card"><i class="bi bi-camera text-warning"></i> <span class="small">AI画像認識：新しい部品モデルを学習しました</span><div class="small text-secondary mt-1">1時間前</div></div>
+</div>
+</div>
+
+<div class="app-bottom-nav">
+<div class="nav-item active" onclick="showMatsuScreen('home')"><i class="bi bi-house"></i>ホーム</div>
+<div class="nav-item" onclick="showMatsuScreen('tasks')"><i class="bi bi-list-task"></i>タスク</div>
+<div class="nav-item" onclick="showMatsuScreen('payment')"><i class="bi bi-credit-card"></i>決済</div>
+<div class="nav-item" onclick="showMatsuScreen('chat')"><i class="bi bi-robot"></i>AI</div>
+<div class="nav-item" onclick="showMatsuScreen('team')"><i class="bi bi-people"></i>チーム</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Comparison Table -->
+<div class="compare-table">
+<table class="table table-dark mb-0" style="background:transparent">
+<thead><tr><th></th><th class="text-center" style="color:#f97583">梅ライト</th><th class="text-center" style="color:var(--accent)">竹スタンダード</th><th class="text-center" style="color:var(--gold)">松プレミアム</th></tr></thead>
+<tbody>
+<tr><td>画面数</td><td class="text-center">3画面</td><td class="text-center">10画面</td><td class="text-center">20+画面</td></tr>
+<tr><td>デザイン</td><td class="text-center">テンプレート</td><td class="text-center">オリジナルUI</td><td class="text-center">ネイティブ風</td></tr>
+<tr><td>プッシュ通知</td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>ログイン認証</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>API連携</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center">4サービス</td><td class="text-center">12+サービス</td></tr>
+<tr><td>決済機能</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>AI機能</td><td class="text-center">おすすめ</td><td class="text-center">チャットボット</td><td class="text-center">画像認識</td></tr>
+</tbody>
+</table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function switchTier(tier,el){document.querySelectorAll('.phone-wrapper').forEach(w=>w.style.display='none');document.getElementById('tier-'+tier).style.display='flex';document.querySelectorAll('.tier-tabs .tab').forEach(t=>{t.className='tab'});el.className='tab active-'+tier}
+function showUmeScreen(s){document.querySelectorAll('#tier-ume .app-screen').forEach(el=>el.classList.remove('active'));document.getElementById('ume-s-'+s)?.classList.add('active');document.querySelectorAll('#tier-ume .nav-item').forEach(n=>n.classList.remove('active'));event?.target?.closest?.('.nav-item')?.classList.add('active')}
+function showTakeScreen(s){document.querySelectorAll('#tier-take .app-screen').forEach(el=>el.classList.remove('active'));document.getElementById('take-s-'+s)?.classList.add('active');document.querySelectorAll('#tier-take .nav-item').forEach(n=>n.classList.remove('active'));event?.target?.closest?.('.nav-item')?.classList.add('active')}
+function showMatsuScreen(s){document.querySelectorAll('#tier-matsu .app-screen').forEach(el=>el.classList.remove('active'));document.getElementById('matsu-s-'+s)?.classList.add('active');document.querySelectorAll('#tier-matsu .nav-item').forEach(n=>n.classList.remove('active'));event?.target?.closest?.('.nav-item')?.classList.add('active')}
+function triggerPush(){const p=document.getElementById('ume-push');p.style.display='flex';setTimeout(()=>p.style.display='none',3000)}
+function simulateRecognition(){document.getElementById('rec-result').style.display='block'}
+function takeChatSend(){const inp=document.getElementById('take-chat-in');const msg=inp.value.trim();if(!msg)return;const area=document.querySelector('#take-s-chat .app-content');area.insertAdjacentHTML('beforeend','<div style="background:var(--accent);color:#000;padding:10px;border-radius:10px;margin-bottom:8px;max-width:80%;margin-left:auto"><div class="small">'+msg+'</div></div>');inp.value='';setTimeout(()=>{area.insertAdjacentHTML('beforeend','<div style="background:var(--card);padding:10px;border-radius:10px;margin-bottom:8px;max-width:85%"><div class="small">承知しました。確認いたします。</div></div>')},600)}
+</script>
+</body>
+</html>

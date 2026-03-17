@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>売上分析デモ | 爆速AI開発</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+body { background: #0a0e1a; color: #e0e0e0; font-family: 'Segoe UI','Hiragino Sans',sans-serif; min-height: 100vh; }
+.hero-section { background: linear-gradient(135deg, #0a0e1a 0%, #1a1a3e 50%, #0a0e1a 100%); padding: 2rem 0; text-align: center; border-bottom: 1px solid rgba(13,110,253,0.2); }
+.hero-section h1 { font-size: 2rem; font-weight: 700; }
+.hero-section h1 i { color: #0d6efd; }
+.tier-tabs .nav-link { color: #aaa; border: 1px solid #333; margin: 0 4px; border-radius: 8px 8px 0 0; padding: 10px 24px; font-weight: 600; }
+.tier-tabs .nav-link.active { color: #fff; }
+.tier-tabs .nav-link[data-tier="ume"].active { background: #2d7d46; border-color: #2d7d46; }
+.tier-tabs .nav-link[data-tier="take"].active { background: #1565c0; border-color: #1565c0; }
+.tier-tabs .nav-link[data-tier="matsu"].active { background: #b8860b; border-color: #b8860b; }
+.card { background: #141828; border: 1px solid #2a2a4a; border-radius: 12px; }
+.card-header { font-weight: 600; }
+.stat-card { background: linear-gradient(135deg, #1a1a3e, #141828); border: 1px solid #2a2a4a; border-radius: 12px; padding: 20px; text-align: center; }
+.stat-card .stat-value { font-size: 1.8rem; font-weight: 700; color: #0d6efd; }
+.stat-card .stat-label { color: #888; font-size: 0.85rem; }
+.ai-alert { background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.3); border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+.ai-alert i { color: #ffc107; }
+.counter { font-size: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi-card { background: #1a1a3e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 16px; position: relative; overflow: hidden; }
+.kpi-card .kpi-icon { position: absolute; top: -5px; right: -5px; font-size: 3rem; opacity: 0.1; }
+.kpi-card .kpi-value { font-size: 1.5rem; font-weight: 700; }
+.kpi-card .kpi-label { font-size: 0.8rem; color: #888; }
+.kpi-card .kpi-change { font-size: 0.75rem; }
+.dashboard-tab { cursor: pointer; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; transition: all 0.2s; }
+.dashboard-tab:hover, .dashboard-tab.active { background: rgba(13,110,253,0.2); color: #fff; }
+.email-preview { background: #1a1a3e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 20px; font-family: monospace; font-size: 0.85rem; }
+.confidence-band { position: relative; height: 30px; background: rgba(13,110,253,0.1); border-radius: 4px; margin: 4px 0; }
+.confidence-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 0.75rem; font-weight: 600; }
+.kpi-alert-item { padding: 10px 14px; border-left: 3px solid; border-radius: 0 6px 6px 0; margin-bottom: 8px; background: #1a1a3e; }
+</style>
+</head>
+<body>
+
+<div class="hero-section">
+  <h1><i class="bi bi-graph-up-arrow"></i> 売上分析デモ</h1>
+  <p class="text-muted mb-0">爆速AI開発 — データを見える化、AIで未来を予測</p>
+</div>
+
+<div class="container-fluid py-3">
+  <ul class="nav nav-tabs tier-tabs justify-content-center mb-4" role="tablist">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" data-tier="ume" href="#ume" role="tab">🌸 梅ライト</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" data-tier="take" href="#take" role="tab">🎋 竹スタンダード</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" data-tier="matsu" href="#matsu" role="tab">🏆 松プレミアム</a></li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- ============ 梅ライト ============ -->
+    <div class="tab-pane fade show active" id="ume" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="ai-alert">
+            <i class="bi bi-robot me-2"></i><strong>AI分析サマリー:</strong> 3月の売上は前月比+8.5%の成長。特に「SUS304丸棒」カテゴリが好調で、全体の32%を占めています。
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-header"><i class="bi bi-bar-chart me-2"></i>月別売上（棒グラフ）</div>
+            <div class="card-body"><canvas id="umeBar"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-header"><i class="bi bi-graph-up me-2"></i>売上推移（折れ線）</div>
+            <div class="card-body"><canvas id="umeLine"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-header"><i class="bi bi-pie-chart me-2"></i>商品別構成（円グラフ）</div>
+            <div class="card-body"><canvas id="umePie"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-file-text me-2"></i>月次レポート自動生成</span>
+              <button class="btn btn-sm btn-primary" onclick="generateUmeReport()"><i class="bi bi-gear me-1"></i>レポート生成</button>
+            </div>
+            <div class="card-body" id="umeReport">
+              <p class="text-muted">「レポート生成」ボタンをクリックすると、AIが月次レポートを自動生成します。</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-header"><i class="bi bi-upload me-2"></i>CSVインポート</div>
+            <div class="card-body">
+              <div class="border border-secondary border-dashed rounded p-4 text-center" ondrop="handleDrop(event)" ondragover="event.preventDefault()" style="border-style:dashed!important;">
+                <i class="bi bi-cloud-upload fs-1 text-muted"></i>
+                <p class="mt-2 mb-1">CSVファイルをドラッグ＆ドロップ</p>
+                <small class="text-muted">または</small>
+                <div class="mt-2"><input type="file" class="form-control form-control-sm bg-dark border-secondary text-white" accept=".csv" onchange="handleCSV(this)"></div>
+              </div>
+              <div id="csvResult" class="mt-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 竹スタンダード ============ -->
+    <div class="tab-pane fade" id="take" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="ai-alert">
+            <i class="bi bi-graph-up me-2"></i><strong>AIトレンド予測:</strong> 現在のトレンドが継続した場合、来月の売上は<strong>¥14,200,000〜¥15,800,000</strong>（信頼度85%）と予測されます。
+          </div>
+        </div>
+        <!-- Real-time Counters -->
+        <div class="col-md-3">
+          <div class="stat-card"><div class="counter text-primary" data-target="15280000" data-prefix="¥">¥0</div><div class="stat-label">月間売上</div></div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card"><div class="counter text-success" data-target="342" data-prefix="">0</div><div class="stat-label">受注件数</div></div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card"><div class="counter text-warning" data-target="44682" data-prefix="¥">¥0</div><div class="stat-label">平均単価</div></div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card"><div class="counter text-info" data-target="128" data-prefix="">0</div><div class="stat-label">新規顧客</div></div>
+        </div>
+        <!-- Dashboard Views Selector -->
+        <div class="col-md-2">
+          <div class="card">
+            <div class="card-header"><i class="bi bi-grid me-2"></i>ダッシュボード</div>
+            <div class="card-body p-2">
+              <div class="dashboard-tab active mb-1" onclick="switchDashboard('overview',this)"><i class="bi bi-speedometer2 me-1"></i>概要</div>
+              <div class="dashboard-tab mb-1" onclick="switchDashboard('monthly',this)"><i class="bi bi-calendar me-1"></i>月次推移</div>
+              <div class="dashboard-tab mb-1" onclick="switchDashboard('products',this)"><i class="bi bi-box me-1"></i>商品別</div>
+              <div class="dashboard-tab mb-1" onclick="switchDashboard('regions',this)"><i class="bi bi-geo-alt me-1"></i>地域別</div>
+              <div class="dashboard-tab mb-1" onclick="switchDashboard('customers',this)"><i class="bi bi-people me-1"></i>顧客別</div>
+              <div class="dashboard-tab mb-1" onclick="switchDashboard('comparison',this)"><i class="bi bi-arrow-left-right me-1"></i>前年比較</div>
+              <div class="dashboard-tab mb-1" onclick="switchDashboard('trend',this)"><i class="bi bi-graph-up me-1"></i>トレンド</div>
+              <div class="dashboard-tab mb-1" onclick="switchDashboard('forecast',this)"><i class="bi bi-robot me-1"></i>AI予測</div>
+              <div class="dashboard-tab mb-1" onclick="switchDashboard('ranking',this)"><i class="bi bi-trophy me-1"></i>ランキング</div>
+              <div class="dashboard-tab" onclick="switchDashboard('datasource',this)"><i class="bi bi-database me-1"></i>データソース</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-10">
+          <div id="dash-overview">
+            <div class="row g-3">
+              <div class="col-md-8">
+                <div class="card"><div class="card-header">売上推移（6ヶ月）</div><div class="card-body"><canvas id="takeOverviewChart"></canvas></div></div>
+              </div>
+              <div class="col-md-4">
+                <div class="card"><div class="card-header">商品別構成</div><div class="card-body"><canvas id="takeOverviewPie"></canvas></div></div>
+              </div>
+            </div>
+          </div>
+          <div id="dash-monthly" style="display:none">
+            <div class="card"><div class="card-header">月次売上推移（12ヶ月）</div><div class="card-body"><canvas id="takeMonthlyChart"></canvas></div></div>
+          </div>
+          <div id="dash-products" style="display:none">
+            <div class="card"><div class="card-header">商品カテゴリ別売上</div><div class="card-body"><canvas id="takeProductChart"></canvas></div></div>
+          </div>
+          <div id="dash-regions" style="display:none">
+            <div class="card"><div class="card-header">地域別売上構成</div><div class="card-body"><canvas id="takeRegionChart"></canvas></div></div>
+          </div>
+          <div id="dash-customers" style="display:none">
+            <div class="card"><div class="card-header">顧客別売上トップ10</div><div class="card-body"><canvas id="takeCustomerChart"></canvas></div></div>
+          </div>
+          <div id="dash-comparison" style="display:none">
+            <div class="card"><div class="card-header">前年同月比較</div><div class="card-body"><canvas id="takeComparisonChart"></canvas></div></div>
+          </div>
+          <div id="dash-trend" style="display:none">
+            <div class="card"><div class="card-header">AIトレンド分析</div><div class="card-body"><canvas id="takeTrendChart"></canvas></div></div>
+          </div>
+          <div id="dash-forecast" style="display:none">
+            <div class="card"><div class="card-header"><i class="bi bi-robot me-2"></i>AI売上予測（トレンド予測チャート）</div><div class="card-body"><canvas id="takeForecastChart"></canvas></div></div>
+          </div>
+          <div id="dash-ranking" style="display:none">
+            <div class="card"><div class="card-header">売上ランキング</div><div class="card-body"><canvas id="takeRankingChart"></canvas></div></div>
+          </div>
+          <div id="dash-datasource" style="display:none">
+            <div class="card"><div class="card-header"><i class="bi bi-database me-2"></i>データソース選択</div><div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-4"><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" checked><label class="form-check-label">基幹システム（ERP）</label></div><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" checked><label class="form-check-label">POSデータ</label></div><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox"><label class="form-check-label">ECサイト</label></div></div>
+                <div class="col-md-4"><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" checked><label class="form-check-label">会計システム</label></div><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox"><label class="form-check-label">CRMデータ</label></div></div>
+                <div class="col-md-4"><p class="text-muted small">複数のデータソースを統合して分析できます。</p><button class="btn btn-sm btn-primary"><i class="bi bi-arrow-repeat me-1"></i>データ同期</button></div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        <!-- Email Report Preview -->
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-envelope me-2"></i>自動メールレポートプレビュー</span>
+              <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('emailPreview').style.display=''"><i class="bi bi-eye me-1"></i>プレビュー表示</button>
+            </div>
+            <div class="card-body">
+              <div id="emailPreview" style="display:none" class="email-preview">
+                <div class="mb-2"><strong>件名:</strong> 【月次売上レポート】2026年3月 - 自動配信</div>
+                <div class="mb-2"><strong>宛先:</strong> management@example.co.jp</div>
+                <hr class="border-secondary">
+                <p>お疲れ様です。3月度の売上レポートをお送りします。</p>
+                <p><strong>■ 売上実績</strong><br>
+                月間売上: ¥15,280,000（前月比 +8.5%）<br>
+                受注件数: 342件（前月比 +12件）<br>
+                平均単価: ¥44,682（前月比 -2.1%）</p>
+                <p><strong>■ AIコメント</strong><br>
+                SUS304丸棒カテゴリが前月比+15%と好調。一方、アルミ板は季節要因により-5%。来月は鉄鋼価格上昇の影響で粗利率の低下が予測されます。</p>
+                <p class="text-muted">---<br>このレポートは自動生成されています。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 松プレミアム ============ -->
+    <div class="tab-pane fade" id="matsu" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="ai-alert">
+            <i class="bi bi-stars me-2"></i><strong>AI売上予測:</strong> Q2の売上予測は<strong>¥42,500,000〜¥48,200,000</strong>（信頼区間90%）。鉄鋼市場の価格動向と為替レートを加味した予測です。
+          </div>
+        </div>
+        <!-- KPI Cards -->
+        <div class="col-md-3">
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="bi bi-currency-yen"></i></div>
+            <div class="kpi-label">四半期売上</div>
+            <div class="kpi-value text-primary">¥42.8M</div>
+            <div class="kpi-change text-success"><i class="bi bi-arrow-up"></i> +12.3% 前年比</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="bi bi-percent"></i></div>
+            <div class="kpi-label">粗利率</div>
+            <div class="kpi-value text-success">28.5%</div>
+            <div class="kpi-change text-danger"><i class="bi bi-arrow-down"></i> -1.2% 前月比</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="bi bi-people"></i></div>
+            <div class="kpi-label">アクティブ顧客</div>
+            <div class="kpi-value text-info">342社</div>
+            <div class="kpi-change text-success"><i class="bi bi-arrow-up"></i> +28社 前月比</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="bi bi-bullseye"></i></div>
+            <div class="kpi-label">目標達成率</div>
+            <div class="kpi-value text-warning">94.2%</div>
+            <div class="kpi-change text-muted">目標: ¥45.4M</div>
+          </div>
+        </div>
+        <!-- AI Forecast Chart -->
+        <div class="col-lg-8">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-robot me-2"></i>AI売上予測（信頼区間付き）</div>
+            <div class="card-body"><canvas id="matsuForecastChart"></canvas></div>
+          </div>
+          <!-- Department Breakdown -->
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-building me-2"></i>部門別・商品別ブレイクダウン</div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-6"><canvas id="matsuDeptChart"></canvas></div>
+                <div class="col-md-6"><canvas id="matsuProductChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+          <!-- System Integration -->
+          <div class="card">
+            <div class="card-header"><i class="bi bi-plug me-2"></i>システム連携パネル</div>
+            <div class="card-body">
+              <div class="row g-2">
+                <div class="col-md-2 text-center p-2 rounded" style="background:#1a1a3e"><i class="bi bi-cloud text-primary fs-4"></i><div class="small mt-1">ERP</div><span class="badge bg-success" style="font-size:0.6rem">同期中</span></div>
+                <div class="col-md-2 text-center p-2 rounded" style="background:#1a1a3e"><i class="bi bi-bank text-success fs-4"></i><div class="small mt-1">会計</div><span class="badge bg-success" style="font-size:0.6rem">接続済</span></div>
+                <div class="col-md-2 text-center p-2 rounded" style="background:#1a1a3e"><i class="bi bi-cart text-info fs-4"></i><div class="small mt-1">EC</div><span class="badge bg-success" style="font-size:0.6rem">接続済</span></div>
+                <div class="col-md-2 text-center p-2 rounded" style="background:#1a1a3e"><i class="bi bi-people text-warning fs-4"></i><div class="small mt-1">CRM</div><span class="badge bg-warning" style="font-size:0.6rem">設定中</span></div>
+                <div class="col-md-2 text-center p-2 rounded" style="background:#1a1a3e"><i class="bi bi-clipboard-data text-danger fs-4"></i><div class="small mt-1">BI</div><span class="badge bg-success" style="font-size:0.6rem">接続済</span></div>
+                <div class="col-md-2 text-center p-2 rounded" style="background:#1a1a3e"><i class="bi bi-google text-primary fs-4"></i><div class="small mt-1">GA</div><span class="badge bg-secondary" style="font-size:0.6rem">未接続</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <!-- KPI Alert System -->
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-bell me-2"></i>KPIアラートシステム</div>
+            <div class="card-body">
+              <div class="kpi-alert-item" style="border-color:#dc3545"><div class="d-flex justify-content-between"><small class="text-danger fw-bold">緊急</small><small class="text-muted">2分前</small></div><small>粗利率が目標（30%）を下回りました: 28.5%</small></div>
+              <div class="kpi-alert-item" style="border-color:#ffc107"><div class="d-flex justify-content-between"><small class="text-warning fw-bold">注意</small><small class="text-muted">1時間前</small></div><small>新規顧客獲得ペースが目標の85%です</small></div>
+              <div class="kpi-alert-item" style="border-color:#198754"><div class="d-flex justify-content-between"><small class="text-success fw-bold">達成</small><small class="text-muted">3時間前</small></div><small>SUS304丸棒の月間売上が目標を超過しました</small></div>
+              <div class="kpi-alert-item" style="border-color:#0dcaf0"><div class="d-flex justify-content-between"><small class="text-info fw-bold">情報</small><small class="text-muted">昨日</small></div><small>鉄鋼市場価格が前週比+3.2%上昇</small></div>
+              <div class="mt-3">
+                <button class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-gear me-1"></i>アラート設定</button>
+              </div>
+            </div>
+          </div>
+          <!-- AI Confidence -->
+          <div class="card">
+            <div class="card-header"><i class="bi bi-robot me-2"></i>AI予測信頼度</div>
+            <div class="card-body">
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1"><span>来月売上予測</span><span class="text-success">92%</span></div>
+                <div class="confidence-band"><div class="confidence-fill bg-success" style="width:92%">¥14.2M〜¥15.8M</div></div>
+              </div>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1"><span>Q2売上予測</span><span class="text-primary">85%</span></div>
+                <div class="confidence-band"><div class="confidence-fill bg-primary" style="width:85%">¥42.5M〜¥48.2M</div></div>
+              </div>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1"><span>年間売上予測</span><span class="text-warning">72%</span></div>
+                <div class="confidence-band"><div class="confidence-fill bg-warning" style="width:72%">¥165M〜¥195M</div></div>
+              </div>
+              <div>
+                <div class="d-flex justify-content-between small mb-1"><span>新規市場予測</span><span class="text-danger">58%</span></div>
+                <div class="confidence-band"><div class="confidence-fill bg-danger" style="width:58%">データ不足</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const chartOpts = { responsive:true, plugins:{legend:{labels:{color:'#ccc'}}}, scales:{y:{grid:{color:'#2a2a4a'},ticks:{color:'#888'}},x:{grid:{color:'#2a2a4a'},ticks:{color:'#888'}}} };
+const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const salesData = [980,1050,1280,1150,1320,1410,1250,1380,1500,1420,1550,1680];
+const prevYearData = [880,920,1100,1020,1180,1250,1100,1200,1350,1280,1400,1520];
+
+// Ume Charts
+new Chart(document.getElementById('umeBar'), { type:'bar', data:{labels:months.slice(0,6), datasets:[{label:'売上（万円）',data:salesData.slice(0,6),backgroundColor:'rgba(13,110,253,0.6)',borderRadius:4}]}, options:chartOpts });
+new Chart(document.getElementById('umeLine'), { type:'line', data:{labels:months.slice(0,6), datasets:[{label:'売上（万円）',data:salesData.slice(0,6),borderColor:'#0d6efd',backgroundColor:'rgba(13,110,253,0.1)',fill:true,tension:0.3}]}, options:chartOpts });
+new Chart(document.getElementById('umePie'), { type:'doughnut', data:{labels:['SUS304丸棒','アルミ板','真鍮丸棒','SS400','その他'], datasets:[{data:[32,24,18,16,10],backgroundColor:['#0d6efd','#198754','#ffc107','#dc3545','#6c757d']}]}, options:{responsive:true,plugins:{legend:{labels:{color:'#ccc'},position:'bottom'}} }});
+
+function generateUmeReport() {
+  document.getElementById('umeReport').innerHTML = `
+    <div class="p-3 rounded" style="background:#1a1a3e">
+      <h6><i class="bi bi-robot me-2 text-info"></i>AI生成 月次レポート — 2026年3月</h6>
+      <hr class="border-secondary">
+      <p><strong>1. 売上概要</strong><br>月間売上: ¥15,280,000（前月比 +8.5%、前年比 +12.3%）</p>
+      <p><strong>2. カテゴリ別分析</strong><br>・SUS304丸棒: ¥4,890,000（構成比32%）← 好調<br>・アルミ板: ¥3,667,000（構成比24%）← 横ばい<br>・真鍮丸棒: ¥2,750,000（構成比18%）← やや減少</p>
+      <p><strong>3. AI所見</strong><br>鉄鋼市場の価格上昇傾向が続いており、SUS304の需要増が売上を牽引しています。一方、アルミ板は為替の影響で仕入コストが上昇しており、粗利率への注意が必要です。</p>
+      <div class="text-end"><button class="btn btn-sm btn-outline-primary" onclick="alert('PDFダウンロードは実装予定です')"><i class="bi bi-download me-1"></i>PDF出力</button></div>
+    </div>`;
+}
+
+function handleCSV(input) {
+  if (input.files.length) {
+    document.getElementById('csvResult').innerHTML = '<div class="alert alert-success py-2 small"><i class="bi bi-check-circle me-1"></i>CSVファイルを読み込みました: '+input.files[0].name+'</div>';
+  }
+}
+function handleDrop(e) { e.preventDefault(); document.getElementById('csvResult').innerHTML = '<div class="alert alert-success py-2 small"><i class="bi bi-check-circle me-1"></i>ファイルを受け取りました</div>'; }
+
+// Take - Counter Animation
+function animateCounters() {
+  document.querySelectorAll('.counter').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    const prefix = el.dataset.prefix;
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) { current = target; clearInterval(timer); }
+      el.textContent = prefix + Math.round(current).toLocaleString();
+    }, 16);
+  });
+}
+
+// Take Dashboard
+const dashCharts = {};
+function switchDashboard(view, el) {
+  document.querySelectorAll('[id^="dash-"]').forEach(d=>d.style.display='none');
+  document.getElementById('dash-'+view).style.display='';
+  document.querySelectorAll('.dashboard-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  // Lazy create charts
+  if (view==='monthly' && !dashCharts.monthly) {
+    dashCharts.monthly = new Chart(document.getElementById('takeMonthlyChart'), {type:'bar',data:{labels:months,datasets:[{label:'売上（万円）',data:salesData,backgroundColor:'rgba(13,110,253,0.6)',borderRadius:4}]},options:chartOpts});
+  }
+  if (view==='products' && !dashCharts.products) {
+    dashCharts.products = new Chart(document.getElementById('takeProductChart'), {type:'bar',data:{labels:['SUS304丸棒','アルミ板','真鍮丸棒','SS400','銅合金','チタン'],datasets:[{label:'売上（万円）',data:[489,367,275,245,156,98],backgroundColor:['#0d6efd','#198754','#ffc107','#dc3545','#0dcaf0','#6f42c1'],borderRadius:4}]},options:{...chartOpts,indexAxis:'y'}});
+  }
+  if (view==='regions' && !dashCharts.regions) {
+    dashCharts.regions = new Chart(document.getElementById('takeRegionChart'), {type:'doughnut',data:{labels:['神戸市','大阪市','明石市','堺市','姫路市','その他'],datasets:[{data:[35,28,15,10,7,5],backgroundColor:['#0d6efd','#198754','#ffc107','#dc3545','#0dcaf0','#6c757d']}]},options:{responsive:true,plugins:{legend:{labels:{color:'#ccc'},position:'right'}}}});
+  }
+  if (view==='customers' && !dashCharts.customers) {
+    dashCharts.customers = new Chart(document.getElementById('takeCustomerChart'), {type:'bar',data:{labels:['鈴木金属','山田製作所','高橋機械','佐藤工業','田中精密','渡辺鉄工','中村製作','小林金属','加藤工業','伊藤鋼材'],datasets:[{label:'売上（万円）',data:[3210,1520,1280,850,720,680,550,480,420,380],backgroundColor:'rgba(13,110,253,0.6)',borderRadius:4}]},options:chartOpts});
+  }
+  if (view==='comparison' && !dashCharts.comparison) {
+    dashCharts.comparison = new Chart(document.getElementById('takeComparisonChart'), {type:'line',data:{labels:months,datasets:[{label:'2026年',data:salesData,borderColor:'#0d6efd',tension:0.3},{label:'2025年',data:prevYearData,borderColor:'#6c757d',borderDash:[5,5],tension:0.3}]},options:chartOpts});
+  }
+  if (view==='trend' && !dashCharts.trend) {
+    dashCharts.trend = new Chart(document.getElementById('takeTrendChart'), {type:'line',data:{labels:months,datasets:[{label:'売上',data:salesData,borderColor:'#0d6efd',tension:0.3},{label:'移動平均(3M)',data:[null,null,1103,1160,1250,1293,1327,1347,1377,1433,1490,1550],borderColor:'#ffc107',borderDash:[3,3],tension:0.3}]},options:chartOpts});
+  }
+  if (view==='forecast' && !dashCharts.forecast) {
+    dashCharts.forecast = new Chart(document.getElementById('takeForecastChart'), {type:'line',data:{labels:[...months,'1月(予)','2月(予)','3月(予)'],datasets:[
+      {label:'実績',data:[...salesData,null,null,null],borderColor:'#0d6efd',tension:0.3,pointRadius:3},
+      {label:'AI予測',data:[null,null,null,null,null,null,null,null,null,null,null,1680,1750,1820,1900],borderColor:'#ffc107',borderDash:[5,5],tension:0.3,pointRadius:3},
+      {label:'上限',data:[null,null,null,null,null,null,null,null,null,null,null,1680,1850,1950,2050],borderColor:'rgba(255,193,7,0.2)',backgroundColor:'rgba(255,193,7,0.05)',fill:'+1',tension:0.3,pointRadius:0},
+      {label:'下限',data:[null,null,null,null,null,null,null,null,null,null,null,1680,1650,1700,1750],borderColor:'rgba(255,193,7,0.2)',backgroundColor:'rgba(255,193,7,0.05)',fill:false,tension:0.3,pointRadius:0},
+    ]},options:chartOpts});
+  }
+  if (view==='ranking' && !dashCharts.ranking) {
+    dashCharts.ranking = new Chart(document.getElementById('takeRankingChart'), {type:'bar',data:{labels:['鈴木金属','山田製作所','高橋機械','佐藤工業','田中精密'],datasets:[{label:'累計売上（万円）',data:[3210,1520,1280,850,720],backgroundColor:['#b8860b','#aaa','#cd7f32','#0d6efd','#0d6efd'],borderRadius:4}]},options:chartOpts});
+  }
+}
+
+// Take initial charts
+let takeInit = false;
+document.querySelector('a[href="#take"]').addEventListener('shown.bs.tab', () => {
+  if (takeInit) return; takeInit = true;
+  animateCounters();
+  new Chart(document.getElementById('takeOverviewChart'), {type:'line',data:{labels:months.slice(6),datasets:[{label:'売上（万円）',data:salesData.slice(6),borderColor:'#0d6efd',backgroundColor:'rgba(13,110,253,0.1)',fill:true,tension:0.3}]},options:chartOpts});
+  new Chart(document.getElementById('takeOverviewPie'), {type:'doughnut',data:{labels:['SUS304','アルミ','真鍮','SS400','他'],datasets:[{data:[32,24,18,16,10],backgroundColor:['#0d6efd','#198754','#ffc107','#dc3545','#6c757d']}]},options:{responsive:true,plugins:{legend:{labels:{color:'#ccc'},position:'bottom'}}}});
+});
+
+// Matsu Charts
+let matsuInit = false;
+document.querySelector('a[href="#matsu"]').addEventListener('shown.bs.tab', () => {
+  if (matsuInit) return; matsuInit = true;
+  // Forecast with confidence interval
+  new Chart(document.getElementById('matsuForecastChart'), {type:'line',data:{
+    labels:['10月','11月','12月','1月','2月','3月','4月(予)','5月(予)','6月(予)'],
+    datasets:[
+      {label:'実績売上',data:[1420,1550,1680,1750,1820,1528,null,null,null],borderColor:'#0d6efd',backgroundColor:'rgba(13,110,253,0.1)',fill:false,tension:0.3,pointRadius:4},
+      {label:'AI予測',data:[null,null,null,null,null,1528,1620,1700,1780],borderColor:'#ffc107',borderDash:[5,5],tension:0.3,pointRadius:4},
+      {label:'信頼区間（上限）',data:[null,null,null,null,null,1528,1750,1850,1950],borderColor:'rgba(255,193,7,0.15)',backgroundColor:'rgba(255,193,7,0.08)',fill:'+1',tension:0.3,pointRadius:0},
+      {label:'信頼区間（下限）',data:[null,null,null,null,null,1528,1490,1550,1610],borderColor:'rgba(255,193,7,0.15)',backgroundColor:'rgba(255,193,7,0.08)',fill:false,tension:0.3,pointRadius:0},
+    ]},options:chartOpts});
+  // Department
+  new Chart(document.getElementById('matsuDeptChart'), {type:'bar',data:{labels:['営業1課','営業2課','営業3課','海外事業部'],datasets:[{label:'売上（万円）',data:[520,480,350,178],backgroundColor:['#0d6efd','#198754','#ffc107','#0dcaf0'],borderRadius:4}]},options:{...chartOpts,plugins:{...chartOpts.plugins,title:{display:true,text:'部門別売上',color:'#ccc'}}}});
+  // Product
+  new Chart(document.getElementById('matsuProductChart'), {type:'doughnut',data:{labels:['SUS304','アルミ','真鍮','SS400','銅合金','チタン'],datasets:[{data:[32,24,18,14,8,4],backgroundColor:['#0d6efd','#198754','#ffc107','#dc3545','#0dcaf0','#6f42c1']}]},options:{responsive:true,plugins:{legend:{labels:{color:'#ccc'},position:'bottom'},title:{display:true,text:'商品別構成',color:'#ccc'}}}});
+});
+</script>
+</body>
+</html>

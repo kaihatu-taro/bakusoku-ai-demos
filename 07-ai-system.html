@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI活用システムデモ | 爆速AI開発</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+body { background: #0a0e1a; color: #e0e0e0; font-family: 'Segoe UI','Hiragino Sans',sans-serif; min-height: 100vh; }
+.hero-section { background: linear-gradient(135deg, #0a0e1a 0%, #1a1a3e 50%, #0a0e1a 100%); padding: 2rem 0; text-align: center; border-bottom: 1px solid rgba(13,110,253,0.2); }
+.hero-section h1 { font-size: 2rem; font-weight: 700; }
+.hero-section h1 i { color: #0d6efd; }
+.tier-tabs .nav-link { color: #aaa; border: 1px solid #333; margin: 0 4px; border-radius: 8px 8px 0 0; padding: 10px 24px; font-weight: 600; }
+.tier-tabs .nav-link.active { color: #fff; }
+.tier-tabs .nav-link[data-tier="ume"].active { background: #2d7d46; border-color: #2d7d46; }
+.tier-tabs .nav-link[data-tier="take"].active { background: #1565c0; border-color: #1565c0; }
+.tier-tabs .nav-link[data-tier="matsu"].active { background: #b8860b; border-color: #b8860b; }
+.card { background: #141828; border: 1px solid #2a2a4a; border-radius: 12px; }
+.card-header { font-weight: 600; }
+.ai-alert { background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.3); border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+.ai-alert i { color: #ffc107; }
+/* Chat */
+.chat-container { height: 350px; overflow-y: auto; padding: 12px; background: #0f1320; border-radius: 8px; }
+.chat-msg { max-width: 80%; margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; font-size: 0.9rem; line-height: 1.5; }
+.chat-user { background: #1565c0; margin-left: auto; border-bottom-right-radius: 4px; }
+.chat-ai { background: #1a1a3e; border: 1px solid #2a2a4a; border-bottom-left-radius: 4px; }
+.chat-ai .ai-label { font-size: 0.7rem; color: #ffc107; font-weight: 600; margin-bottom: 4px; }
+.chat-input-area { display: flex; gap: 8px; margin-top: 8px; }
+.chat-input-area input { flex: 1; }
+.typing-indicator { display: inline-flex; gap: 4px; padding: 8px 12px; }
+.typing-indicator span { width: 8px; height: 8px; background: #888; border-radius: 50%; animation: typing 1.2s infinite; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+/* Summary */
+.summary-box { background: #1a1a3e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 16px; }
+/* Template */
+.template-card { background: #1a1a3e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 12px; cursor: pointer; transition: all 0.2s; }
+.template-card:hover { border-color: #0d6efd; transform: translateY(-2px); }
+/* LINE Preview */
+.line-frame { width: 280px; background: #7bac5e; border-radius: 16px; padding: 16px; margin: 0 auto; }
+.line-bubble { background: #fff; color: #333; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; font-size: 0.8rem; position: relative; }
+.line-bubble-green { background: #a8e063; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; font-size: 0.8rem; margin-left: auto; max-width: 70%; text-align: right; color: #333; }
+/* Drag Drop */
+.dropzone { border: 2px dashed #2a2a4a; border-radius: 12px; padding: 40px; text-align: center; transition: all 0.3s; }
+.dropzone.dragover { border-color: #0d6efd; background: rgba(13,110,253,0.05); }
+/* FAQ */
+.faq-item { background: #1a1a3e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 12px; margin-bottom: 8px; }
+/* Minutes */
+.minutes-output { background: #0f1320; border-radius: 8px; padding: 16px; font-size: 0.85rem; max-height: 300px; overflow-y: auto; }
+/* Voice */
+.mic-btn { width: 80px; height: 80px; border-radius: 50%; border: 3px solid #dc3545; background: rgba(220,53,69,0.1); color: #dc3545; font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s; }
+.mic-btn.recording { background: #dc3545; color: #fff; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(220,53,69,0.4)} 50%{box-shadow:0 0 0 20px rgba(220,53,69,0)} }
+/* Workflow */
+.workflow-node { background: #1a1a3e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 12px; text-align: center; position: relative; }
+.workflow-arrow { color: #0d6efd; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; }
+/* Dashboard cards */
+.ai-dash-card { background: linear-gradient(135deg, #1a1a3e, #141828); border: 1px solid #2a2a4a; border-radius: 12px; padding: 20px; text-align: center; transition: all 0.3s; }
+.ai-dash-card:hover { border-color: #0d6efd; transform: translateY(-3px); }
+.ai-dash-card .icon { font-size: 2.5rem; margin-bottom: 8px; }
+.stat-value { font-size: 1.8rem; font-weight: 700; color: #0d6efd; }
+.stat-label { color: #888; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<div class="hero-section">
+  <h1><i class="bi bi-robot"></i> AI活用システムデモ</h1>
+  <p class="text-muted mb-0">爆速AI開発 — AIの力で業務を革新</p>
+</div>
+
+<div class="container-fluid py-3">
+  <ul class="nav nav-tabs tier-tabs justify-content-center mb-4" role="tablist">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" data-tier="ume" href="#ume" role="tab">🌸 梅ライト</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" data-tier="take" href="#take" role="tab">🎋 竹スタンダード</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" data-tier="matsu" href="#matsu" role="tab">🏆 松プレミアム</a></li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- ============ 梅ライト ============ -->
+    <div class="tab-pane fade show active" id="ume" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12"><div class="ai-alert"><i class="bi bi-robot me-2"></i><strong>AIアシスタント:</strong> テキストを貼り付けるだけで要約・チャット問合せ・テンプレート応答が利用できます。</div></div>
+        <!-- AI Summarization -->
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header"><i class="bi bi-text-paragraph me-2"></i>AI要約デモ</div>
+            <div class="card-body">
+              <textarea class="form-control bg-dark border-secondary text-white mb-2" rows="6" id="summaryInput" placeholder="要約したいテキストをここに貼り付けてください...">本日の取締役会において、2026年度第一四半期の業績報告が行われました。売上高は前年同期比12.3%増の42億8千万円となり、当初計画を上回る結果となりました。主な要因として、主力製品であるSUS304丸棒の需要増加と、新規顧客の獲得が挙げられます。一方で、原材料費の高騰により粗利率は前年同期の30.2%から28.5%に低下しました。下半期については、鉄鋼市場の価格動向を注視しつつ、コスト削減施策と新製品開発を並行して進める方針が承認されました。また、デジタル化推進として業務システムのAI導入予算3,000万円が承認されました。</textarea>
+              <button class="btn btn-accent btn-primary w-100" onclick="aiSummarize()"><i class="bi bi-robot me-1"></i>AI要約を実行</button>
+              <div id="summaryResult" class="mt-3" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+        <!-- AI Chat -->
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header"><i class="bi bi-chat-dots me-2"></i>AIチャット問合せ</div>
+            <div class="card-body">
+              <div class="chat-container" id="umeChatContainer">
+                <div class="chat-msg chat-ai"><div class="ai-label"><i class="bi bi-robot me-1"></i>AIアシスタント</div>こんにちは！何でもお気軽にお問い合わせください。製品情報、在庫状況、営業データなど、お答えします。</div>
+              </div>
+              <div class="chat-input-area">
+                <input type="text" class="form-control bg-dark border-secondary text-white" id="umeChatInput" placeholder="質問を入力..." onkeydown="if(event.key==='Enter')sendChat('ume')">
+                <button class="btn btn-primary" onclick="sendChat('ume')"><i class="bi bi-send"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Templates -->
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header"><i class="bi bi-file-earmark-text me-2"></i>テンプレート応答</div>
+            <div class="card-body">
+              <div class="row g-2">
+                <div class="col-md-4"><div class="template-card" onclick="useTemplate('greeting')"><i class="bi bi-envelope text-primary fs-4"></i><div class="mt-2 fw-bold">お礼メール</div><small class="text-muted">注文確認・お礼の自動返信</small></div></div>
+                <div class="col-md-4"><div class="template-card" onclick="useTemplate('inquiry')"><i class="bi bi-question-circle text-success fs-4"></i><div class="mt-2 fw-bold">問合せ回答</div><small class="text-muted">よくある質問への定型回答</small></div></div>
+                <div class="col-md-4"><div class="template-card" onclick="useTemplate('followup')"><i class="bi bi-arrow-return-right text-warning fs-4"></i><div class="mt-2 fw-bold">フォローアップ</div><small class="text-muted">見積送付後のフォロー</small></div></div>
+              </div>
+              <div id="templateOutput" class="mt-3" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+        <!-- LINE Preview -->
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-header"><i class="bi bi-chat-square-text me-2"></i>LINE連携プレビュー</div>
+            <div class="card-body d-flex justify-content-center">
+              <div class="line-frame">
+                <div class="text-center text-white mb-2 fw-bold" style="font-size:0.85rem">AIアシスタント</div>
+                <div class="line-bubble">こんにちは！ご質問をどうぞ 😊</div>
+                <div class="line-bubble-green">SUS304の在庫を教えて</div>
+                <div class="line-bubble">SUS304丸棒 φ20 の現在庫は<strong>250本</strong>です。<br><br>📦 安全在庫: 100本<br>✅ 状態: 適正<br><br>ご注文されますか？</div>
+                <div class="line-bubble-green">はい、100本お願い</div>
+                <div class="line-bubble">承りました！<br>注文内容を確認します。<br><br>📋 SUS304丸棒 φ20<br>数量: 100本<br>金額: ¥240,000<br><br>この内容でよろしいですか？</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 竹スタンダード ============ -->
+    <div class="tab-pane fade" id="take" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12"><div class="ai-alert"><i class="bi bi-image me-2"></i><strong>AI画像認識:</strong> 製品画像をアップロードすると、品番・品質を自動判定します。</div></div>
+        <!-- Image Recognition -->
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header"><i class="bi bi-image me-2"></i>AI画像認識</div>
+            <div class="card-body">
+              <div class="dropzone" id="dropzone" ondrop="handleImageDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                <i class="bi bi-cloud-arrow-up fs-1 text-muted"></i>
+                <p class="mt-2 mb-1">画像をドラッグ＆ドロップ</p>
+                <small class="text-muted">製品写真・伝票・図面など</small>
+                <div class="mt-3"><input type="file" class="form-control form-control-sm bg-dark border-secondary text-white" accept="image/*" onchange="handleImageUpload(this)"></div>
+              </div>
+              <div id="imageResult" class="mt-3" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+        <!-- FAQ Auto-Reply -->
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header"><i class="bi bi-question-circle me-2"></i>社内FAQ自動回答</div>
+            <div class="card-body">
+              <div class="input-group mb-3">
+                <input type="text" class="form-control bg-dark border-secondary text-white" id="faqInput" placeholder="質問を入力... 例: 有給休暇の申請方法" onkeydown="if(event.key==='Enter')searchFAQ()">
+                <button class="btn btn-primary" onclick="searchFAQ()"><i class="bi bi-search me-1"></i>検索</button>
+              </div>
+              <div id="faqResults">
+                <div class="faq-item"><div class="d-flex justify-content-between"><strong>Q: 有給休暇の申請方法は？</strong><span class="badge bg-success">一致度: 95%</span></div><p class="mt-2 mb-0 small">社内ポータル → 勤怠管理 → 休暇申請から申請できます。3日前までに上長の承認が必要です。緊急の場合は電話連絡の上、事後申請も可能です。</p></div>
+                <div class="faq-item"><div class="d-flex justify-content-between"><strong>Q: 経費精算の締め日は？</strong><span class="badge bg-primary">一致度: 82%</span></div><p class="mt-2 mb-0 small">毎月25日が締め日です。翌月10日に精算されます。領収書の原本を総務部に提出してください。</p></div>
+                <div class="faq-item"><div class="d-flex justify-content-between"><strong>Q: リモートワークの申請は？</strong><span class="badge bg-info">一致度: 75%</span></div><p class="mt-2 mb-0 small">週2日まで可能です。前日までにTeamsで上長に連絡し、勤怠システムで「在宅勤務」を選択してください。</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Meeting Minutes -->
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-journal-text me-2"></i>AI議事録自動作成</span>
+              <button class="btn btn-sm btn-primary" onclick="generateMinutes()"><i class="bi bi-robot me-1"></i>議事録生成</button>
+            </div>
+            <div class="card-body">
+              <div class="row g-3 mb-3">
+                <div class="col-md-4"><label class="form-label small">会議名</label><input type="text" class="form-control form-control-sm bg-dark border-secondary text-white" value="営業部 週次定例会議"></div>
+                <div class="col-md-3"><label class="form-label small">日時</label><input type="datetime-local" class="form-control form-control-sm bg-dark border-secondary text-white" value="2026-03-17T10:00"></div>
+                <div class="col-md-3"><label class="form-label small">参加者</label><input type="text" class="form-control form-control-sm bg-dark border-secondary text-white" value="山田、佐藤、鈴木、高橋"></div>
+                <div class="col-md-2 d-flex align-items-end"><span class="badge bg-success p-2 w-100 text-center"><i class="bi bi-mic me-1"></i>録音済み</span></div>
+              </div>
+              <div class="minutes-output" id="minutesOutput">
+                <p class="text-muted text-center">「議事録生成」ボタンをクリックすると、AIが会議音声から議事録を自動作成します。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Admin Panel + API -->
+        <div class="col-lg-4">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-gear me-2"></i>管理パネル</div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-2"><span class="small">AI自動回答</span><div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked></div></div>
+              <div class="d-flex justify-content-between align-items-center mb-2"><span class="small">画像認識</span><div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked></div></div>
+              <div class="d-flex justify-content-between align-items-center mb-2"><span class="small">議事録自動生成</span><div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked></div></div>
+              <div class="d-flex justify-content-between align-items-center mb-2"><span class="small">FAQ学習モード</span><div class="form-check form-switch"><input class="form-check-input" type="checkbox"></div></div>
+              <hr class="border-secondary">
+              <div class="small text-muted mb-1">今月のAI利用状況</div>
+              <div class="progress mb-1" style="height:6px"><div class="progress-bar bg-primary" style="width:68%"></div></div>
+              <div class="small text-muted">6,800 / 10,000 リクエスト</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-plug me-2"></i>API連携</div>
+            <div class="card-body">
+              <div class="small mb-2"><strong>エンドポイント:</strong></div>
+              <code class="small d-block p-2 rounded mb-2" style="background:#0f1320">POST /api/v1/ai/summarize</code>
+              <code class="small d-block p-2 rounded mb-2" style="background:#0f1320">POST /api/v1/ai/chat</code>
+              <code class="small d-block p-2 rounded" style="background:#0f1320">POST /api/v1/ai/image</code>
+              <div class="mt-2"><span class="badge bg-success">APIキー: 発行済み</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 松プレミアム ============ -->
+    <div class="tab-pane fade" id="matsu" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12"><div class="ai-alert"><i class="bi bi-stars me-2"></i><strong>マルチAI統合:</strong> 複数のAIモデルを統合管理。テキスト・画像・音声・業務自動化を一元制御します。</div></div>
+        <!-- Multi AI Dashboard -->
+        <div class="col-12">
+          <div class="row g-3 mb-3">
+            <div class="col-md-2"><div class="ai-dash-card"><div class="icon text-primary"><i class="bi bi-chat-dots"></i></div><div class="fw-bold">テキストAI</div><div class="small text-success">稼働中</div><div class="small text-muted mt-1">1,234件/日</div></div></div>
+            <div class="col-md-2"><div class="ai-dash-card"><div class="icon text-success"><i class="bi bi-image"></i></div><div class="fw-bold">画像AI</div><div class="small text-success">稼働中</div><div class="small text-muted mt-1">567件/日</div></div></div>
+            <div class="col-md-2"><div class="ai-dash-card"><div class="icon text-warning"><i class="bi bi-mic"></i></div><div class="fw-bold">音声AI</div><div class="small text-success">稼働中</div><div class="small text-muted mt-1">89件/日</div></div></div>
+            <div class="col-md-2"><div class="ai-dash-card"><div class="icon text-danger"><i class="bi bi-gear"></i></div><div class="fw-bold">自動化AI</div><div class="small text-success">稼働中</div><div class="small text-muted mt-1">45タスク/日</div></div></div>
+            <div class="col-md-2"><div class="ai-dash-card"><div class="icon text-info"><i class="bi bi-graph-up"></i></div><div class="fw-bold">予測AI</div><div class="small text-success">稼働中</div><div class="small text-muted mt-1">精度 92%</div></div></div>
+            <div class="col-md-2"><div class="ai-dash-card"><div class="icon" style="color:#b8860b"><i class="bi bi-translate"></i></div><div class="fw-bold">翻訳AI</div><div class="small text-warning">学習中</div><div class="small text-muted mt-1">12言語対応</div></div></div>
+          </div>
+        </div>
+        <!-- Custom Training + Voice -->
+        <div class="col-lg-6">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-mortarboard me-2"></i>カスタム学習モデル</div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label small">モデル名</label>
+                <input type="text" class="form-control bg-dark border-secondary text-white" value="製品品質判定モデル v2.1">
+              </div>
+              <div class="mb-3">
+                <label class="form-label small">学習データ</label>
+                <div class="d-flex gap-2 flex-wrap">
+                  <span class="badge bg-primary p-2">製品画像: 12,500枚</span>
+                  <span class="badge bg-success p-2">品質データ: 45,000件</span>
+                  <span class="badge bg-info p-2">不良品データ: 3,200件</span>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small">学習進捗</label>
+                <div class="progress" style="height:20px"><div class="progress-bar bg-success progress-bar-striped progress-bar-animated" style="width:78%">78% (Epoch 156/200)</div></div>
+              </div>
+              <div class="row g-2">
+                <div class="col-4 text-center p-2 rounded" style="background:#1a1a3e"><div class="small text-muted">精度</div><div class="fw-bold text-success">96.8%</div></div>
+                <div class="col-4 text-center p-2 rounded" style="background:#1a1a3e"><div class="small text-muted">再現率</div><div class="fw-bold text-primary">94.2%</div></div>
+                <div class="col-4 text-center p-2 rounded" style="background:#1a1a3e"><div class="small text-muted">F1スコア</div><div class="fw-bold text-warning">95.5%</div></div>
+              </div>
+            </div>
+          </div>
+          <!-- Voice Recognition -->
+          <div class="card">
+            <div class="card-header"><i class="bi bi-mic me-2"></i>音声認識</div>
+            <div class="card-body text-center">
+              <div class="d-flex justify-content-center mb-3">
+                <div class="mic-btn" id="micBtn" onclick="toggleRecording()"><i class="bi bi-mic-fill"></i></div>
+              </div>
+              <p class="small text-muted" id="micStatus">マイクボタンをクリックして録音開始</p>
+              <div id="voiceResult" style="display:none" class="summary-box text-start">
+                <div class="small text-muted mb-1">認識結果:</div>
+                <p class="mb-0" id="voiceText"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Automation Workflow + Custom API -->
+        <div class="col-lg-6">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-diagram-3 me-2"></i>業務自動化ワークフロー</div>
+            <div class="card-body">
+              <div class="row g-2 align-items-center">
+                <div class="col"><div class="workflow-node"><i class="bi bi-envelope text-primary fs-4"></i><div class="small mt-1">メール受信</div></div></div>
+                <div class="col-auto"><div class="workflow-arrow"><i class="bi bi-arrow-right"></i></div></div>
+                <div class="col"><div class="workflow-node"><i class="bi bi-robot text-warning fs-4"></i><div class="small mt-1">AI分類</div></div></div>
+                <div class="col-auto"><div class="workflow-arrow"><i class="bi bi-arrow-right"></i></div></div>
+                <div class="col"><div class="workflow-node"><i class="bi bi-check-circle text-success fs-4"></i><div class="small mt-1">自動処理</div></div></div>
+              </div>
+              <hr class="border-secondary">
+              <h6 class="small fw-bold">自動化ルール</h6>
+              <div class="table-responsive">
+                <table class="table table-sm small" style="color:#e0e0e0">
+                  <thead><tr><th>トリガー</th><th>条件</th><th>アクション</th><th>状態</th></tr></thead>
+                  <tbody>
+                    <tr><td>問合せメール</td><td>在庫関連</td><td>AI自動回答</td><td><span class="badge bg-success">有効</span></td></tr>
+                    <tr><td>見積依頼</td><td>既存顧客</td><td>自動見積作成</td><td><span class="badge bg-success">有効</span></td></tr>
+                    <tr><td>クレーム</td><td>全件</td><td>担当者に通知</td><td><span class="badge bg-success">有効</span></td></tr>
+                    <tr><td>発注書</td><td>定期発注</td><td>自動発注処理</td><td><span class="badge bg-warning">テスト中</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <!-- Custom API Panel -->
+          <div class="card">
+            <div class="card-header"><i class="bi bi-code-slash me-2"></i>カスタムAPIパネル</div>
+            <div class="card-body">
+              <div class="mb-2">
+                <label class="form-label small">エンドポイント</label>
+                <div class="input-group input-group-sm">
+                  <select class="form-select bg-dark border-secondary text-white" style="max-width:100px"><option>POST</option><option>GET</option><option>PUT</option></select>
+                  <input type="text" class="form-control bg-dark border-secondary text-white" value="/api/v2/custom/quality-check">
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label small">リクエストボディ</label>
+                <textarea class="form-control form-control-sm bg-dark border-secondary text-white font-monospace" rows="4">{
+  "model": "quality-v2.1",
+  "image_url": "https://...",
+  "threshold": 0.95
+}</textarea>
+              </div>
+              <button class="btn btn-sm btn-primary w-100" onclick="testAPI()"><i class="bi bi-play me-1"></i>テスト実行</button>
+              <div id="apiResult" class="mt-2" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// AI Summarize
+function aiSummarize() {
+  const text = document.getElementById('summaryInput').value;
+  if (!text.trim()) return;
+  const div = document.getElementById('summaryResult');
+  div.style.display = '';
+  div.innerHTML = '<div class="summary-box"><i class="bi bi-hourglass-split me-2 text-warning"></i>AI要約を生成中...</div>';
+  setTimeout(() => {
+    div.innerHTML = `<div class="summary-box">
+      <div class="mb-2"><i class="bi bi-robot me-2 text-info"></i><strong>AI要約結果</strong></div>
+      <p class="mb-2">Q1売上は前年比+12.3%の42.8億円で計画超過。SUS304需要増と新規顧客獲得が貢献。ただし原材料高騰で粗利率は30.2%→28.5%に低下。下半期はコスト削減と新製品開発を推進。AI導入予算3,000万円を承認。</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <span class="badge bg-primary">キーワード: 売上増加</span>
+        <span class="badge bg-warning">キーワード: 粗利率低下</span>
+        <span class="badge bg-success">キーワード: AI投資</span>
+      </div>
+    </div>`;
+  }, 1200);
+}
+
+// Chat
+const chatResponses = {
+  '在庫': 'SUS304丸棒 φ20の現在庫は250本（安全在庫100本）で適正です。SS400フラットバーは15本で安全在庫を下回っています。早めの発注をお勧めします。',
+  '売上': '今月の売上は¥15,280,000で、前月比+8.5%です。SUS304丸棒カテゴリが特に好調で、全体の32%を占めています。',
+  '納期': '現在の平均納期は5営業日です。SUS304丸棒は在庫潤沢のため即日出荷可能、SS400フラットバーは在庫不足のため発注後10営業日となります。',
+  '顧客': '現在のアクティブ顧客数は342社です。今月の新規顧客は28社で、主に神戸市・大阪市エリアから獲得しています。',
+  default: 'ご質問ありがとうございます。関連する情報を検索しています。具体的な製品名や数値をお伝えいただければ、より正確にお答えできます。'
+};
+
+function sendChat(tier) {
+  const input = document.getElementById(tier+'ChatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const container = document.getElementById(tier+'ChatContainer');
+  container.innerHTML += `<div class="chat-msg chat-user">${msg}</div>`;
+  input.value = '';
+  container.innerHTML += `<div class="chat-msg chat-ai" id="typing"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+  container.scrollTop = container.scrollHeight;
+  setTimeout(() => {
+    let response = chatResponses.default;
+    for (const [key, val] of Object.entries(chatResponses)) {
+      if (key !== 'default' && msg.includes(key)) { response = val; break; }
+    }
+    document.getElementById('typing').remove();
+    container.innerHTML += `<div class="chat-msg chat-ai"><div class="ai-label"><i class="bi bi-robot me-1"></i>AIアシスタント</div>${response}</div>`;
+    container.scrollTop = container.scrollHeight;
+  }, 1000 + Math.random()*800);
+}
+
+// Templates
+const templates = {
+  greeting: { title: 'お礼メール', text: '株式会社○○\n○○様\n\nいつもお世話になっております。\nこの度はご注文いただき、誠にありがとうございます。\n\nご注文内容:\n・商品名: SUS304丸棒 φ20\n・数量: 100本\n・金額: ¥240,000（税別）\n・納期: 2026年3月24日\n\n何かご不明な点がございましたら、お気軽にお問い合わせください。\n\n今後ともよろしくお願いいたします。' },
+  inquiry: { title: '問合せ回答', text: 'お問い合わせいただきありがとうございます。\n\nご質問の件について回答いたします。\n\n■ SUS304丸棒の在庫状況\n現在、φ10〜φ50まで豊富に在庫しております。\nご希望のサイズ・数量をお知らせいただければ、\n即日お見積りいたします。\n\n■ 納期について\n在庫品: 1〜2営業日で出荷\n取寄品: 5〜10営業日\n\nご検討のほど、よろしくお願いいたします。' },
+  followup: { title: 'フォローアップ', text: '○○様\n\n先日お送りしましたお見積り（見積番号: V-2026-089）について、\nその後ご検討いただけましたでしょうか。\n\nお見積り内容:\n・SUS304丸棒 φ20 × 200本\n・金額: ¥480,000（税別）\n・有効期限: 2026年3月31日\n\nご不明な点やご要望がございましたら、\nお気軽にお申し付けください。\n\n何卒よろしくお願いいたします。' }
+};
+
+function useTemplate(key) {
+  const t = templates[key];
+  const div = document.getElementById('templateOutput');
+  div.style.display = '';
+  div.innerHTML = `<div class="summary-box"><h6>${t.title}</h6><pre class="mb-0 small text-white" style="white-space:pre-wrap">${t.text}</pre><div class="mt-2"><button class="btn btn-sm btn-outline-primary" onclick="navigator.clipboard.writeText(this.closest('.summary-box').querySelector('pre').textContent);this.textContent='コピー済み'"><i class="bi bi-clipboard me-1"></i>コピー</button></div></div>`;
+}
+
+// Image Recognition
+function handleDragOver(e) { e.preventDefault(); document.getElementById('dropzone').classList.add('dragover'); }
+function handleDragLeave(e) { document.getElementById('dropzone').classList.remove('dragover'); }
+function handleImageDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropzone').classList.remove('dragover');
+  showImageResult();
+}
+function handleImageUpload(input) { if (input.files.length) showImageResult(); }
+function showImageResult() {
+  const div = document.getElementById('imageResult');
+  div.style.display = '';
+  div.innerHTML = '<div class="summary-box"><i class="bi bi-hourglass-split me-2 text-warning"></i>AI画像解析中...</div>';
+  setTimeout(() => {
+    div.innerHTML = `<div class="summary-box">
+      <div class="mb-2"><i class="bi bi-robot me-2 text-info"></i><strong>AI画像認識結果</strong></div>
+      <div class="row g-2">
+        <div class="col-6"><div class="small text-muted">品番</div><div class="fw-bold">SUS304-R20-001</div></div>
+        <div class="col-6"><div class="small text-muted">品名</div><div class="fw-bold">SUS304丸棒 φ20</div></div>
+        <div class="col-6"><div class="small text-muted">品質判定</div><div class="fw-bold text-success">合格（A級）</div></div>
+        <div class="col-6"><div class="small text-muted">信頼度</div><div class="fw-bold text-primary">97.3%</div></div>
+      </div>
+    </div>`;
+  }, 1500);
+}
+
+// FAQ
+function searchFAQ() {
+  const q = document.getElementById('faqInput').value;
+  if (!q.trim()) return;
+  const div = document.getElementById('faqResults');
+  div.innerHTML = '<div class="text-center py-3"><div class="typing-indicator"><span></span><span></span><span></span></div></div>';
+  setTimeout(() => {
+    div.innerHTML = `<div class="faq-item"><div class="d-flex justify-content-between"><strong>Q: ${q}</strong><span class="badge bg-success">AI回答</span></div><p class="mt-2 mb-0 small">お問い合わせの件について、社内データベースから最適な回答を生成しました。詳細は社内ポータルの該当ページをご確認ください。ご不明な点があれば、総務部（内線2001）までお問い合わせください。</p></div>`;
+  }, 800);
+}
+
+// Meeting Minutes
+function generateMinutes() {
+  const div = document.getElementById('minutesOutput');
+  div.innerHTML = '<div class="text-center py-3"><div class="typing-indicator"><span></span><span></span><span></span></div></div>';
+  setTimeout(() => {
+    div.innerHTML = `
+      <h6 class="text-info"><i class="bi bi-robot me-1"></i>AI生成議事録</h6>
+      <hr class="border-secondary">
+      <p><strong>会議名:</strong> 営業部 週次定例会議<br><strong>日時:</strong> 2026年3月17日 10:00〜11:00<br><strong>参加者:</strong> 山田、佐藤、鈴木、高橋</p>
+      <p><strong>■ 議題1: 3月売上進捗</strong><br>・現時点で目標の85%を達成（山田報告）<br>・SUS304丸棒が好調、月末までに目標達成見込み<br>・SS400は在庫不足で受注機会を逃している</p>
+      <p><strong>■ 議題2: 新規顧客開拓</strong><br>・先週3社訪問、うち1社から見積依頼あり（佐藤報告）<br>・堺市エリアの製造業をターゲットに追加（鈴木提案）</p>
+      <p><strong>■ 決定事項</strong><br>1. SS400の安全在庫を50→70に引き上げ（担当: 高橋、期限: 3/20）<br>2. 堺市エリアの見込み客リスト作成（担当: 鈴木、期限: 3/24）</p>
+      <p><strong>■ 次回:</strong> 2026年3月24日 10:00</p>`;
+  }, 1500);
+}
+
+// Voice Recognition
+let isRecording = false;
+const voiceSamples = [
+  '来週の月曜日に山田製作所との打ち合わせを設定してください。',
+  'SUS304丸棒の在庫状況を確認して、100本以下なら発注手配をお願いします。',
+  '今月の売上レポートを作成して、部長にメールで送信してください。'
+];
+function toggleRecording() {
+  const btn = document.getElementById('micBtn');
+  const status = document.getElementById('micStatus');
+  if (!isRecording) {
+    isRecording = true;
+    btn.classList.add('recording');
+    status.textContent = '録音中...（もう一度クリックで停止）';
+  } else {
+    isRecording = false;
+    btn.classList.remove('recording');
+    status.textContent = '認識処理中...';
+    setTimeout(() => {
+      const text = voiceSamples[Math.floor(Math.random()*voiceSamples.length)];
+      document.getElementById('voiceResult').style.display = '';
+      document.getElementById('voiceText').textContent = text;
+      status.textContent = '認識完了！マイクボタンで再度録音';
+    }, 1000);
+  }
+}
+
+// Test API
+function testAPI() {
+  const div = document.getElementById('apiResult');
+  div.style.display = '';
+  div.innerHTML = '<div class="p-2 rounded font-monospace small" style="background:#0f1320"><i class="bi bi-hourglass-split me-1 text-warning"></i>リクエスト送信中...</div>';
+  setTimeout(() => {
+    div.innerHTML = `<div class="p-2 rounded font-monospace small" style="background:#0f1320"><span class="text-success">200 OK</span> (238ms)
+<pre class="mb-0 mt-1 text-white">{
+  "status": "success",
+  "result": {
+    "quality": "A",
+    "confidence": 0.973,
+    "defects": [],
+    "model_version": "2.1.0"
+  }
+}</pre></div>`;
+  }, 800);
+}
+</script>
+</body>
+</html>

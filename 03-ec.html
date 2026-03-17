@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECサイトデモ | 爆速AI開発</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--accent:#58a6ff;--accent2:#3fb950;--accent3:#f0883e;--gold:#ffd700;--text:#e6edf3;--muted:#8b949e}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI','Hiragino Sans',sans-serif}
+.header-bar{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:20px 0;text-align:center;border-bottom:1px solid var(--border)}
+.tier-tabs{display:flex;justify-content:center;gap:8px;padding:16px}.tier-tab{padding:12px 24px;border-radius:8px;cursor:pointer;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:.3s}
+.tier-tab.a-ume{border-color:#f97583;color:#f97583;background:rgba(249,117,131,.08)}
+.tier-tab.a-take{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.08)}
+.tier-tab.a-matsu{border-color:var(--gold);color:var(--gold);background:rgba(255,215,0,.08)}
+.demo-frame{background:var(--card);border:1px solid var(--border);border-radius:12px;max-width:1100px;margin:0 auto 20px;overflow:hidden;display:none}
+.demo-frame.active{display:block}
+/* Store styles */
+.store-nav{background:#0a0e14;padding:10px 20px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.store-logo{font-weight:700;font-size:1.1rem}.store-nav a{color:var(--muted);text-decoration:none;font-size:.85rem;transition:.3s}.store-nav a:hover{color:#fff}
+.store-search{flex:1;min-width:200px;display:flex;gap:4px}
+.store-search input{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:6px;font-size:.85rem}
+.store-search input:focus{border-color:var(--accent);outline:none}
+.store-search button{background:var(--accent);border:none;color:#000;padding:6px 12px;border-radius:6px;cursor:pointer}
+.cart-badge{position:relative}.cart-badge .count{position:absolute;top:-6px;right:-6px;background:#f97583;color:#fff;font-size:.6rem;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+/* Product grid */
+.product-grid{display:grid;gap:12px;padding:16px}
+.product-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:.3s;cursor:pointer}
+.product-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.product-img{height:120px;display:flex;align-items:center;justify-content:center;font-size:2rem}
+.product-info{padding:10px}
+.product-name{font-size:.85rem;font-weight:600;margin-bottom:4px}
+.product-price{color:var(--accent3);font-weight:700;font-size:.95rem}
+.product-old-price{text-decoration:line-through;color:var(--muted);font-size:.75rem;margin-left:6px}
+.add-cart-btn{background:var(--accent);color:#000;border:none;padding:6px 0;border-radius:6px;font-size:.8rem;font-weight:600;cursor:pointer;width:100%;margin-top:6px;transition:.3s}
+.add-cart-btn:hover{background:#79c0ff}
+/* Cart sidebar */
+.cart-panel{background:var(--bg);border-left:1px solid var(--border);width:320px;padding:16px;position:fixed;right:-320px;top:0;bottom:0;z-index:1000;transition:.3s;overflow-y:auto}
+.cart-panel.open{right:0}
+.cart-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:999;display:none}
+.cart-overlay.open{display:block}
+.cart-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);align-items:center}
+.cart-item-img{width:50px;height:50px;background:var(--card);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.cart-qty{display:flex;align-items:center;gap:6px}.cart-qty button{width:24px;height:24px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+/* Checkout */
+.checkout-form{padding:16px}.checkout-form input,.checkout-form select{width:100%;padding:8px 12px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px;margin-bottom:8px;font-size:.85rem}
+.checkout-form input:focus{border-color:var(--accent);outline:none}
+.checkout-btn{background:var(--accent2);color:#000;border:none;padding:10px;border-radius:8px;font-weight:600;cursor:pointer;width:100%;font-size:.95rem}
+/* Category sidebar */
+.cat-sidebar{width:180px;background:var(--bg);border-right:1px solid var(--border);padding:12px;flex-shrink:0}
+.cat-item{display:block;padding:6px 10px;color:var(--muted);text-decoration:none;font-size:.8rem;border-radius:6px;margin-bottom:2px;cursor:pointer}
+.cat-item:hover,.cat-item.active{background:rgba(88,166,255,.1);color:var(--accent)}
+/* Inventory dashboard */
+.inv-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.inv-num{font-size:1.5rem;font-weight:800}
+/* AI features */
+.ai-box{background:linear-gradient(135deg,rgba(88,166,255,.08),rgba(63,185,80,.08));border:1px solid rgba(88,166,255,.2);border-radius:10px;padding:14px;margin:12px 16px}
+.ai-tag{background:var(--accent);color:#000;padding:2px 8px;border-radius:4px;font-size:.65rem;font-weight:700}
+/* Coupon */
+.coupon-card{background:linear-gradient(135deg,#2d1a0e,#1a2a1e);border:1px dashed var(--gold);border-radius:10px;padding:14px;margin-bottom:10px;position:relative;overflow:hidden}
+.coupon-card::before{content:'';position:absolute;top:50%;left:-8px;width:16px;height:16px;background:var(--bg);border-radius:50%}
+.coupon-card::after{content:'';position:absolute;top:50%;right:-8px;width:16px;height:16px;background:var(--bg);border-radius:50%}
+/* Chart */
+.demand-chart{display:flex;align-items:flex-end;gap:4px;height:100px;padding:0 8px}.demand-chart .bar{flex:1;border-radius:3px 3px 0 0;transition:.5s}
+/* Subscription */
+.sub-plan{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;transition:.3s}
+.sub-plan:hover{border-color:var(--gold)}
+.sub-plan.popular{border-color:var(--accent);position:relative}.sub-plan.popular::before{content:'人気';position:absolute;top:-10px;right:10px;background:var(--accent);color:#000;padding:2px 8px;border-radius:4px;font-size:.65rem;font-weight:700}
+/* Page sections */
+.store-section{display:none}.store-section.active{display:block}
+.store-footer{background:#0a0e14;padding:20px;text-align:center;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border)}
+/* Compare */
+.compare-table{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:20px auto;max-width:900px}
+.compare-table table{width:100%;margin:0}.compare-table th,.compare-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-size:.85rem}
+.compare-table thead th{background:var(--bg)}
+</style>
+</head>
+<body>
+<div class="header-bar">
+<h2><i class="bi bi-cart4"></i> ECサイトデモ</h2>
+<p class="text-secondary mb-0">3つのプランのECサイトを体験</p>
+</div>
+
+<div class="tier-tabs">
+<div class="tier-tab a-ume" onclick="switchEC('ume',this)"><i class="bi bi-flower1"></i> 梅ライト<br><small>50商品</small></div>
+<div class="tier-tab" onclick="switchEC('take',this)"><i class="bi bi-flower2"></i> 竹スタンダード<br><small>500商品</small></div>
+<div class="tier-tab" onclick="switchEC('matsu',this)"><i class="bi bi-flower3"></i> 松プレミアム<br><small>無制限</small></div>
+</div>
+
+<!-- ===== UME EC ===== -->
+<div class="demo-frame active" id="ec-ume">
+<div class="store-nav">
+<span class="store-logo" style="color:#f97583"><i class="bi bi-tools"></i> パーツマート</span>
+<div class="store-search"><input placeholder="商品を検索..." id="ume-search"><button><i class="bi bi-search"></i></button></div>
+<a href="#" onclick="showECSection('ume','products');return false">商品一覧</a>
+<a href="#" onclick="openCart('ume');return false"><span class="cart-badge"><i class="bi bi-cart3 fs-5"></i><span class="count" id="ume-cart-count">0</span></span></a>
+<span class="badge" style="background:#f97583;color:#000;font-size:.65rem">梅</span>
+</div>
+
+<div class="ai-box">
+<span class="ai-tag">AI おすすめ</span>
+<div class="small mt-1">あなたの閲覧履歴に基づくおすすめ商品</div>
+</div>
+
+<div id="ume-sec-products" class="store-section active">
+<div class="product-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+</div>
+</div>
+
+<div id="ume-sec-cart" class="store-section">
+<div style="max-width:600px;margin:0 auto;padding:20px">
+<h4><i class="bi bi-cart3"></i> ショッピングカート</h4>
+<div id="ume-cart-items"></div>
+<div class="mt-3 p-3" style="background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+<div class="d-flex justify-content-between fw-bold"><span>合計</span><span id="ume-cart-total">&#165;0</span></div>
+</div>
+<button class="checkout-btn mt-2" onclick="showECSection('ume','checkout')">レジに進む</button>
+</div>
+</div>
+
+<div id="ume-sec-checkout" class="store-section">
+<div style="max-width:500px;margin:0 auto;padding:20px">
+<h4>お支払い情報</h4>
+<div class="checkout-form">
+<label class="small text-secondary">お名前</label><input placeholder="山田 太郎">
+<label class="small text-secondary">メールアドレス</label><input type="email" placeholder="info@example.com">
+<label class="small text-secondary">郵便番号</label><input placeholder="650-0001">
+<label class="small text-secondary">住所</label><input placeholder="兵庫県神戸市中央区...">
+<label class="small text-secondary">カード番号</label><input placeholder="**** **** **** ****">
+<div class="d-flex gap-2"><div style="flex:1"><label class="small text-secondary">有効期限</label><input placeholder="MM/YY"></div><div style="flex:1"><label class="small text-secondary">CVV</label><input placeholder="***"></div></div>
+<button class="checkout-btn" onclick="alert('注文が完了しました！（デモ）')">注文を確定する <i class="bi bi-lock"></i></button>
+</div>
+</div>
+</div>
+
+<div class="store-footer">&copy; 2026 パーツマート | 特定商取引法に基づく表記</div>
+</div>
+
+<!-- ===== TAKE EC ===== -->
+<div class="demo-frame" id="ec-take">
+<div class="store-nav">
+<span class="store-logo" style="color:var(--accent)"><i class="bi bi-box-seam"></i> テックパーツPro</span>
+<div class="store-search"><input placeholder="500+商品から検索..." id="take-search"><button><i class="bi bi-search"></i></button></div>
+<a href="#" onclick="showECSection('take','products');return false">商品</a>
+<a href="#" onclick="showECSection('take','inventory');return false">在庫管理</a>
+<a href="#" onclick="showECSection('take','ai');return false">AI機能</a>
+<a href="#" onclick="openCart('take');return false"><span class="cart-badge"><i class="bi bi-cart3 fs-5"></i><span class="count" id="take-cart-count">0</span></span></a>
+<span class="badge" style="background:var(--accent);color:#000;font-size:.65rem">竹</span>
+</div>
+
+<div id="take-sec-products" class="store-section active">
+<div class="d-flex">
+<div class="cat-sidebar d-none d-md-block">
+<div class="small fw-bold mb-2">カテゴリ</div>
+<a class="cat-item active">全て（500+）</a>
+<a class="cat-item">ベアリング（85）</a>
+<a class="cat-item">切削工具（120）</a>
+<a class="cat-item">油圧機器（65）</a>
+<a class="cat-item">電動工具（90）</a>
+<a class="cat-item">測定器（45）</a>
+<a class="cat-item">ボルト・ナット（95）</a>
+<div class="small fw-bold mb-2 mt-3">価格帯</div>
+<a class="cat-item">〜&#165;5,000（180）</a>
+<a class="cat-item">&#165;5,000〜&#165;20,000（200）</a>
+<a class="cat-item">&#165;20,000〜（120）</a>
+<div class="small fw-bold mb-2 mt-3">メーカー</div>
+<a class="cat-item">NSK（45）</a>
+<a class="cat-item">ミスミ（80）</a>
+<a class="cat-item">THK（35）</a>
+<a class="cat-item">三菱マテリアル（60）</a>
+</div>
+<div class="flex-grow-1">
+<div class="d-flex gap-2 p-2 align-items-center">
+<select style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:4px;font-size:.8rem"><option>新着順</option><option>価格：安い順</option><option>価格：高い順</option><option>人気順</option></select>
+<span class="small text-secondary">500件中 1-24件</span>
+</div>
+<div class="product-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))" id="take-product-grid">
+</div>
+</div>
+</div>
+</div>
+
+<div id="take-sec-cart" class="store-section">
+<div style="max-width:600px;margin:0 auto;padding:20px">
+<h4><i class="bi bi-cart3"></i> ショッピングカート</h4>
+<div id="take-cart-items"></div>
+<div class="mt-3 p-3" style="background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+<div class="d-flex justify-content-between small"><span>小計</span><span id="take-subtotal">&#165;0</span></div>
+<div class="d-flex justify-content-between small"><span>送料</span><span>&#165;550</span></div>
+<hr style="border-color:var(--border)">
+<div class="d-flex justify-content-between fw-bold"><span>合計</span><span id="take-cart-total">&#165;550</span></div>
+</div>
+<h6 class="small mt-3">お支払い方法</h6>
+<div class="d-flex gap-2 flex-wrap">
+<div style="background:var(--bg);border:1px solid var(--accent);border-radius:6px;padding:8px 16px;font-size:.8rem;cursor:pointer"><i class="bi bi-credit-card text-info"></i> カード</div>
+<div style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 16px;font-size:.8rem;cursor:pointer"><i class="bi bi-bank text-success"></i> 銀行振込</div>
+<div style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 16px;font-size:.8rem;cursor:pointer"><i class="bi bi-phone text-warning"></i> PayPay</div>
+<div style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 16px;font-size:.8rem;cursor:pointer"><i class="bi bi-wallet2 text-danger"></i> 代引き</div>
+</div>
+<button class="checkout-btn mt-3" onclick="alert('注文完了！（デモ）')">注文を確定する</button>
+</div>
+</div>
+
+<div id="take-sec-inventory" class="store-section">
+<div style="padding:20px">
+<h4><i class="bi bi-clipboard-data"></i> 在庫ダッシュボード</h4>
+<div class="row g-3 mt-2">
+<div class="col-md-3"><div class="inv-card"><div class="inv-num" style="color:var(--accent)">500</div><div class="small text-secondary">総商品数</div></div></div>
+<div class="col-md-3"><div class="inv-card"><div class="inv-num" style="color:var(--accent2)">12,450</div><div class="small text-secondary">総在庫数</div></div></div>
+<div class="col-md-3"><div class="inv-card"><div class="inv-num" style="color:var(--accent3)">23</div><div class="small text-secondary">在庫僅少</div></div></div>
+<div class="col-md-3"><div class="inv-card"><div class="inv-num" style="color:#f97583">5</div><div class="small text-secondary">在庫切れ</div></div></div>
+</div>
+<h5 class="mt-4">在庫僅少アラート</h5>
+<table class="table table-dark table-sm" style="background:transparent;font-size:.85rem">
+<thead><tr><th>商品名</th><th>現在庫</th><th>発注点</th><th>状態</th><th></th></tr></thead>
+<tbody>
+<tr><td>精密ベアリング BRG-2000</td><td>3</td><td>10</td><td><span class="badge bg-danger">要発注</span></td><td><button class="btn btn-sm btn-outline-info" style="font-size:.7rem">発注</button></td></tr>
+<tr><td>超硬エンドミル EM-10S</td><td>5</td><td>15</td><td><span class="badge bg-warning text-dark">僅少</span></td><td><button class="btn btn-sm btn-outline-info" style="font-size:.7rem">発注</button></td></tr>
+<tr><td>ステンレスシャフト SS-30</td><td>8</td><td>20</td><td><span class="badge bg-warning text-dark">僅少</span></td><td><button class="btn btn-sm btn-outline-info" style="font-size:.7rem">発注</button></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div id="take-sec-ai" class="store-section">
+<div style="padding:20px">
+<h4><i class="bi bi-robot"></i> AI商品説明ジェネレーター</h4>
+<div class="ai-box" style="margin:16px 0">
+<span class="ai-tag">AI 自動生成</span>
+<div class="mt-2">
+<label class="small text-secondary">商品名を入力</label>
+<div class="d-flex gap-2"><input style="flex:1;padding:8px 12px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px" placeholder="例：精密ベアリング BRG-2000" id="ai-gen-input"><button style="background:var(--accent);border:none;color:#000;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer" onclick="generateDesc()">生成</button></div>
+<div id="ai-gen-result" class="mt-3" style="display:none">
+<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px">
+<h6 class="small fw-bold" id="ai-gen-title"></h6>
+<p class="small text-secondary mb-1" id="ai-gen-desc"></p>
+<div class="small"><span class="badge bg-info me-1">高精度</span><span class="badge bg-success me-1">耐久性</span><span class="badge bg-warning text-dark">即日出荷</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="store-footer">&copy; 2026 テックパーツPro | <a href="#" class="text-secondary">特定商取引法</a> | <a href="#" class="text-secondary">プライバシー</a></div>
+</div>
+
+<!-- ===== MATSU EC ===== -->
+<div class="demo-frame" id="ec-matsu">
+<div class="store-nav" style="background:linear-gradient(90deg,#0a0e14,#1a0d0e)">
+<span class="store-logo" style="color:var(--gold)"><i class="bi bi-stars"></i> グローバルパーツ</span>
+<div class="store-search"><input placeholder="無制限の商品から検索..." id="matsu-search"><button style="background:var(--gold);color:#000"><i class="bi bi-search"></i></button></div>
+<a href="#" onclick="showECSection('matsu','products');return false">商品</a>
+<a href="#" onclick="showECSection('matsu','subscription');return false">定期便</a>
+<a href="#" onclick="showECSection('matsu','coupons');return false">クーポン</a>
+<a href="#" onclick="showECSection('matsu','marketplace');return false">マーケット</a>
+<a href="#" onclick="showECSection('matsu','demand');return false">AI需要予測</a>
+<a href="#" onclick="openCart('matsu');return false"><span class="cart-badge"><i class="bi bi-cart3 fs-5"></i><span class="count" id="matsu-cart-count">0</span></span></a>
+<span class="badge" style="background:var(--gold);color:#000;font-size:.65rem">松</span>
+</div>
+
+<div id="matsu-sec-products" class="store-section active">
+<div class="d-flex">
+<div class="cat-sidebar d-none d-md-block">
+<div class="small fw-bold mb-2">カテゴリ</div>
+<a class="cat-item active">全て（2,500+）</a>
+<a class="cat-item">ベアリング（350）</a>
+<a class="cat-item">切削工具（480）</a>
+<a class="cat-item">油圧機器（220）</a>
+<a class="cat-item">電動工具（380）</a>
+<a class="cat-item">測定器（180）</a>
+<a class="cat-item">ボルト・ナット（400）</a>
+<a class="cat-item">安全用品（190）</a>
+<a class="cat-item">潤滑油（120）</a>
+<a class="cat-item">配管部品（180）</a>
+</div>
+<div class="flex-grow-1">
+<div class="ai-box" style="margin:8px">
+<span class="ai-tag" style="background:var(--gold)"><i class="bi bi-stars"></i> AI レコメンド</span>
+<div class="small mt-1">あなたの購買パターンと業界トレンドに基づくAIおすすめ</div>
+</div>
+<div class="product-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))" id="matsu-product-grid">
+</div>
+</div>
+</div>
+</div>
+
+<div id="matsu-sec-cart" class="store-section">
+<div style="max-width:600px;margin:0 auto;padding:20px">
+<h4><i class="bi bi-cart3"></i> ショッピングカート</h4>
+<div id="matsu-cart-items"></div>
+<div class="mt-3 p-3" style="background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+<div class="d-flex justify-content-between small"><span>小計</span><span id="matsu-subtotal">&#165;0</span></div>
+<div class="d-flex justify-content-between small text-success"><span>クーポン割引</span><span>-&#165;0</span></div>
+<div class="d-flex justify-content-between small"><span>送料</span><span>無料</span></div>
+<hr style="border-color:var(--border)">
+<div class="d-flex justify-content-between fw-bold"><span>合計</span><span id="matsu-cart-total">&#165;0</span></div>
+</div>
+<div class="d-flex gap-2 mt-2"><input style="flex:1;padding:8px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:.85rem" placeholder="クーポンコード"><button style="background:var(--gold);color:#000;border:none;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.85rem">適用</button></div>
+<button class="checkout-btn mt-3" style="background:var(--gold);color:#000" onclick="alert('注文完了！（デモ）')">注文を確定する</button>
+</div>
+</div>
+
+<div id="matsu-sec-subscription" class="store-section">
+<div style="padding:20px">
+<h4><i class="bi bi-arrow-repeat"></i> 定期便プラン</h4>
+<div class="row g-3 mt-2">
+<div class="col-md-4"><div class="sub-plan"><h5 class="small fw-bold">ベーシック定期便</h5><div style="font-size:1.5rem;font-weight:800;color:var(--accent)">5%OFF</div><div class="small text-secondary">毎月自動配送<br>いつでも解約OK</div><button class="add-cart-btn mt-2">申し込む</button></div></div>
+<div class="col-md-4"><div class="sub-plan popular"><h5 class="small fw-bold">プロ定期便</h5><div style="font-size:1.5rem;font-weight:800;color:var(--accent)">10%OFF</div><div class="small text-secondary">毎月自動配送<br>優先出荷<br>送料無料</div><button class="add-cart-btn mt-2">申し込む</button></div></div>
+<div class="col-md-4"><div class="sub-plan"><h5 class="small fw-bold">法人定期便</h5><div style="font-size:1.5rem;font-weight:800;color:var(--gold)">15%OFF</div><div class="small text-secondary">毎月自動配送<br>専任担当者<br>請求書払い</div><button class="add-cart-btn mt-2" style="background:var(--gold)">お問い合わせ</button></div></div>
+</div>
+</div>
+</div>
+
+<div id="matsu-sec-coupons" class="store-section">
+<div style="padding:20px">
+<h4><i class="bi bi-ticket-perforated"></i> クーポン・キャンペーン</h4>
+<div class="row g-3 mt-2">
+<div class="col-md-6">
+<div class="coupon-card"><div class="d-flex justify-content-between align-items-center"><div><div class="small fw-bold" style="color:var(--gold)">春の大感謝セール</div><div style="font-size:1.5rem;font-weight:800;color:var(--accent3)">20%OFF</div><div class="small text-secondary">全品対象 | 3/31まで</div></div><div><div style="background:var(--bg);padding:6px 12px;border-radius:6px;font-size:.75rem;font-weight:700;color:var(--gold)">SPRING2026</div></div></div></div>
+</div>
+<div class="col-md-6">
+<div class="coupon-card"><div class="d-flex justify-content-between align-items-center"><div><div class="small fw-bold" style="color:var(--gold)">新規会員限定</div><div style="font-size:1.5rem;font-weight:800;color:var(--accent2)">&#165;3,000OFF</div><div class="small text-secondary">&#165;10,000以上 | 初回限定</div></div><div><div style="background:var(--bg);padding:6px 12px;border-radius:6px;font-size:.75rem;font-weight:700;color:var(--gold)">WELCOME</div></div></div></div>
+</div>
+<div class="col-md-6">
+<div class="coupon-card"><div class="d-flex justify-content-between align-items-center"><div><div class="small fw-bold" style="color:var(--gold)">まとめ買い割引</div><div style="font-size:1.5rem;font-weight:800;color:var(--accent)">送料無料</div><div class="small text-secondary">&#165;30,000以上</div></div><div><div style="background:var(--bg);padding:6px 12px;border-radius:6px;font-size:.75rem;font-weight:700;color:var(--gold)">BULK30K</div></div></div></div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="matsu-sec-marketplace" class="store-section">
+<div style="padding:20px">
+<h4><i class="bi bi-shop-window"></i> マーケットプレイス連携</h4>
+<div class="row g-3 mt-2">
+<div class="col-md-4"><div class="inv-card"><div class="small fw-bold">Amazon</div><div class="inv-num" style="color:var(--accent3)">1,250</div><div class="small text-secondary">出品中商品</div><span class="badge bg-success mt-1" style="font-size:.65rem">連携中</span></div></div>
+<div class="col-md-4"><div class="inv-card"><div class="small fw-bold">楽天市場</div><div class="inv-num" style="color:#bf0000">980</div><div class="small text-secondary">出品中商品</div><span class="badge bg-success mt-1" style="font-size:.65rem">連携中</span></div></div>
+<div class="col-md-4"><div class="inv-card"><div class="small fw-bold">Yahoo!ショッピング</div><div class="inv-num" style="color:#f97583">750</div><div class="small text-secondary">出品中商品</div><span class="badge bg-success mt-1" style="font-size:.65rem">連携中</span></div></div>
+</div>
+<div class="mt-3 p-3" style="background:var(--bg);border:1px solid var(--border);border-radius:8px">
+<h6 class="small">在庫自動同期</h6>
+<div class="small text-secondary"><i class="bi bi-check-circle text-success"></i> 在庫数をリアルタイム同期中（最終同期: 3分前）</div>
+<div class="small text-secondary mt-1"><i class="bi bi-check-circle text-success"></i> 価格を自動最適化中（競合価格を毎時チェック）</div>
+</div>
+</div>
+</div>
+
+<div id="matsu-sec-demand" class="store-section">
+<div style="padding:20px">
+<h4><i class="bi bi-graph-up-arrow"></i> AI需要予測</h4>
+<div class="ai-box" style="margin:16px 0;border-color:rgba(255,215,0,.3)">
+<span class="ai-tag" style="background:var(--gold)"><i class="bi bi-stars"></i> AI分析</span>
+<div class="small mt-1">過去のデータとトレンドからAIが需要を予測します</div>
+</div>
+<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px">
+<h6 class="small">精密ベアリング BRG-2000 - 需要予測（6ヶ月）</h6>
+<div class="demand-chart">
+<div class="bar" style="height:40%;background:var(--accent)"></div>
+<div class="bar" style="height:55%;background:var(--accent)"></div>
+<div class="bar" style="height:50%;background:var(--accent)"></div>
+<div class="bar" style="height:65%;background:var(--accent2)"></div>
+<div class="bar" style="height:80%;background:var(--accent2)"></div>
+<div class="bar" style="height:95%;background:var(--gold)"></div>
+</div>
+<div class="d-flex justify-content-between small text-secondary mt-1"><span>4月</span><span>5月</span><span>6月</span><span>7月</span><span>8月</span><span>9月</span></div>
+<div class="small text-success mt-2"><i class="bi bi-arrow-up-right"></i> 予測: 6ヶ月で需要 +38%増加。8月にピーク到達の見込み。</div>
+<div class="small text-warning mt-1"><i class="bi bi-exclamation-triangle"></i> 推奨: 7月までに在庫を通常の1.5倍に増やすことを推奨。</div>
+</div>
+<div class="row g-3 mt-3">
+<div class="col-md-4"><div class="inv-card"><div class="small text-secondary">今月の売上予測</div><div class="inv-num" style="color:var(--gold)">&#165;4.2M</div><div class="small text-success">+15% vs 先月</div></div></div>
+<div class="col-md-4"><div class="inv-card"><div class="small text-secondary">注文予測</div><div class="inv-num" style="color:var(--accent)">342件</div><div class="small text-success">+8% vs 先月</div></div></div>
+<div class="col-md-4"><div class="inv-card"><div class="small text-secondary">推奨発注額</div><div class="inv-num" style="color:var(--accent3)">&#165;1.8M</div><div class="small text-warning">要発注</div></div></div>
+</div>
+</div>
+</div>
+
+<div class="store-footer">&copy; 2026 グローバルパーツ | <a href="#" class="text-secondary">特定商取引法</a> | <a href="#" class="text-secondary">プライバシー</a> | <a href="#" class="text-secondary">パートナー募集</a></div>
+</div>
+
+<!-- Comparison -->
+<div class="compare-table">
+<table class="table table-dark mb-0" style="background:transparent">
+<thead><tr><th></th><th class="text-center" style="color:#f97583">梅ライト</th><th class="text-center" style="color:var(--accent)">竹スタンダード</th><th class="text-center" style="color:var(--gold)">松プレミアム</th></tr></thead>
+<tbody>
+<tr><td>商品数</td><td class="text-center">50</td><td class="text-center">500</td><td class="text-center">無制限</td></tr>
+<tr><td>デザイン</td><td class="text-center">テンプレート</td><td class="text-center">オリジナル</td><td class="text-center">フルカスタム</td></tr>
+<tr><td>カート・決済</td><td class="text-center">カード</td><td class="text-center">複数決済</td><td class="text-center">複数決済+クーポン</td></tr>
+<tr><td>在庫管理</td><td class="text-center">基本</td><td class="text-center">ダッシュボード</td><td class="text-center">AI需要予測</td></tr>
+<tr><td>定期便・サブスク</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>マーケットプレイス連携</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>AI機能</td><td class="text-center">おすすめ</td><td class="text-center">説明文生成</td><td class="text-center">需要予測</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- Cart panel overlay -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeAllCarts()"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Product data
+const products=[
+{name:'精密ベアリング BRG-2000',price:12800,icon:'bi-gear',color:'#1a3a5c',cat:'ベアリング'},
+{name:'超硬エンドミル EM-10S',price:5400,icon:'bi-wrench',color:'#1a3a2c',cat:'切削工具'},
+{name:'ステンレスシャフト SS-30',price:3200,icon:'bi-box-seam',color:'#3a1a2c',cat:'シャフト'},
+{name:'油圧シリンダー HC-50',price:28500,icon:'bi-arrows-expand',color:'#1a2a3a',cat:'油圧機器'},
+{name:'デジタルノギス DC-150',price:8900,icon:'bi-rulers',color:'#2a1a3a',cat:'測定器'},
+{name:'六角ボルト M10×30',price:150,icon:'bi-hexagon',color:'#3a2a1a',cat:'ボルト'},
+{name:'リニアガイド LG-200',price:15600,icon:'bi-arrows',color:'#1a3a3a',cat:'ガイド'},
+{name:'タップ M8×1.25',price:2100,icon:'bi-record-circle',color:'#2a3a1a',cat:'切削工具'},
+{name:'Oリング OR-25',price:180,icon:'bi-circle',color:'#3a1a1a',cat:'シール'},
+{name:'スプリングワッシャー SW-10',price:80,icon:'bi-life-preserver',color:'#1a1a3a',cat:'ワッシャー'},
+{name:'フランジ FL-100',price:4500,icon:'bi-vinyl',color:'#2a2a1a',cat:'配管'},
+{name:'カップリング CP-30',price:6800,icon:'bi-link-45deg',color:'#1a2a2a',cat:'連結'},
+{name:'プーリー PL-80',price:3900,icon:'bi-bullseye',color:'#3a2a2a',cat:'伝動'},
+{name:'チェーン CH-40',price:2200,icon:'bi-link',color:'#2a1a2a',cat:'伝動'},
+{name:'スプロケット SP-60',price:5100,icon:'bi-sun',color:'#1a3a1a',cat:'伝動'},
+{name:'ピン PIN-8',price:120,icon:'bi-pin-angle',color:'#2a2a2a',cat:'ピン'},
+{name:'キー KEY-6',price:250,icon:'bi-key',color:'#3a3a1a',cat:'キー'},
+{name:'ナット M12',price:90,icon:'bi-nut',color:'#1a1a2a',cat:'ナット'},
+{name:'ワッシャー W-10',price:60,icon:'bi-circle',color:'#2a1a1a',cat:'ワッシャー'},
+{name:'グリースガン GG-01',price:4200,icon:'bi-droplet',color:'#1a2a1a',cat:'工具'},
+{name:'トルクレンチ TW-50',price:18500,icon:'bi-wrench',color:'#3a1a3a',cat:'工具'},
+{name:'マイクロメータ MM-25',price:12000,icon:'bi-rulers',color:'#2a3a3a',cat:'測定器'},
+{name:'ダイヤルゲージ DG-10',price:7800,icon:'bi-speedometer',color:'#3a3a2a',cat:'測定器'},
+{name:'安全メガネ SG-01',price:1500,icon:'bi-eyeglasses',color:'#2a2a3a',cat:'安全'},
+];
+
+const carts={ume:[],take:[],matsu:[]};
+
+function renderProducts(tier,count){
+const grid=document.querySelector(tier==='ume'?'#ec-ume .product-grid':tier==='take'?'#take-product-grid':'#matsu-product-grid');
+let html='';
+for(let i=0;i<count;i++){
+const p=products[i%products.length];
+const displayPrice=p.price;
+const hasDiscount=tier==='matsu'&&i%3===0;
+html+=`<div class="product-card"><div class="product-img" style="background:linear-gradient(135deg,${p.color},#2d333b)"><i class="bi ${p.icon}" style="color:rgba(255,255,255,.6)"></i></div><div class="product-info"><div class="product-name">${p.name}</div><div><span class="product-price">&#165;${displayPrice.toLocaleString()}</span>${hasDiscount?'<span class="product-old-price">&#165;'+(displayPrice*1.2|0).toLocaleString()+'</span>':''}</div><button class="add-cart-btn" onclick="addToCart('${tier}',${i%products.length})">カートに入れる</button></div></div>`;
+}
+grid.innerHTML=html;
+}
+
+function addToCart(tier,idx){
+const p=products[idx];
+const existing=carts[tier].find(c=>c.idx===idx);
+if(existing){existing.qty++}else{carts[tier].push({idx,qty:1})}
+updateCartUI(tier);
+}
+
+function removeFromCart(tier,idx){
+carts[tier]=carts[tier].filter(c=>c.idx!==idx);
+updateCartUI(tier);
+showECSection(tier,'cart');
+}
+
+function changeQty(tier,idx,delta){
+const item=carts[tier].find(c=>c.idx===idx);
+if(item){item.qty=Math.max(1,item.qty+delta);updateCartUI(tier);showECSection(tier,'cart')}
+}
+
+function updateCartUI(tier){
+const count=carts[tier].reduce((s,c)=>s+c.qty,0);
+document.getElementById(tier+'-cart-count').textContent=count;
+const itemsEl=document.getElementById(tier+'-cart-items');
+if(!itemsEl)return;
+let html='';let subtotal=0;
+carts[tier].forEach(c=>{
+const p=products[c.idx];
+const lineTotal=p.price*c.qty;subtotal+=lineTotal;
+html+=`<div class="cart-item"><div class="cart-item-img"><i class="bi ${p.icon}"></i></div><div class="flex-grow-1"><div class="small fw-bold">${p.name}</div><div class="small text-secondary">&#165;${p.price.toLocaleString()} x ${c.qty}</div></div><div class="cart-qty"><button onclick="changeQty('${tier}',${c.idx},-1)">-</button><span class="small">${c.qty}</span><button onclick="changeQty('${tier}',${c.idx},1)">+</button></div><div class="small fw-bold">&#165;${lineTotal.toLocaleString()}</div><i class="bi bi-x text-danger" style="cursor:pointer" onclick="removeFromCart('${tier}',${c.idx})"></i></div>`;
+});
+if(carts[tier].length===0)html='<div class="text-center p-4 text-secondary">カートは空です</div>';
+itemsEl.innerHTML=html;
+if(tier==='ume'){document.getElementById('ume-cart-total').textContent='&#165;'+subtotal.toLocaleString()}
+if(tier==='take'){document.getElementById('take-subtotal').textContent='&#165;'+subtotal.toLocaleString();document.getElementById('take-cart-total').textContent='&#165;'+(subtotal+550).toLocaleString()}
+if(tier==='matsu'){document.getElementById('matsu-subtotal').textContent='&#165;'+subtotal.toLocaleString();document.getElementById('matsu-cart-total').textContent='&#165;'+subtotal.toLocaleString()}
+}
+
+function switchEC(tier,el){document.querySelectorAll('.demo-frame').forEach(f=>f.classList.remove('active'));document.getElementById('ec-'+tier).classList.add('active');document.querySelectorAll('.tier-tab').forEach(t=>t.className='tier-tab');el.className='tier-tab a-'+tier}
+
+function showECSection(tier,sec){document.querySelectorAll('#ec-'+tier+' .store-section').forEach(s=>s.classList.remove('active'));document.getElementById(tier+'-sec-'+sec)?.classList.add('active')}
+
+function openCart(tier){showECSection(tier,'cart');updateCartUI(tier)}
+function closeAllCarts(){}
+
+function generateDesc(){
+const input=document.getElementById('ai-gen-input').value||'精密ベアリング BRG-2000';
+document.getElementById('ai-gen-title').textContent=input;
+document.getElementById('ai-gen-desc').textContent='高品質な'+input+'は、優れた耐久性と精度を実現。CNC精密加工により公差±0.005mmを保証。過酷な環境下でも安定した性能を発揮し、産業機械の信頼性を向上させます。ISO9001認証工場で製造。即日出荷対応。';
+document.getElementById('ai-gen-result').style.display='block';
+}
+
+// Initialize
+renderProducts('ume',12);
+renderProducts('take',24);
+renderProducts('matsu',24);
+</script>
+</body>
+</html>

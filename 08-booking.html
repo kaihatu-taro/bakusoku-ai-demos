@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>予約システムデモ | 爆速AI開発</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+body { background: #0a0e1a; color: #e0e0e0; font-family: 'Segoe UI','Hiragino Sans',sans-serif; min-height: 100vh; }
+.hero-section { background: linear-gradient(135deg, #0a0e1a 0%, #1a1a3e 50%, #0a0e1a 100%); padding: 2rem 0; text-align: center; border-bottom: 1px solid rgba(13,110,253,0.2); }
+.hero-section h1 { font-size: 2rem; font-weight: 700; }
+.hero-section h1 i { color: #0d6efd; }
+.tier-tabs .nav-link { color: #aaa; border: 1px solid #333; margin: 0 4px; border-radius: 8px 8px 0 0; padding: 10px 24px; font-weight: 600; }
+.tier-tabs .nav-link.active { color: #fff; }
+.tier-tabs .nav-link[data-tier="ume"].active { background: #2d7d46; border-color: #2d7d46; }
+.tier-tabs .nav-link[data-tier="take"].active { background: #1565c0; border-color: #1565c0; }
+.tier-tabs .nav-link[data-tier="matsu"].active { background: #b8860b; border-color: #b8860b; }
+.card { background: #141828; border: 1px solid #2a2a4a; border-radius: 12px; }
+.card-header { font-weight: 600; }
+.ai-alert { background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.3); border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+.ai-alert i { color: #ffc107; }
+.stat-card { background: linear-gradient(135deg, #1a1a3e, #141828); border: 1px solid #2a2a4a; border-radius: 12px; padding: 20px; text-align: center; }
+.stat-card .stat-value { font-size: 1.8rem; font-weight: 700; color: #0d6efd; }
+.stat-card .stat-label { color: #888; font-size: 0.85rem; }
+.table { color: #e0e0e0; }
+.table thead th { border-color: #333; color: #aaa; font-size: 0.85rem; }
+.table tbody td { border-color: #222; vertical-align: middle; }
+/* Calendar */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-header { text-align: center; font-weight: 600; font-size: 0.8rem; color: #888; padding: 8px 0; }
+.cal-day { text-align: center; padding: 10px 4px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; min-height: 45px; transition: all 0.2s; position: relative; }
+.cal-day:hover { background: rgba(13,110,253,0.15); }
+.cal-day.today { border: 2px solid #0d6efd; }
+.cal-day.selected { background: #0d6efd; color: #fff; font-weight: 700; }
+.cal-day.has-booking { position: relative; }
+.cal-day.has-booking::after { content: ''; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; border-radius: 50%; background: #ffc107; }
+.cal-day.other-month { color: #444; }
+.cal-day.sunday { color: #dc3545; }
+.cal-day.saturday { color: #0dcaf0; }
+/* Time slots */
+.time-slot { padding: 8px 12px; border-radius: 6px; border: 1px solid #2a2a4a; margin-bottom: 4px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+.time-slot:hover { border-color: #0d6efd; background: rgba(13,110,253,0.1); }
+.time-slot.selected { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+.time-slot.booked { background: rgba(220,53,69,0.1); border-color: rgba(220,53,69,0.3); color: #888; cursor: not-allowed; text-decoration: line-through; }
+/* Confirmation */
+.confirmation-box { background: linear-gradient(135deg, #1a3a1a, #141828); border: 2px solid #198754; border-radius: 12px; padding: 24px; text-align: center; }
+.confirmation-box .check-icon { font-size: 3rem; color: #198754; }
+/* Staff */
+.staff-card { background: #1a1a3e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s; }
+.staff-card:hover, .staff-card.selected { border-color: #0d6efd; transform: translateY(-2px); }
+.staff-avatar { width: 50px; height: 50px; border-radius: 50%; background: #0d6efd; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-size: 1.2rem; font-weight: 700; }
+/* Payment */
+.payment-option { background: #1a1a3e; border: 1px solid #2a2a4a; border-radius: 8px; padding: 12px 16px; cursor: pointer; transition: all 0.2s; margin-bottom: 8px; }
+.payment-option:hover, .payment-option.selected { border-color: #0d6efd; }
+/* Mobile */
+.mobile-frame { width: 280px; height: 480px; border: 3px solid #444; border-radius: 24px; overflow: hidden; margin: 0 auto; background: #0a0e1a; }
+.mobile-frame .mobile-header { background: #0d6efd; padding: 8px 12px; font-size: 0.8rem; font-weight: 600; }
+.mobile-frame .mobile-body { padding: 8px; font-size: 0.75rem; overflow-y: auto; height: calc(100% - 40px); }
+/* LINE */
+.line-frame { width: 280px; background: #7bac5e; border-radius: 16px; padding: 16px; margin: 0 auto; }
+.line-bubble { background: #fff; color: #333; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; font-size: 0.8rem; }
+.line-bubble-green { background: #a8e063; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; font-size: 0.8rem; margin-left: auto; max-width: 75%; text-align: right; color: #333; }
+/* Location tabs */
+.location-tab { padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; }
+.location-tab:hover, .location-tab.active { background: rgba(13,110,253,0.2); color: #fff; }
+/* CRM */
+.crm-timeline { border-left: 2px solid #2a2a4a; padding-left: 16px; }
+.crm-event { position: relative; margin-bottom: 16px; padding-left: 8px; }
+.crm-event::before { content: ''; position: absolute; left: -22px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #0d6efd; }
+/* AI Optimization */
+.ai-opt-bar { height: 24px; border-radius: 4px; overflow: hidden; display: flex; font-size: 0.7rem; }
+.ai-opt-segment { display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+
+<div class="hero-section">
+  <h1><i class="bi bi-calendar-check"></i> 予約システムデモ</h1>
+  <p class="text-muted mb-0">爆速AI開発 — かんたん予約、AIで最適化</p>
+</div>
+
+<div class="container-fluid py-3">
+  <ul class="nav nav-tabs tier-tabs justify-content-center mb-4" role="tablist">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" data-tier="ume" href="#ume" role="tab">🌸 梅ライト</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" data-tier="take" href="#take" role="tab">🎋 竹スタンダード</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" data-tier="matsu" href="#matsu" role="tab">🏆 松プレミアム</a></li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- ============ 梅ライト ============ -->
+    <div class="tab-pane fade show active" id="ume" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="ai-alert"><i class="bi bi-bell me-2"></i><strong>AIリマインダー:</strong> 明日の予約が<strong>3件</strong>あります。自動リマインドメッセージを送信予定です。</div>
+        </div>
+        <!-- Calendar -->
+        <div class="col-lg-5">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <button class="btn btn-sm btn-outline-secondary" onclick="changeMonth(-1)"><i class="bi bi-chevron-left"></i></button>
+              <span id="calMonthTitle">2026年3月</span>
+              <button class="btn btn-sm btn-outline-secondary" onclick="changeMonth(1)"><i class="bi bi-chevron-right"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="cal-grid">
+                <div class="cal-header">日</div><div class="cal-header">月</div><div class="cal-header">火</div><div class="cal-header">水</div><div class="cal-header">木</div><div class="cal-header">金</div><div class="cal-header">土</div>
+              </div>
+              <div class="cal-grid" id="calGrid"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Time Slots & Booking Form -->
+        <div class="col-lg-4">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-clock me-2"></i>時間帯を選択 <span id="selectedDateLabel" class="text-info"></span></div>
+            <div class="card-body" id="timeSlotsContainer">
+              <p class="text-muted small">カレンダーから日付を選択してください</p>
+            </div>
+          </div>
+          <div class="card" id="bookingForm" style="display:none">
+            <div class="card-header"><i class="bi bi-pencil-square me-2"></i>予約情報入力</div>
+            <div class="card-body">
+              <div class="mb-2"><label class="form-label small">お名前</label><input type="text" class="form-control form-control-sm bg-dark border-secondary text-white" id="bookName"></div>
+              <div class="mb-2"><label class="form-label small">電話番号</label><input type="tel" class="form-control form-control-sm bg-dark border-secondary text-white" id="bookPhone"></div>
+              <div class="mb-2"><label class="form-label small">メールアドレス</label><input type="email" class="form-control form-control-sm bg-dark border-secondary text-white" id="bookEmail"></div>
+              <div class="mb-3"><label class="form-label small">備考</label><textarea class="form-control form-control-sm bg-dark border-secondary text-white" rows="2" id="bookNote"></textarea></div>
+              <button class="btn btn-primary w-100" onclick="submitBooking()"><i class="bi bi-check-lg me-1"></i>予約を確定する</button>
+            </div>
+          </div>
+          <div id="bookingConfirmation" style="display:none">
+            <div class="confirmation-box">
+              <div class="check-icon"><i class="bi bi-check-circle-fill"></i></div>
+              <h5 class="mt-2">予約が完了しました！</h5>
+              <p class="small text-muted mb-2">確認メッセージを送信しました</p>
+              <div class="p-2 rounded small" style="background:rgba(0,0,0,0.2)" id="confirmDetails"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Admin Panel -->
+        <div class="col-lg-3">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-shield-lock me-2"></i>管理パネル</div>
+            <div class="card-body">
+              <div class="stat-card mb-2"><div class="stat-value" id="totalBookings">0</div><div class="stat-label">今月の予約数</div></div>
+              <div class="stat-card"><div class="stat-value text-success" id="todayBookings">0</div><div class="stat-label">本日の予約</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-list-check me-2"></i>直近の予約</div>
+            <div class="card-body p-0">
+              <div class="list-group list-group-flush" id="recentBookings" style="max-height:200px;overflow-y:auto">
+                <div class="list-group-item bg-transparent border-secondary small text-muted">予約データなし</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 竹スタンダード ============ -->
+    <div class="tab-pane fade" id="take" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="ai-alert"><i class="bi bi-robot me-2"></i><strong>AI空き最適化:</strong> 14:00〜15:00の予約率が低いため、この時間帯の割引キャンペーンを提案します。予約率<strong>+25%</strong>が見込めます。</div>
+        </div>
+        <!-- Menu Selection -->
+        <div class="col-lg-4">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-grid me-2"></i>メニュー / サービス選択</div>
+            <div class="card-body">
+              <div class="form-check mb-2 p-2 rounded" style="background:#1a1a3e">
+                <input class="form-check-input" type="radio" name="menu" id="menu1" checked onchange="updatePrice()">
+                <label class="form-check-label w-100" for="menu1"><div class="d-flex justify-content-between"><strong>ベーシックプラン</strong><span class="text-success">¥5,000</span></div><small class="text-muted">基本メンテナンス（60分）</small></label>
+              </div>
+              <div class="form-check mb-2 p-2 rounded" style="background:#1a1a3e">
+                <input class="form-check-input" type="radio" name="menu" id="menu2" onchange="updatePrice()">
+                <label class="form-check-label w-100" for="menu2"><div class="d-flex justify-content-between"><strong>スタンダードプラン</strong><span class="text-success">¥10,000</span></div><small class="text-muted">総合点検+メンテナンス（120分）</small></label>
+              </div>
+              <div class="form-check mb-2 p-2 rounded" style="background:#1a1a3e">
+                <input class="form-check-input" type="radio" name="menu" id="menu3" onchange="updatePrice()">
+                <label class="form-check-label w-100" for="menu3"><div class="d-flex justify-content-between"><strong>プレミアムプラン</strong><span class="text-success">¥20,000</span></div><small class="text-muted">フル点検+部品交換（180分）</small></label>
+              </div>
+              <div class="form-check p-2 rounded" style="background:#1a1a3e">
+                <input class="form-check-input" type="radio" name="menu" id="menu4" onchange="updatePrice()">
+                <label class="form-check-label w-100" for="menu4"><div class="d-flex justify-content-between"><strong>緊急対応</strong><span class="text-danger">¥30,000</span></div><small class="text-muted">緊急修理・当日対応（時間可変）</small></label>
+              </div>
+            </div>
+          </div>
+          <!-- Staff Assignment -->
+          <div class="card">
+            <div class="card-header"><i class="bi bi-person-badge me-2"></i>担当者選択</div>
+            <div class="card-body">
+              <div class="row g-2">
+                <div class="col-4"><div class="staff-card selected" onclick="selectStaff(this,'山田')"><div class="staff-avatar" style="background:#0d6efd">山</div><div class="small fw-bold">山田太郎</div><div style="font-size:0.65rem" class="text-muted">主任技師</div><div style="font-size:0.65rem" class="text-success">空き</div></div></div>
+                <div class="col-4"><div class="staff-card" onclick="selectStaff(this,'佐藤')"><div class="staff-avatar" style="background:#198754">佐</div><div class="small fw-bold">佐藤花子</div><div style="font-size:0.65rem" class="text-muted">技師</div><div style="font-size:0.65rem" class="text-success">空き</div></div></div>
+                <div class="col-4"><div class="staff-card" onclick="selectStaff(this,'鈴木')"><div class="staff-avatar" style="background:#6c757d">鈴</div><div class="small fw-bold">鈴木一郎</div><div style="font-size:0.65rem" class="text-muted">技師</div><div style="font-size:0.65rem" class="text-danger">対応中</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Calendar + Time + Payment -->
+        <div class="col-lg-5">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-calendar3 me-2"></i>日時選択</div>
+            <div class="card-body">
+              <div class="cal-grid mb-2">
+                <div class="cal-header">日</div><div class="cal-header">月</div><div class="cal-header">火</div><div class="cal-header">水</div><div class="cal-header">木</div><div class="cal-header">金</div><div class="cal-header">土</div>
+              </div>
+              <div class="cal-grid" id="takeCalGrid"></div>
+              <hr class="border-secondary">
+              <div class="d-flex flex-wrap gap-2" id="takeTimeSlots">
+                <span class="text-muted small">日付を選択してください</span>
+              </div>
+            </div>
+          </div>
+          <!-- Payment -->
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-credit-card me-2"></i>お支払い方法</div>
+            <div class="card-body">
+              <div class="payment-option selected" onclick="selectPayment(this)"><i class="bi bi-credit-card text-primary me-2"></i>クレジットカード<span class="float-end badge bg-success">推奨</span></div>
+              <div class="payment-option" onclick="selectPayment(this)"><i class="bi bi-bank text-success me-2"></i>銀行振込</div>
+              <div class="payment-option" onclick="selectPayment(this)"><i class="bi bi-cash text-warning me-2"></i>現金（当日払い）</div>
+              <div class="payment-option" onclick="selectPayment(this)"><i class="bi bi-phone text-info me-2"></i>PayPay / LINE Pay</div>
+              <hr class="border-secondary">
+              <div class="d-flex justify-content-between fw-bold"><span>合計金額</span><span class="text-success" id="totalPrice">¥5,000</span></div>
+            </div>
+          </div>
+          <!-- Google Calendar -->
+          <div class="card">
+            <div class="card-header"><i class="bi bi-google me-2"></i>Googleカレンダー連携</div>
+            <div class="card-body text-center">
+              <button class="btn btn-outline-primary" onclick="syncGoogleCal()"><i class="bi bi-arrow-repeat me-1"></i>Googleカレンダーに同期</button>
+              <div id="googleSyncResult" class="mt-2"></div>
+            </div>
+          </div>
+        </div>
+        <!-- AI Optimization -->
+        <div class="col-lg-3">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-robot me-2"></i>AI空き状況最適化</div>
+            <div class="card-body">
+              <div class="mb-2"><div class="small mb-1">9:00-12:00 <span class="float-end text-success">予約率 85%</span></div><div class="ai-opt-bar"><div class="ai-opt-segment bg-success" style="width:85%">高</div><div class="ai-opt-segment bg-dark" style="width:15%"></div></div></div>
+              <div class="mb-2"><div class="small mb-1">12:00-14:00 <span class="float-end text-warning">予約率 60%</span></div><div class="ai-opt-bar"><div class="ai-opt-segment bg-warning" style="width:60%">中</div><div class="ai-opt-segment bg-dark" style="width:40%"></div></div></div>
+              <div class="mb-2"><div class="small mb-1">14:00-17:00 <span class="float-end text-danger">予約率 35%</span></div><div class="ai-opt-bar"><div class="ai-opt-segment bg-danger" style="width:35%">低</div><div class="ai-opt-segment bg-dark" style="width:65%"></div></div></div>
+              <div class="mb-3"><div class="small mb-1">17:00-19:00 <span class="float-end text-info">予約率 70%</span></div><div class="ai-opt-bar"><div class="ai-opt-segment bg-info" style="width:70%">中高</div><div class="ai-opt-segment bg-dark" style="width:30%"></div></div></div>
+              <div class="p-2 rounded small" style="background:rgba(255,193,7,0.1);border:1px solid rgba(255,193,7,0.3)">
+                <i class="bi bi-lightbulb text-warning me-1"></i><strong>AI提案:</strong> 14:00-17:00に10%割引を適用すると、予約率が+25%改善する見込みです。
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-lightning me-2"></i>竹プランの特徴</div>
+            <div class="card-body">
+              <ul class="list-unstyled small">
+                <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>メニュー/サービス選択</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>担当者アサイン</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>オンライン決済</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>Googleカレンダー連携</li>
+                <li><i class="bi bi-check-circle text-primary me-2"></i>AI空き最適化</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 松プレミアム ============ -->
+    <div class="tab-pane fade" id="matsu" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="ai-alert"><i class="bi bi-stars me-2"></i><strong>AI需要予測:</strong> 来週は祝日の影響で予約数が通常の<strong>1.4倍</strong>に増加する見込みです。スタッフの追加配置を推奨します。</div>
+        </div>
+        <!-- Multi-location -->
+        <div class="col-12">
+          <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-geo-alt me-2"></i>店舗/拠点管理</span>
+              <div class="d-flex gap-2">
+                <div class="location-tab active" onclick="switchLocation(this,'本店')">神戸本店</div>
+                <div class="location-tab" onclick="switchLocation(this,'大阪')">大阪支店</div>
+                <div class="location-tab" onclick="switchLocation(this,'明石')">明石営業所</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-3"><div class="stat-card"><div class="stat-value">156</div><div class="stat-label">今月の予約</div></div></div>
+                <div class="col-md-3"><div class="stat-card"><div class="stat-value text-success">¥1.25M</div><div class="stat-label">売上</div></div></div>
+                <div class="col-md-3"><div class="stat-card"><div class="stat-value text-warning">82%</div><div class="stat-label">稼働率</div></div></div>
+                <div class="col-md-3"><div class="stat-card"><div class="stat-value text-info">4.8</div><div class="stat-label">顧客満足度</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- CRM + Analytics -->
+        <div class="col-lg-5">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-person-lines-fill me-2"></i>CRM — 顧客履歴</div>
+            <div class="card-body">
+              <div class="input-group mb-3">
+                <input type="text" class="form-control bg-dark border-secondary text-white" placeholder="顧客名で検索..." id="crmSearch">
+                <button class="btn btn-primary" onclick="searchCRM()"><i class="bi bi-search"></i></button>
+              </div>
+              <div id="crmResult">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <div class="staff-avatar" style="background:#b8860b;width:60px;height:60px;font-size:1.5rem;flex-shrink:0">山</div>
+                  <div>
+                    <h6 class="mb-0">山田製作所 — 山田太郎 様</h6>
+                    <small class="text-muted">ゴールド会員 | 来店回数: 24回 | 累計: ¥480,000</small>
+                  </div>
+                </div>
+                <div class="crm-timeline">
+                  <div class="crm-event"><div class="small text-info fw-bold">2026/03/15</div><div class="small">プレミアムプラン — 担当: 山田 — ¥20,000<br><span class="text-muted">備考: 次回は部品Aの交換予定</span></div></div>
+                  <div class="crm-event"><div class="small text-info fw-bold">2026/02/20</div><div class="small">スタンダードプラン — 担当: 佐藤 — ¥10,000</div></div>
+                  <div class="crm-event"><div class="small text-info fw-bold">2026/01/10</div><div class="small">ベーシックプラン — 担当: 山田 — ¥5,000</div></div>
+                  <div class="crm-event"><div class="small text-info fw-bold">2025/12/05</div><div class="small">プレミアムプラン — 担当: 山田 — ¥20,000<br><span class="text-muted">備考: 年末総点検</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- LINE Booking -->
+          <div class="card">
+            <div class="card-header"><i class="bi bi-chat-square-text me-2"></i>LINE予約連携</div>
+            <div class="card-body d-flex justify-content-center">
+              <div class="line-frame">
+                <div class="text-center text-white mb-2 fw-bold" style="font-size:0.85rem">予約アシスタント</div>
+                <div class="line-bubble">ご予約ありがとうございます！ メニューをお選びください 👇<br><br>1️⃣ ベーシック ¥5,000<br>2️⃣ スタンダード ¥10,000<br>3️⃣ プレミアム ¥20,000</div>
+                <div class="line-bubble-green">2</div>
+                <div class="line-bubble">スタンダードプランですね！<br>ご希望の日時をお教えください 📅<br><br>最短予約可能日: 3/19(木)</div>
+                <div class="line-bubble-green">3月20日の午前</div>
+                <div class="line-bubble">3/20(金) 10:00〜12:00で<br>ご予約を承りました ✅<br><br>📋 スタンダードプラン<br>💰 ¥10,000<br>👨‍🔧 担当: 山田<br><br>前日にリマインドをお送りします！</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Analytics Dashboard + AI Forecast -->
+        <div class="col-lg-4">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-graph-up me-2"></i>分析ダッシュボード</div>
+            <div class="card-body"><canvas id="matsuAnalyticsChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-robot me-2"></i>AI需要予測チャート</div>
+            <div class="card-body"><canvas id="matsuForecastChart"></canvas></div>
+          </div>
+        </div>
+        <!-- Mobile + Features -->
+        <div class="col-lg-3">
+          <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-phone me-2"></i>モバイルビュー</div>
+            <div class="card-body d-flex justify-content-center">
+              <div class="mobile-frame">
+                <div class="mobile-header d-flex justify-content-between align-items-center"><span>予約管理</span><i class="bi bi-bell"></i></div>
+                <div class="mobile-body">
+                  <div class="p-2 mb-2 rounded" style="background:#1a1a3e"><small class="text-muted">本日の予約</small><div class="fw-bold">5件</div></div>
+                  <div class="p-2 mb-1 rounded" style="background:#1a1a3e;font-size:0.7rem"><div class="d-flex justify-content-between"><strong>10:00 山田様</strong><span class="badge bg-success" style="font-size:0.55rem">確定</span></div><div class="text-muted">プレミアム | 山田担当</div></div>
+                  <div class="p-2 mb-1 rounded" style="background:#1a1a3e;font-size:0.7rem"><div class="d-flex justify-content-between"><strong>11:00 佐藤様</strong><span class="badge bg-success" style="font-size:0.55rem">確定</span></div><div class="text-muted">ベーシック | 佐藤担当</div></div>
+                  <div class="p-2 mb-1 rounded" style="background:#1a1a3e;font-size:0.7rem"><div class="d-flex justify-content-between"><strong>14:00 鈴木様</strong><span class="badge bg-warning" style="font-size:0.55rem">未確認</span></div><div class="text-muted">スタンダード | 山田担当</div></div>
+                  <div class="p-2 mb-1 rounded" style="background:#1a1a3e;font-size:0.7rem"><div class="d-flex justify-content-between"><strong>15:30 高橋様</strong><span class="badge bg-success" style="font-size:0.55rem">確定</span></div><div class="text-muted">プレミアム | 佐藤担当</div></div>
+                  <div class="p-2 mb-1 rounded" style="background:#1a1a3e;font-size:0.7rem"><div class="d-flex justify-content-between"><strong>17:00 田中様</strong><span class="badge bg-info" style="font-size:0.55rem">新規</span></div><div class="text-muted">ベーシック | 未定</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="bi bi-trophy me-2"></i>松プランの特徴</div>
+            <div class="card-body">
+              <ul class="list-unstyled small">
+                <li class="mb-2"><i class="bi bi-check-circle text-warning me-2"></i>多店舗管理</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-warning me-2"></i>CRM顧客履歴</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-warning me-2"></i>LINE予約連携</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-warning me-2"></i>分析ダッシュボード</li>
+                <li><i class="bi bi-check-circle text-warning me-2"></i>AI需要予測</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+// Booking data
+const BOOK_KEY = 'booking-demo-data';
+let bookings = JSON.parse(localStorage.getItem(BOOK_KEY) || '[]');
+let currentYear = 2026, currentMonth = 2; // 0-indexed: March = 2
+let selectedDate = null, selectedTime = null;
+
+// Pre-populated bookings
+const preBookings = [
+  {date:'2026-03-18',time:'10:00',name:'山田太郎',phone:'078-555-0101'},
+  {date:'2026-03-18',time:'14:00',name:'佐藤花子',phone:'06-555-0202'},
+  {date:'2026-03-19',time:'11:00',name:'鈴木一郎',phone:'078-555-0303'},
+  {date:'2026-03-20',time:'10:00',name:'高橋美咲',phone:'072-555-0404'},
+  {date:'2026-03-20',time:'15:00',name:'田中健二',phone:'078-555-0505'},
+  {date:'2026-03-21',time:'09:00',name:'渡辺直美',phone:'06-555-0606'},
+];
+if (!bookings.length) { bookings = [...preBookings]; localStorage.setItem(BOOK_KEY, JSON.stringify(bookings)); }
+
+function renderCalendar(gridId) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  grid.innerHTML = '';
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth+1, 0).getDate();
+  const daysInPrev = new Date(currentYear, currentMonth, 0).getDate();
+  const today = new Date();
+
+  // Previous month padding
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = document.createElement('div');
+    d.className = 'cal-day other-month';
+    d.textContent = daysInPrev - i;
+    grid.appendChild(d);
+  }
+  // Current month
+  for (let day = 1; day <= daysInMonth; day++) {
+    const d = document.createElement('div');
+    const dow = new Date(currentYear, currentMonth, day).getDay();
+    let cls = 'cal-day';
+    if (dow === 0) cls += ' sunday';
+    if (dow === 6) cls += ' saturday';
+    if (today.getFullYear()===currentYear && today.getMonth()===currentMonth && today.getDate()===day) cls += ' today';
+    const dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    if (bookings.some(b=>b.date===dateStr)) cls += ' has-booking';
+    if (selectedDate === dateStr) cls += ' selected';
+    d.className = cls;
+    d.textContent = day;
+    d.onclick = () => selectCalDate(dateStr, gridId);
+    grid.appendChild(d);
+  }
+  // Next month padding
+  const totalCells = firstDay + daysInMonth;
+  const remaining = (7 - totalCells % 7) % 7;
+  for (let i = 1; i <= remaining; i++) {
+    const d = document.createElement('div');
+    d.className = 'cal-day other-month';
+    d.textContent = i;
+    grid.appendChild(d);
+  }
+
+  if (document.getElementById('calMonthTitle')) {
+    document.getElementById('calMonthTitle').textContent = `${currentYear}年${currentMonth+1}月`;
+  }
+  updateStats();
+}
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderCalendar('calGrid');
+}
+
+function selectCalDate(dateStr, gridId) {
+  selectedDate = dateStr;
+  selectedTime = null;
+  renderCalendar(gridId);
+  const label = document.getElementById('selectedDateLabel');
+  if (label) label.textContent = dateStr;
+
+  // Show time slots
+  const container = gridId === 'calGrid' ? document.getElementById('timeSlotsContainer') : document.getElementById('takeTimeSlots');
+  const times = ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00'];
+  const bookedTimes = bookings.filter(b=>b.date===dateStr).map(b=>b.time);
+
+  if (gridId === 'calGrid') {
+    container.innerHTML = times.map(t => {
+      const isBooked = bookedTimes.includes(t);
+      return `<div class="time-slot ${isBooked?'booked':''}" onclick="${isBooked?'':'selectTimeSlot(this,\\''+t+'\\')'}"><i class="bi bi-clock me-1"></i>${t} ${isBooked?'(予約済)':''}</div>`;
+    }).join('');
+  } else {
+    container.innerHTML = times.map(t => {
+      const isBooked = bookedTimes.includes(t);
+      return `<span class="badge p-2 ${isBooked?'bg-secondary':'bg-primary'}" style="cursor:${isBooked?'not-allowed':'pointer'}" onclick="${isBooked?'':'selectTakeTime(this,\\''+t+'\\')'}">${t}</span>`;
+    }).join('');
+  }
+  // Hide form/confirmation
+  const form = document.getElementById('bookingForm');
+  const conf = document.getElementById('bookingConfirmation');
+  if (form) form.style.display = 'none';
+  if (conf) conf.style.display = 'none';
+}
+
+function selectTimeSlot(el, time) {
+  selectedTime = time;
+  document.querySelectorAll('.time-slot').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('bookingForm').style.display = '';
+  document.getElementById('bookingConfirmation').style.display = 'none';
+}
+
+function selectTakeTime(el, time) {
+  document.querySelectorAll('#takeTimeSlots .badge').forEach(b=>{b.classList.remove('bg-success');if(b.classList.contains('bg-primary')||b.classList.contains('bg-success'))b.classList.add('bg-primary');});
+  el.classList.remove('bg-primary');
+  el.classList.add('bg-success');
+  selectedTime = time;
+}
+
+function submitBooking() {
+  const name = document.getElementById('bookName').value;
+  const phone = document.getElementById('bookPhone').value;
+  if (!name) return alert('お名前を入力してください');
+  if (!selectedDate || !selectedTime) return alert('日時を選択してください');
+
+  const booking = { date: selectedDate, time: selectedTime, name, phone, email: document.getElementById('bookEmail').value, note: document.getElementById('bookNote').value };
+  bookings.push(booking);
+  localStorage.setItem(BOOK_KEY, JSON.stringify(bookings));
+
+  document.getElementById('bookingForm').style.display = 'none';
+  document.getElementById('bookingConfirmation').style.display = '';
+  document.getElementById('confirmDetails').innerHTML = `📅 ${selectedDate} ${selectedTime}<br>👤 ${name} 様<br>📱 ${phone}`;
+
+  // Reset form
+  document.getElementById('bookName').value = '';
+  document.getElementById('bookPhone').value = '';
+  document.getElementById('bookEmail').value = '';
+  document.getElementById('bookNote').value = '';
+  selectedTime = null;
+
+  renderCalendar('calGrid');
+  updateStats();
+}
+
+function updateStats() {
+  const monthStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
+  const todayStr = new Date().toISOString().slice(0,10);
+  const monthBookings = bookings.filter(b=>b.date.startsWith(monthStr));
+  const todayBookings = bookings.filter(b=>b.date===todayStr);
+
+  const el1 = document.getElementById('totalBookings');
+  const el2 = document.getElementById('todayBookings');
+  if (el1) el1.textContent = monthBookings.length;
+  if (el2) el2.textContent = todayBookings.length;
+
+  const recent = document.getElementById('recentBookings');
+  if (recent) {
+    const sorted = [...bookings].sort((a,b)=>a.date>b.date?1:-1).slice(0,5);
+    recent.innerHTML = sorted.map(b=>`<div class="list-group-item bg-transparent border-secondary small"><div class="d-flex justify-content-between"><strong>${b.name}</strong><span class="text-info">${b.date}</span></div><small class="text-muted">${b.time}</small></div>`).join('') || '<div class="list-group-item bg-transparent border-secondary small text-muted">予約データなし</div>';
+  }
+}
+
+// Take calendar
+function initTakeCal() {
+  const grid = document.getElementById('takeCalGrid');
+  if (!grid) return;
+  // Simple March calendar
+  grid.innerHTML = '';
+  const firstDay = new Date(2026, 2, 1).getDay();
+  for (let i = 0; i < firstDay; i++) { const d = document.createElement('div'); d.className = 'cal-day other-month'; d.textContent = 22+i; grid.appendChild(d); }
+  for (let day = 1; day <= 31; day++) {
+    const d = document.createElement('div');
+    const dow = new Date(2026, 2, day).getDay();
+    let cls = 'cal-day';
+    if (dow === 0) cls += ' sunday';
+    if (dow === 6) cls += ' saturday';
+    if (day === 17) cls += ' today';
+    const dateStr = `2026-03-${String(day).padStart(2,'0')}`;
+    if (bookings.some(b=>b.date===dateStr)) cls += ' has-booking';
+    d.className = cls;
+    d.textContent = day;
+    d.onclick = () => selectCalDate(dateStr, 'takeCalGrid');
+    grid.appendChild(d);
+  }
+}
+
+// Staff & Payment selection
+function selectStaff(el, name) {
+  document.querySelectorAll('.staff-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectPayment(el) {
+  document.querySelectorAll('.payment-option').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function updatePrice() {
+  const prices = {menu1:5000,menu2:10000,menu3:20000,menu4:30000};
+  for (const [id,price] of Object.entries(prices)) {
+    if (document.getElementById(id)?.checked) {
+      document.getElementById('totalPrice').textContent = '¥'+price.toLocaleString();
+      break;
+    }
+  }
+}
+function syncGoogleCal() {
+  document.getElementById('googleSyncResult').innerHTML = '<div class="alert alert-success py-2 small"><i class="bi bi-check-circle me-1"></i>Googleカレンダーに同期しました（デモ）</div>';
+}
+
+// Location switch
+function switchLocation(el, name) {
+  document.querySelectorAll('.location-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// CRM search
+function searchCRM() {
+  const q = document.getElementById('crmSearch').value;
+  if (q) alert('「'+q+'」で検索しました（デモ）');
+}
+
+// Init
+renderCalendar('calGrid');
+document.querySelector('a[href="#take"]').addEventListener('shown.bs.tab', initTakeCal);
+
+// Matsu Charts
+let matsuInit = false;
+document.querySelector('a[href="#matsu"]').addEventListener('shown.bs.tab', () => {
+  if (matsuInit) return; matsuInit = true;
+  const chartOpts = { responsive:true, plugins:{legend:{labels:{color:'#ccc'}}}, scales:{y:{grid:{color:'#2a2a4a'},ticks:{color:'#888'}},x:{grid:{color:'#2a2a4a'},ticks:{color:'#888'}}} };
+  new Chart(document.getElementById('matsuAnalyticsChart'), {
+    type:'bar',
+    data:{labels:['1月','2月','3月','4月','5月','6月'],datasets:[
+      {label:'予約数',data:[120,135,156,145,168,180],backgroundColor:'rgba(13,110,253,0.6)',borderRadius:4},
+      {label:'キャンセル',data:[8,5,12,7,9,6],backgroundColor:'rgba(220,53,69,0.6)',borderRadius:4}
+    ]},
+    options:chartOpts
+  });
+  new Chart(document.getElementById('matsuForecastChart'), {
+    type:'line',
+    data:{labels:['3/17','3/18','3/19','3/20','3/21','3/22','3/23','3/24','3/25','3/26','3/27','3/28'],datasets:[
+      {label:'実績',data:[5,6,4,7,8,3,2,null,null,null,null,null],borderColor:'#0d6efd',tension:0.3,pointRadius:4},
+      {label:'AI予測',data:[null,null,null,null,null,null,2,6,5,8,10,7],borderColor:'#ffc107',borderDash:[5,5],tension:0.3,pointRadius:4},
+      {label:'上限',data:[null,null,null,null,null,null,2,8,7,11,13,10],borderColor:'rgba(255,193,7,0.2)',backgroundColor:'rgba(255,193,7,0.05)',fill:'+1',tension:0.3,pointRadius:0},
+      {label:'下限',data:[null,null,null,null,null,null,2,4,3,5,7,4],borderColor:'rgba(255,193,7,0.2)',fill:false,tension:0.3,pointRadius:0},
+    ]},
+    options:chartOpts
+  });
+});
+</script>
+</body>
+</html>

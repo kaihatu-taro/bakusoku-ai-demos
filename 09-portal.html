@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社内ポータルデモ | 爆速AI開発ツール</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#00d4ff;--accent2:#7c3aed;--accent3:#f59e0b;--bg-dark:#0a0e1a;--bg-card:#141828;--bg-card2:#1a1f35;--border-color:#2a2f45;--gradient-1:linear-gradient(135deg,#00d4ff,#7c3aed);--gradient-ume:linear-gradient(135deg,#22c55e,#16a34a);--gradient-take:linear-gradient(135deg,#3b82f6,#6366f1);--gradient-matsu:linear-gradient(135deg,#f59e0b,#ef4444)}
+*{font-family:'Noto Sans JP',sans-serif}
+body{background:var(--bg-dark);color:#e2e8f0;min-height:100vh}
+.tier-badge{display:inline-block;padding:2px 12px;border-radius:20px;font-size:.75rem;font-weight:700;color:#fff}
+.tier-ume .tier-badge{background:var(--gradient-ume)}.tier-take .tier-badge{background:var(--gradient-take)}.tier-matsu .tier-badge{background:var(--gradient-matsu)}
+.demo-header{background:linear-gradient(135deg,#0a0e1a 0%,#1a1040 50%,#0a1628 100%);border-bottom:1px solid var(--border-color);padding:1.5rem 0}
+.demo-header h1{font-size:1.5rem;font-weight:900;background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-pills .nav-link{color:#94a3b8;border:1px solid transparent;border-radius:12px;padding:.6rem 1.5rem;font-weight:700;transition:all .3s}
+.nav-pills .nav-link.active.ume{background:var(--gradient-ume);color:#fff;border-color:transparent}
+.nav-pills .nav-link.active.take{background:var(--gradient-take);color:#fff;border-color:transparent}
+.nav-pills .nav-link.active.matsu{background:var(--gradient-matsu);color:#fff;border-color:transparent}
+.nav-pills .nav-link:not(.active):hover{border-color:#475569;color:#e2e8f0}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;transition:transform .2s}
+.card:hover{transform:translateY(-2px)}
+.glow-border{border:1px solid rgba(0,212,255,.3);box-shadow:0 0 20px rgba(0,212,255,.1)}
+.ai-badge{background:linear-gradient(135deg,#7c3aed,#ec4899);padding:2px 8px;border-radius:8px;font-size:.7rem;font-weight:700;color:#fff}
+.btn-accent{background:var(--gradient-1);border:none;color:#fff;font-weight:700;border-radius:10px}
+.btn-accent:hover{opacity:.9;color:#fff;transform:scale(1.02)}
+.sidebar{background:var(--bg-card);border-right:1px solid var(--border-color);min-height:calc(100vh - 140px);padding:1rem}
+.sidebar .nav-link{color:#94a3b8;border-radius:10px;padding:.5rem 1rem;margin-bottom:.25rem;font-size:.9rem}
+.sidebar .nav-link.active{background:rgba(0,212,255,.15);color:var(--accent)}
+.sidebar .nav-link i{width:24px;text-align:center}
+.file-icon{font-size:1.5rem;color:var(--accent)}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.status-dot.online{background:#22c55e}.status-dot.offline{background:#6b7280}
+.announcement-card{border-left:4px solid var(--accent);padding:1rem;background:var(--bg-card2);border-radius:0 12px 12px 0;margin-bottom:.75rem}
+.post-card{background:var(--bg-card2);border-radius:12px;padding:1rem;margin-bottom:1rem;border:1px solid var(--border-color)}
+.like-btn,.comment-btn{background:transparent;border:1px solid var(--border-color);color:#94a3b8;border-radius:20px;padding:4px 12px;font-size:.8rem;cursor:pointer;transition:all .2s}
+.like-btn:hover,.like-btn.liked{background:rgba(239,68,68,.2);border-color:#ef4444;color:#ef4444}
+.comment-btn:hover{background:rgba(0,212,255,.2);border-color:var(--accent);color:var(--accent)}
+.knowledge-item{padding:.75rem 1rem;border-bottom:1px solid var(--border-color);cursor:pointer;transition:background .2s}
+.knowledge-item:hover{background:rgba(0,212,255,.05)}
+.approval-step{display:flex;align-items:center;gap:.5rem;padding:.5rem 0}
+.approval-step .step-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.step-pending{background:rgba(148,163,184,.2);color:#94a3b8}
+.step-done{background:rgba(34,197,94,.2);color:#22c55e}
+.step-current{background:rgba(0,212,255,.2);color:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,212,255,.4)}50%{box-shadow:0 0 0 8px rgba(0,212,255,0)}}
+.chart-bar{height:20px;border-radius:4px;margin-bottom:4px;transition:width .8s ease}
+.user-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:#fff}
+.dept-tab{padding:.4rem 1rem;border-radius:8px;cursor:pointer;font-size:.85rem;transition:all .2s;border:1px solid var(--border-color);background:transparent;color:#94a3b8}
+.dept-tab.active{background:rgba(0,212,255,.15);border-color:var(--accent);color:var(--accent)}
+.access-bar{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
+.access-bar-fill{height:24px;border-radius:4px;display:flex;align-items:center;padding:0 8px;font-size:.75rem;color:#fff;font-weight:700}
+.comment-input{background:var(--bg-dark);border:1px solid var(--border-color);border-radius:20px;padding:6px 14px;color:#e2e8f0;font-size:.85rem;width:100%}
+.comment-input:focus{outline:none;border-color:var(--accent)}
+.comment-item{font-size:.85rem;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+</style>
+</head>
+<body>
+<div class="demo-header">
+<div class="container">
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+<div>
+<a href="../index.html" class="text-decoration-none text-secondary me-3"><i class="bi bi-arrow-left"></i> 戻る</a>
+<h1 class="d-inline-block mb-0">社内ポータル</h1>
+</div>
+<div class="d-flex align-items-center gap-2"><span class="ai-badge"><i class="bi bi-stars"></i> AI搭載</span><span class="text-secondary small">デモ #09</span></div>
+</div>
+</div>
+</div>
+
+<div class="container-fluid py-3">
+<ul class="nav nav-pills justify-content-center gap-2 mb-4" id="tierTabs">
+<li class="nav-item"><button class="nav-link ume active" data-tier="ume" onclick="switchTier('ume')"><i class="bi bi-flower1 me-1"></i>梅ライト</button></li>
+<li class="nav-item"><button class="nav-link take" data-tier="take" onclick="switchTier('take')"><i class="bi bi-tree me-1"></i>竹スタンダード</button></li>
+<li class="nav-item"><button class="nav-link matsu" data-tier="matsu" onclick="switchTier('matsu')"><i class="bi bi-gem me-1"></i>松プレミアム</button></li>
+</ul>
+
+<!-- ===== 梅ライト ===== -->
+<div class="tier-content tier-ume" id="tier-ume">
+<div class="row g-3">
+<div class="col-lg-3">
+<div class="sidebar rounded-3">
+<h6 class="text-white mb-3"><i class="bi bi-grid-fill me-2"></i>ポータルメニュー</h6>
+<nav class="nav flex-column">
+<a class="nav-link active" href="#"><i class="bi bi-megaphone me-2"></i>お知らせ</a>
+<a class="nav-link" href="#"><i class="bi bi-folder me-2"></i>ファイル共有</a>
+<a class="nav-link" href="#"><i class="bi bi-people me-2"></i>ユーザー管理</a>
+</nav>
+<hr class="border-secondary">
+<div class="small text-secondary">
+<i class="bi bi-person-circle me-1"></i>管理者: 田中太郎<br>
+<span class="status-dot online me-1"></span>オンライン
+</div>
+</div>
+</div>
+<div class="col-lg-9">
+<div class="d-flex justify-content-between align-items-center mb-3">
+<h5 class="mb-0"><i class="bi bi-megaphone me-2 text-info"></i>お知らせ掲示板</h5>
+<button class="btn btn-accent btn-sm" onclick="addAnnouncementUme()"><i class="bi bi-plus-lg me-1"></i>新規投稿</button>
+</div>
+<div class="card p-3 mb-3 glow-border">
+<div class="d-flex align-items-center gap-2 mb-2">
+<span class="ai-badge"><i class="bi bi-stars"></i> AI要約</span>
+<small class="text-secondary">本日のお知らせを要約しました</small>
+</div>
+<p class="mb-0 small">今日は<strong>3件</strong>のお知らせがあります。防災訓練（3/25）、新入社員歓迎会（4/1）、システムメンテナンス（3/20深夜）が予定されています。</p>
+</div>
+<div id="ume-announcements">
+<div class="announcement-card"><div class="d-flex justify-content-between"><strong>防災訓練のお知らせ</strong><span class="badge bg-danger">重要</span></div><small class="text-secondary">2026/03/15 - 総務部</small><p class="mb-0 mt-1 small">3月25日(水) 14:00より全社防災訓練を実施します。各階避難経路を確認してください。</p></div>
+<div class="announcement-card"><div class="d-flex justify-content-between"><strong>新入社員歓迎会</strong><span class="badge bg-info">イベント</span></div><small class="text-secondary">2026/03/14 - 人事部</small><p class="mb-0 mt-1 small">4月1日(火) 18:00〜 ホテルグランヴィア 3F宴会場にて開催します。参加申込は3/28まで。</p></div>
+<div class="announcement-card"><div class="d-flex justify-content-between"><strong>システムメンテナンス</strong><span class="badge bg-warning text-dark">連絡</span></div><small class="text-secondary">2026/03/13 - 情報システム部</small><p class="mb-0 mt-1 small">3月20日(木) 0:00〜6:00にシステムメンテナンスを行います。期間中は社内システムが利用できません。</p></div>
+</div>
+
+<h5 class="mt-4 mb-3"><i class="bi bi-folder me-2 text-info"></i>ファイル共有</h5>
+<div class="card p-0">
+<table class="table table-dark table-hover mb-0" style="border-radius:16px;overflow:hidden">
+<thead><tr><th>ファイル名</th><th>種類</th><th>更新日</th><th>サイズ</th><th></th></tr></thead>
+<tbody>
+<tr><td><i class="bi bi-file-earmark-pdf text-danger me-2"></i>就業規則_2026.pdf</td><td>PDF</td><td>2026/03/01</td><td>2.4MB</td><td><button class="btn btn-outline-info btn-sm"><i class="bi bi-download"></i></button></td></tr>
+<tr><td><i class="bi bi-file-earmark-excel text-success me-2"></i>経費精算テンプレート.xlsx</td><td>Excel</td><td>2026/02/15</td><td>156KB</td><td><button class="btn btn-outline-info btn-sm"><i class="bi bi-download"></i></button></td></tr>
+<tr><td><i class="bi bi-file-earmark-word text-primary me-2"></i>出張報告書_フォーマット.docx</td><td>Word</td><td>2026/01/20</td><td>89KB</td><td><button class="btn btn-outline-info btn-sm"><i class="bi bi-download"></i></button></td></tr>
+<tr><td><i class="bi bi-file-earmark-ppt text-warning me-2"></i>会社紹介資料_2026.pptx</td><td>PPT</td><td>2026/03/10</td><td>5.1MB</td><td><button class="btn btn-outline-info btn-sm"><i class="bi bi-download"></i></button></td></tr>
+</tbody>
+</table>
+</div>
+
+<h5 class="mt-4 mb-3"><i class="bi bi-people me-2 text-info"></i>ユーザー管理</h5>
+<div class="card p-3">
+<div class="table-responsive">
+<table class="table table-dark table-sm mb-0">
+<thead><tr><th>名前</th><th>部署</th><th>メール</th><th>状態</th></tr></thead>
+<tbody>
+<tr><td><span class="status-dot online me-1"></span>田中太郎</td><td>総務部</td><td>tanaka@example.co.jp</td><td><span class="badge bg-success">有効</span></td></tr>
+<tr><td><span class="status-dot online me-1"></span>佐藤花子</td><td>営業部</td><td>sato@example.co.jp</td><td><span class="badge bg-success">有効</span></td></tr>
+<tr><td><span class="status-dot offline me-1"></span>鈴木一郎</td><td>製造部</td><td>suzuki@example.co.jp</td><td><span class="badge bg-success">有効</span></td></tr>
+<tr><td><span class="status-dot offline me-1"></span>山田次郎</td><td>経理部</td><td>yamada@example.co.jp</td><td><span class="badge bg-secondary">無効</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ===== 竹スタンダード ===== -->
+<div class="tier-content tier-take" id="tier-take" style="display:none">
+<div class="row g-3">
+<div class="col-lg-3">
+<div class="sidebar rounded-3">
+<h6 class="text-white mb-3"><i class="bi bi-grid-fill me-2"></i>ポータルメニュー</h6>
+<nav class="nav flex-column">
+<a class="nav-link active" href="#"><i class="bi bi-megaphone me-2"></i>部門掲示板</a>
+<a class="nav-link" href="#"><i class="bi bi-check2-square me-2"></i>承認ワークフロー</a>
+<a class="nav-link" href="#"><i class="bi bi-calendar3 me-2"></i>カレンダー</a>
+<a class="nav-link" href="#"><i class="bi bi-list-task me-2"></i>タスク管理</a>
+<a class="nav-link" href="#"><i class="bi bi-folder me-2"></i>ファイル共有</a>
+<a class="nav-link" href="#"><i class="bi bi-people me-2"></i>ユーザー管理</a>
+</nav>
+<hr class="border-secondary">
+<div class="mb-2">
+<label class="small text-secondary mb-1">ロール切替</label>
+<select class="form-select form-select-sm bg-dark border-secondary text-light" id="takeRoleSelect" onchange="toggleTakeRole()">
+<option value="admin">管理者</option>
+<option value="user">一般ユーザー</option>
+</select>
+</div>
+<div class="small text-secondary">
+<i class="bi bi-person-circle me-1"></i>田中太郎<br>
+<span class="status-dot online me-1"></span>オンライン
+</div>
+</div>
+</div>
+<div class="col-lg-9">
+<!-- 部門タブ -->
+<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+<h5 class="mb-0 me-3"><i class="bi bi-building me-2 text-info"></i>部門掲示板</h5>
+<div class="d-flex gap-2 flex-wrap" id="deptTabs">
+<span class="dept-tab active" onclick="switchDept(this,'all')">全社</span>
+<span class="dept-tab" onclick="switchDept(this,'sales')">営業部</span>
+<span class="dept-tab" onclick="switchDept(this,'dev')">開発部</span>
+<span class="dept-tab" onclick="switchDept(this,'hr')">人事部</span>
+<span class="dept-tab" onclick="switchDept(this,'mfg')">製造部</span>
+</div>
+<button class="btn btn-accent btn-sm ms-auto" onclick="addAnnouncementTake()"><i class="bi bi-plus-lg me-1"></i>投稿</button>
+</div>
+<div class="card p-3 mb-3 glow-border">
+<div class="d-flex align-items-center gap-2 mb-1">
+<span class="ai-badge"><i class="bi bi-stars"></i> AI自動分類</span>
+<small class="text-secondary">投稿内容を解析し自動的に部門・カテゴリを分類します</small>
+</div>
+</div>
+<div id="take-announcements">
+<div class="announcement-card" data-dept="all"><div class="d-flex justify-content-between flex-wrap gap-1"><strong>全社朝礼のお知らせ</strong><div><span class="badge bg-success me-1">全社</span><span class="badge bg-info">AI分類済</span></div></div><small class="text-secondary">2026/03/17 - 社長室</small><p class="mb-0 mt-1 small">毎週月曜 9:00〜 3Fホールにて実施。リモート参加はTeamsリンクから。</p></div>
+<div class="announcement-card" data-dept="sales"><div class="d-flex justify-content-between flex-wrap gap-1"><strong>Q4営業目標の達成報告</strong><div><span class="badge bg-primary me-1">営業部</span><span class="badge bg-info">AI分類済</span></div></div><small class="text-secondary">2026/03/16 - 営業部長</small><p class="mb-0 mt-1 small">Q4目標達成率: 112%。特にA製品が好調。全員の頑張りに感謝します。</p></div>
+<div class="announcement-card" data-dept="dev"><div class="d-flex justify-content-between flex-wrap gap-1"><strong>新開発環境の導入</strong><div><span class="badge bg-purple me-1" style="background:#7c3aed">開発部</span><span class="badge bg-info">AI分類済</span></div></div><small class="text-secondary">2026/03/15 - 開発部</small><p class="mb-0 mt-1 small">4月よりCI/CDパイプラインを刷新します。説明会を3/22に開催予定。</p></div>
+<div class="announcement-card" data-dept="mfg"><div class="d-flex justify-content-between flex-wrap gap-1"><strong>品質管理研修</strong><div><span class="badge bg-warning text-dark me-1">製造部</span><span class="badge bg-info">AI分類済</span></div></div><small class="text-secondary">2026/03/14 - 製造部</small><p class="mb-0 mt-1 small">ISO9001更新に伴う品質管理研修を実施。対象: 製造部全員。</p></div>
+</div>
+
+<!-- 承認ワークフロー -->
+<h5 class="mt-4 mb-3"><i class="bi bi-check2-square me-2 text-info"></i>承認ワークフロー</h5>
+<div class="card p-3 mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3">
+<h6 class="mb-0">経費精算申請 #2026-0312</h6>
+<span class="badge bg-warning text-dark">承認待ち</span>
+</div>
+<div class="row g-3">
+<div class="col-md-6">
+<div class="small text-secondary mb-1">申請内容</div>
+<p class="small mb-1">出張旅費（東京→大阪） ¥45,600</p>
+<p class="small mb-0 text-secondary">申請者: 佐藤花子 | 2026/03/12</p>
+</div>
+<div class="col-md-6">
+<div class="small text-secondary mb-2">承認フロー</div>
+<div class="approval-step"><div class="step-icon step-done"><i class="bi bi-check"></i></div><span class="small">申請 <span class="text-success">完了</span></span></div>
+<div class="approval-step"><div class="step-icon step-current"><i class="bi bi-hourglass-split"></i></div><span class="small">部長承認 <span class="text-info">進行中</span></span></div>
+<div class="approval-step"><div class="step-icon step-pending"><i class="bi bi-circle"></i></div><span class="small">経理確認 <span class="text-secondary">待機中</span></span></div>
+<div class="approval-step"><div class="step-icon step-pending"><i class="bi bi-circle"></i></div><span class="small">完了</span></div>
+</div>
+</div>
+<div class="mt-3 take-admin-only">
+<button class="btn btn-success btn-sm me-2" onclick="approveRequest(this)"><i class="bi bi-check-lg me-1"></i>承認</button>
+<button class="btn btn-outline-danger btn-sm"><i class="bi bi-x-lg me-1"></i>却下</button>
+</div>
+</div>
+
+<!-- カレンダー & タスク -->
+<div class="row g-3 mt-1">
+<div class="col-md-6">
+<h5 class="mb-3"><i class="bi bi-calendar3 me-2 text-info"></i>今週の予定</h5>
+<div class="card p-3">
+<div class="list-group list-group-flush">
+<div class="list-group-item bg-transparent border-secondary px-0"><span class="badge bg-danger me-2">月</span>全社朝礼 9:00</div>
+<div class="list-group-item bg-transparent border-secondary px-0"><span class="badge bg-info me-2">火</span>営業会議 14:00</div>
+<div class="list-group-item bg-transparent border-secondary px-0"><span class="badge bg-warning text-dark me-2">水</span>品質研修 10:00</div>
+<div class="list-group-item bg-transparent border-secondary px-0"><span class="badge bg-success me-2">木</span>1on1 ミーティング 15:00</div>
+<div class="list-group-item bg-transparent border-0 px-0"><span class="badge bg-purple me-2" style="background:#7c3aed">金</span>週次レビュー 16:00</div>
+</div>
+</div>
+</div>
+<div class="col-md-6">
+<h5 class="mb-3"><i class="bi bi-list-task me-2 text-info"></i>タスクリスト</h5>
+<div class="card p-3">
+<div class="form-check mb-2"><input class="form-check-input" type="checkbox"><label class="form-check-label small">Q1レポート作成</label><span class="badge bg-danger ms-2">高</span></div>
+<div class="form-check mb-2"><input class="form-check-input" type="checkbox"><label class="form-check-label small">新規顧客フォロー</label><span class="badge bg-warning text-dark ms-2">中</span></div>
+<div class="form-check mb-2"><input class="form-check-input" type="checkbox" checked><label class="form-check-label small text-decoration-line-through text-secondary">見積書送付</label><span class="badge bg-success ms-2">完了</span></div>
+<div class="form-check mb-2"><input class="form-check-input" type="checkbox"><label class="form-check-label small">設備点検報告</label><span class="badge bg-info ms-2">低</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ===== 松プレミアム ===== -->
+<div class="tier-content tier-matsu" id="tier-matsu" style="display:none">
+<div class="row g-3">
+<div class="col-lg-3">
+<div class="sidebar rounded-3">
+<h6 class="text-white mb-3"><i class="bi bi-grid-fill me-2"></i>ポータルメニュー</h6>
+<nav class="nav flex-column">
+<a class="nav-link active" href="#" onclick="showMatsuSection('sns')"><i class="bi bi-chat-dots me-2"></i>社内SNS</a>
+<a class="nav-link" href="#" onclick="showMatsuSection('kb')"><i class="bi bi-book me-2"></i>ナレッジベース</a>
+<a class="nav-link" href="#" onclick="showMatsuSection('integrations')"><i class="bi bi-plug me-2"></i>外部ツール連携</a>
+<a class="nav-link" href="#" onclick="showMatsuSection('analytics')"><i class="bi bi-graph-up me-2"></i>アクセス分析</a>
+<a class="nav-link" href="#"><i class="bi bi-megaphone me-2"></i>掲示板</a>
+<a class="nav-link" href="#"><i class="bi bi-check2-square me-2"></i>ワークフロー</a>
+<a class="nav-link" href="#"><i class="bi bi-calendar3 me-2"></i>カレンダー</a>
+<a class="nav-link" href="#"><i class="bi bi-folder me-2"></i>ファイル管理</a>
+<a class="nav-link" href="#"><i class="bi bi-people me-2"></i>ユーザー管理</a>
+<a class="nav-link" href="#"><i class="bi bi-gear me-2"></i>設定</a>
+</nav>
+<hr class="border-secondary">
+<div class="mb-2">
+<label class="small text-secondary mb-1">ロール切替</label>
+<select class="form-select form-select-sm bg-dark border-secondary text-light">
+<option>管理者</option><option>一般ユーザー</option><option>閲覧者</option>
+</select>
+</div>
+<div class="small text-secondary">
+<i class="bi bi-person-circle me-1"></i>田中太郎（管理者）<br>
+<span class="status-dot online me-1"></span>オンライン
+</div>
+</div>
+</div>
+<div class="col-lg-9">
+<!-- AI内部検索 -->
+<div class="card p-3 mb-3 glow-border">
+<div class="d-flex align-items-center gap-2 mb-2">
+<span class="ai-badge"><i class="bi bi-stars"></i> AI内部検索</span>
+<span class="small text-secondary">社内の全情報をAIが横断検索します</span>
+</div>
+<div class="input-group">
+<input type="text" class="form-control bg-dark border-secondary text-light" placeholder="例: 経費精算の手順を教えて..." id="matsuSearchInput">
+<button class="btn btn-accent" onclick="aiSearch()"><i class="bi bi-search me-1"></i>AI検索</button>
+</div>
+<div id="aiSearchResult" class="mt-2" style="display:none"></div>
+</div>
+
+<!-- 社内SNS -->
+<div id="matsu-sns">
+<h5 class="mb-3"><i class="bi bi-chat-dots me-2 text-info"></i>社内SNS</h5>
+<div class="card p-3 mb-3">
+<div class="d-flex gap-2 mb-2">
+<div class="user-avatar" style="background:var(--gradient-1)">田</div>
+<textarea class="form-control bg-dark border-secondary text-light" rows="2" placeholder="今日のひとこと..." id="matsuPostInput"></textarea>
+</div>
+<div class="text-end">
+<button class="btn btn-accent btn-sm" onclick="createPost()"><i class="bi bi-send me-1"></i>投稿</button>
+</div>
+</div>
+<div id="matsu-posts">
+<div class="post-card">
+<div class="d-flex align-items-center gap-2 mb-2"><div class="user-avatar" style="background:linear-gradient(135deg,#ec4899,#f43f5e)">佐</div><div><strong class="small">佐藤花子</strong><br><small class="text-secondary">営業部 | 30分前</small></div></div>
+<p class="small mb-2">大阪出張から帰ってきました！新規クライアントとの商談は大成功でした。来月から取引開始予定です。皆さんの準備に感謝！</p>
+<div class="d-flex gap-2 align-items-center flex-wrap">
+<button class="like-btn" onclick="toggleLike(this)"><i class="bi bi-heart me-1"></i><span>12</span></button>
+<button class="comment-btn" onclick="toggleComments(this)"><i class="bi bi-chat me-1"></i>コメント <span>3</span></button>
+</div>
+<div class="comments-section mt-2" style="display:none">
+<div class="comment-item"><strong>鈴木一郎:</strong> おめでとう！すごいね！</div>
+<div class="comment-item"><strong>山田次郎:</strong> お疲れ様！</div>
+<div class="comment-item"><strong>高橋美咲:</strong> さすが佐藤さん！</div>
+<div class="mt-2 d-flex gap-2"><input type="text" class="comment-input" placeholder="コメントを入力..."><button class="btn btn-accent btn-sm" onclick="addComment(this)">送信</button></div>
+</div>
+</div>
+<div class="post-card">
+<div class="d-flex align-items-center gap-2 mb-2"><div class="user-avatar" style="background:linear-gradient(135deg,#22c55e,#16a34a)">鈴</div><div><strong class="small">鈴木一郎</strong><br><small class="text-secondary">製造部 | 2時間前</small></div></div>
+<p class="small mb-2">新しい品質管理システムの研修資料をアップしました。ナレッジベースから確認できます。不明点があればいつでも質問してください！</p>
+<div class="d-flex gap-2 align-items-center flex-wrap">
+<button class="like-btn" onclick="toggleLike(this)"><i class="bi bi-heart me-1"></i><span>8</span></button>
+<button class="comment-btn" onclick="toggleComments(this)"><i class="bi bi-chat me-1"></i>コメント <span>1</span></button>
+</div>
+<div class="comments-section mt-2" style="display:none">
+<div class="comment-item"><strong>田中太郎:</strong> ありがとう！早速確認します。</div>
+<div class="mt-2 d-flex gap-2"><input type="text" class="comment-input" placeholder="コメントを入力..."><button class="btn btn-accent btn-sm" onclick="addComment(this)">送信</button></div>
+</div>
+</div>
+</div>
+
+<!-- ナレッジベース -->
+<div id="matsu-kb" style="display:none">
+<h5 class="mb-3"><i class="bi bi-book me-2 text-info"></i>ナレッジベース</h5>
+<div class="input-group mb-3">
+<input type="text" class="form-control bg-dark border-secondary text-light" placeholder="キーワードで検索..." id="kbSearch" oninput="searchKB()">
+<button class="btn btn-outline-info"><i class="bi bi-search"></i></button>
+</div>
+<div class="card p-0" id="kbList">
+<div class="knowledge-item" data-keywords="経費 精算 申請"><div class="d-flex justify-content-between"><strong class="small">経費精算の手順</strong><span class="badge bg-info">総務</span></div><small class="text-secondary">更新: 2026/03/10 | 閲覧: 234回</small></div>
+<div class="knowledge-item" data-keywords="有給 休暇 申請"><div class="d-flex justify-content-between"><strong class="small">有給休暇の申請方法</strong><span class="badge bg-success">人事</span></div><small class="text-secondary">更新: 2026/03/05 | 閲覧: 189回</small></div>
+<div class="knowledge-item" data-keywords="品質 管理 ISO"><div class="d-flex justify-content-between"><strong class="small">品質管理マニュアル（ISO9001）</strong><span class="badge bg-warning text-dark">製造</span></div><small class="text-secondary">更新: 2026/02/28 | 閲覧: 156回</small></div>
+<div class="knowledge-item" data-keywords="VPN リモート 接続"><div class="d-flex justify-content-between"><strong class="small">VPN接続ガイド</strong><span class="badge bg-purple" style="background:#7c3aed">IT</span></div><small class="text-secondary">更新: 2026/02/20 | 閲覧: 312回</small></div>
+<div class="knowledge-item" data-keywords="名刺 発注 デザイン"><div class="d-flex justify-content-between"><strong class="small">名刺発注の手順</strong><span class="badge bg-info">総務</span></div><small class="text-secondary">更新: 2026/01/15 | 閲覧: 98回</small></div>
+<div class="knowledge-item" data-keywords="安全 衛生 作業"><div class="d-flex justify-content-between"><strong class="small">安全衛生マニュアル</strong><span class="badge bg-danger">安全</span></div><small class="text-secondary">更新: 2026/03/12 | 閲覧: 267回</small></div>
+</div>
+</div>
+
+<!-- 外部ツール連携 -->
+<div id="matsu-integrations" style="display:none">
+<h5 class="mb-3"><i class="bi bi-plug me-2 text-info"></i>外部ツール連携</h5>
+<div class="row g-3">
+<div class="col-md-4"><div class="card p-3 text-center"><i class="bi bi-microsoft-teams" style="font-size:2.5rem;color:#6264a7"></i><h6 class="mt-2 mb-1">Microsoft Teams</h6><span class="badge bg-success">接続中</span><p class="small text-secondary mt-2 mb-0">チャット・通知連携</p></div></div>
+<div class="col-md-4"><div class="card p-3 text-center"><i class="bi bi-google" style="font-size:2.5rem;color:#4285f4"></i><h6 class="mt-2 mb-1">Google Workspace</h6><span class="badge bg-success">接続中</span><p class="small text-secondary mt-2 mb-0">カレンダー・ドライブ連携</p></div></div>
+<div class="col-md-4"><div class="card p-3 text-center"><i class="bi bi-slack" style="font-size:2.5rem;color:#e01e5a"></i><h6 class="mt-2 mb-1">Slack</h6><span class="badge bg-secondary">未接続</span><p class="small text-secondary mt-2 mb-0"><button class="btn btn-outline-info btn-sm mt-1">接続する</button></p></div></div>
+<div class="col-md-4"><div class="card p-3 text-center"><i class="bi bi-trello" style="font-size:2.5rem;color:#0052cc"></i><h6 class="mt-2 mb-1">Jira</h6><span class="badge bg-success">接続中</span><p class="small text-secondary mt-2 mb-0">タスク管理連携</p></div></div>
+<div class="col-md-4"><div class="card p-3 text-center"><i class="bi bi-box" style="font-size:2.5rem;color:#0061d5"></i><h6 class="mt-2 mb-1">Box</h6><span class="badge bg-warning text-dark">設定中</span><p class="small text-secondary mt-2 mb-0">ファイル管理連携</p></div></div>
+<div class="col-md-4"><div class="card p-3 text-center"><i class="bi bi-database" style="font-size:2.5rem;color:#00d4ff"></i><h6 class="mt-2 mb-1">Salesforce</h6><span class="badge bg-secondary">未接続</span><p class="small text-secondary mt-2 mb-0"><button class="btn btn-outline-info btn-sm mt-1">接続する</button></p></div></div>
+</div>
+</div>
+
+<!-- アクセス分析 -->
+<div id="matsu-analytics" style="display:none">
+<h5 class="mb-3"><i class="bi bi-graph-up me-2 text-info"></i>アクセス分析</h5>
+<div class="row g-3">
+<div class="col-md-3"><div class="card p-3 text-center"><h3 class="text-info mb-0">1,247</h3><small class="text-secondary">今月のアクセス</small></div></div>
+<div class="col-md-3"><div class="card p-3 text-center"><h3 class="text-success mb-0">89</h3><small class="text-secondary">アクティブユーザー</small></div></div>
+<div class="col-md-3"><div class="card p-3 text-center"><h3 class="text-warning mb-0">4.2分</h3><small class="text-secondary">平均滞在時間</small></div></div>
+<div class="col-md-3"><div class="card p-3 text-center"><h3 class="text-danger mb-0">23</h3><small class="text-secondary">今日の投稿数</small></div></div>
+</div>
+<div class="card p-3 mt-3">
+<h6 class="mb-3">ページ別アクセス数（今月）</h6>
+<div class="access-bar"><span class="small text-secondary" style="width:100px">お知らせ</span><div class="access-bar-fill" style="width:85%;background:var(--gradient-1)">423</div></div>
+<div class="access-bar"><span class="small text-secondary" style="width:100px">ナレッジ</span><div class="access-bar-fill" style="width:68%;background:linear-gradient(135deg,#22c55e,#16a34a)">338</div></div>
+<div class="access-bar"><span class="small text-secondary" style="width:100px">SNS</span><div class="access-bar-fill" style="width:55%;background:linear-gradient(135deg,#7c3aed,#ec4899)">274</div></div>
+<div class="access-bar"><span class="small text-secondary" style="width:100px">ファイル</span><div class="access-bar-fill" style="width:32%;background:linear-gradient(135deg,#f59e0b,#ef4444)">159</div></div>
+<div class="access-bar"><span class="small text-secondary" style="width:100px">タスク</span><div class="access-bar-fill" style="width:18%;background:linear-gradient(135deg,#06b6d4,#0284c7)">53</div></div>
+</div>
+<div class="card p-3 mt-3">
+<h6 class="mb-3">部門別利用率</h6>
+<div class="row g-3 text-center">
+<div class="col"><div class="small text-secondary mb-1">営業部</div><div class="position-relative d-inline-block"><svg width="70" height="70"><circle cx="35" cy="35" r="30" fill="none" stroke="#2a2f45" stroke-width="6"/><circle cx="35" cy="35" r="30" fill="none" stroke="#22c55e" stroke-width="6" stroke-dasharray="170 189" stroke-linecap="round" transform="rotate(-90 35 35)"/></svg><span class="position-absolute top-50 start-50 translate-middle small fw-bold">90%</span></div></div>
+<div class="col"><div class="small text-secondary mb-1">開発部</div><div class="position-relative d-inline-block"><svg width="70" height="70"><circle cx="35" cy="35" r="30" fill="none" stroke="#2a2f45" stroke-width="6"/><circle cx="35" cy="35" r="30" fill="none" stroke="#3b82f6" stroke-width="6" stroke-dasharray="151 189" stroke-linecap="round" transform="rotate(-90 35 35)"/></svg><span class="position-absolute top-50 start-50 translate-middle small fw-bold">80%</span></div></div>
+<div class="col"><div class="small text-secondary mb-1">製造部</div><div class="position-relative d-inline-block"><svg width="70" height="70"><circle cx="35" cy="35" r="30" fill="none" stroke="#2a2f45" stroke-width="6"/><circle cx="35" cy="35" r="30" fill="none" stroke="#f59e0b" stroke-width="6" stroke-dasharray="132 189" stroke-linecap="round" transform="rotate(-90 35 35)"/></svg><span class="position-absolute top-50 start-50 translate-middle small fw-bold">70%</span></div></div>
+<div class="col"><div class="small text-secondary mb-1">人事部</div><div class="position-relative d-inline-block"><svg width="70" height="70"><circle cx="35" cy="35" r="30" fill="none" stroke="#2a2f45" stroke-width="6"/><circle cx="35" cy="35" r="30" fill="none" stroke="#ec4899" stroke-width="6" stroke-dasharray="113 189" stroke-linecap="round" transform="rotate(-90 35 35)"/></svg><span class="position-absolute top-50 start-50 translate-middle small fw-bold">60%</span></div></div>
+<div class="col"><div class="small text-secondary mb-1">経理部</div><div class="position-relative d-inline-block"><svg width="70" height="70"><circle cx="35" cy="35" r="30" fill="none" stroke="#2a2f45" stroke-width="6"/><circle cx="35" cy="35" r="30" fill="none" stroke="#06b6d4" stroke-width="6" stroke-dasharray="95 189" stroke-linecap="round" transform="rotate(-90 35 35)"/></svg><span class="position-absolute top-50 start-50 translate-middle small fw-bold">50%</span></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function switchTier(tier){
+document.querySelectorAll('.tier-content').forEach(el=>el.style.display='none');
+document.getElementById('tier-'+tier).style.display='block';
+document.querySelectorAll('#tierTabs .nav-link').forEach(btn=>{btn.classList.remove('active')});
+document.querySelector(`[data-tier="${tier}"]`).classList.add('active');
+}
+
+// 梅 - 新規お知らせ
+function addAnnouncementUme(){
+const title=prompt('お知らせのタイトル:');if(!title)return;
+const content=prompt('内容:');if(!content)return;
+const cat=prompt('カテゴリ (重要/連絡/イベント):','連絡');
+const colors={重要:'bg-danger',連絡:'bg-warning text-dark',イベント:'bg-info'};
+const div=document.createElement('div');div.className='announcement-card';
+div.innerHTML=`<div class="d-flex justify-content-between"><strong>${title}</strong><span class="badge ${colors[cat]||'bg-secondary'}">${cat}</span></div><small class="text-secondary">たった今 - あなた</small><p class="mb-0 mt-1 small">${content}</p>`;
+document.getElementById('ume-announcements').prepend(div);
+}
+
+// 竹 - 部門フィルタ
+function switchDept(el,dept){
+document.querySelectorAll('.dept-tab').forEach(t=>t.classList.remove('active'));
+el.classList.add('active');
+document.querySelectorAll('#take-announcements .announcement-card').forEach(card=>{
+card.style.display=(dept==='all'||card.dataset.dept===dept||card.dataset.dept==='all')?'block':'none';
+});
+}
+
+// 竹 - 新規お知らせ
+function addAnnouncementTake(){
+const title=prompt('お知らせのタイトル:');if(!title)return;
+const content=prompt('内容:');if(!content)return;
+const depts=['all','sales','dev','hr','mfg'];
+const deptNames={all:'全社',sales:'営業部',dev:'開発部',hr:'人事部',mfg:'製造部'};
+const deptColors={all:'bg-success',sales:'bg-primary',dev:'bg-purple',hr:'bg-info',mfg:'bg-warning text-dark'};
+const dept=prompt('部門 (all/sales/dev/hr/mfg):','all');
+const div=document.createElement('div');div.className='announcement-card';div.dataset.dept=dept;
+div.innerHTML=`<div class="d-flex justify-content-between flex-wrap gap-1"><strong>${title}</strong><div><span class="badge ${deptColors[dept]||'bg-secondary'} me-1">${deptNames[dept]||dept}</span><span class="badge bg-info">AI分類済</span></div></div><small class="text-secondary">たった今 - あなた</small><p class="mb-0 mt-1 small">${content}</p>`;
+document.getElementById('take-announcements').prepend(div);
+}
+
+// 竹 - ロール切替
+function toggleTakeRole(){
+const role=document.getElementById('takeRoleSelect').value;
+document.querySelectorAll('.take-admin-only').forEach(el=>{el.style.display=role==='admin'?'block':'none'});
+}
+
+// 竹 - 承認
+function approveRequest(btn){
+const card=btn.closest('.card');
+card.querySelector('.badge.bg-warning').className='badge bg-success';
+card.querySelector('.badge.bg-warning, .badge.bg-success').textContent='承認済み';
+const current=card.querySelector('.step-current');
+if(current){current.className='step-icon step-done';current.innerHTML='<i class="bi bi-check"></i>';}
+const pending=card.querySelector('.step-pending');
+if(pending){pending.className='step-icon step-current';pending.innerHTML='<i class="bi bi-hourglass-split"></i>';}
+btn.disabled=true;btn.textContent='承認済み';
+}
+
+// 松 - セクション切替
+function showMatsuSection(section){
+['sns','kb','integrations','analytics'].forEach(s=>{
+const el=document.getElementById('matsu-'+s);if(el)el.style.display=s===section?'block':'none';
+});
+document.querySelectorAll('#tier-matsu .sidebar .nav-link').forEach(a=>a.classList.remove('active'));
+event.target.closest('.nav-link').classList.add('active');
+}
+
+// 松 - 投稿
+function createPost(){
+const input=document.getElementById('matsuPostInput');
+const text=input.value.trim();if(!text)return;
+const post=document.createElement('div');post.className='post-card';
+post.innerHTML=`<div class="d-flex align-items-center gap-2 mb-2"><div class="user-avatar" style="background:var(--gradient-1)">田</div><div><strong class="small">田中太郎</strong><br><small class="text-secondary">あなた | たった今</small></div></div><p class="small mb-2">${text}</p><div class="d-flex gap-2 align-items-center flex-wrap"><button class="like-btn" onclick="toggleLike(this)"><i class="bi bi-heart me-1"></i><span>0</span></button><button class="comment-btn" onclick="toggleComments(this)"><i class="bi bi-chat me-1"></i>コメント <span>0</span></button></div><div class="comments-section mt-2" style="display:none"><div class="mt-2 d-flex gap-2"><input type="text" class="comment-input" placeholder="コメントを入力..."><button class="btn btn-accent btn-sm" onclick="addComment(this)">送信</button></div></div>`;
+document.getElementById('matsu-posts').prepend(post);
+input.value='';
+// Save to localStorage
+savePosts();
+}
+
+// 松 - いいね
+function toggleLike(btn){
+const span=btn.querySelector('span');
+let count=parseInt(span.textContent);
+if(btn.classList.contains('liked')){btn.classList.remove('liked');span.textContent=count-1;}
+else{btn.classList.add('liked');span.textContent=count+1;}
+savePosts();
+}
+
+// 松 - コメント表示切替
+function toggleComments(btn){
+const section=btn.closest('.post-card').querySelector('.comments-section');
+section.style.display=section.style.display==='none'?'block':'none';
+}
+
+// 松 - コメント追加
+function addComment(btn){
+const wrapper=btn.parentElement;
+const input=wrapper.querySelector('.comment-input');
+const text=input.value.trim();if(!text)return;
+const comment=document.createElement('div');comment.className='comment-item';
+comment.innerHTML=`<strong>田中太郎:</strong> ${text}`;
+wrapper.before(comment);
+input.value='';
+// Update count
+const post=btn.closest('.post-card');
+const countSpan=post.querySelector('.comment-btn span');
+countSpan.textContent=parseInt(countSpan.textContent)+1;
+savePosts();
+}
+
+// 松 - AI検索
+function aiSearch(){
+const query=document.getElementById('matsuSearchInput').value.trim();
+if(!query)return;
+const result=document.getElementById('aiSearchResult');
+result.style.display='block';
+result.innerHTML='<div class="text-info small"><i class="bi bi-hourglass-split me-1"></i>AIが検索中...</div>';
+setTimeout(()=>{
+const answers={
+'経費':' 経費精算は「ワークフロー」→「経費精算申請」から行えます。領収書の写真をアップロードし、金額と用途を入力して申請してください。承認は部長→経理の2段階です。',
+'休暇':'有給休暇の申請は「ワークフロー」→「休暇申請」から行えます。3日前までに申請し、直属の上長の承認が必要です。',
+'VPN':'VPN接続はナレッジベースの「VPN接続ガイド」をご確認ください。初回設定にはIT部への申請が必要です。'
+};
+let answer=' お探しの情報が見つかりました。';
+for(const[key,val]of Object.entries(answers)){if(query.includes(key)){answer=val;break;}}
+result.innerHTML=`<div class="card p-2 mt-2" style="background:rgba(124,58,237,.1);border-color:rgba(124,58,237,.3)"><div class="d-flex align-items-center gap-1 mb-1"><span class="ai-badge"><i class="bi bi-stars"></i> AI回答</span></div><p class="small mb-0">${answer}</p></div>`;
+},800);
+}
+
+// 松 - ナレッジ検索
+function searchKB(){
+const query=document.getElementById('kbSearch').value.toLowerCase();
+document.querySelectorAll('#kbList .knowledge-item').forEach(item=>{
+const keywords=item.dataset.keywords.toLowerCase();
+item.style.display=(!query||keywords.includes(query))?'block':'none';
+});
+}
+
+// localStorage保存
+function savePosts(){
+const posts=document.getElementById('matsu-posts').innerHTML;
+localStorage.setItem('portal-posts',posts);
+}
+
+// 初期読込
+window.addEventListener('DOMContentLoaded',()=>{
+const saved=localStorage.getItem('portal-posts');
+if(saved)document.getElementById('matsu-posts').innerHTML=saved;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINE Botデモ | 爆速AI開発</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--accent:#58a6ff;--accent2:#3fb950;--accent3:#f0883e;--gold:#ffd700;--text:#e6edf3;--muted:#8b949e;--line-green:#06C755;--line-bg:#7494C0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI','Hiragino Sans',sans-serif}
+.header-bar{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:20px 0;text-align:center;border-bottom:1px solid var(--border)}
+.tier-tabs{display:flex;justify-content:center;gap:8px;padding:16px}.tier-tab{padding:12px 24px;border-radius:8px;cursor:pointer;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:.3s}
+.tier-tab.a-ume{border-color:#f97583;color:#f97583;background:rgba(249,117,131,.08)}
+.tier-tab.a-take{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.08)}
+.tier-tab.a-matsu{border-color:var(--gold);color:var(--gold);background:rgba(255,215,0,.08)}
+/* Phone */
+.phone-area{display:flex;justify-content:center;gap:30px;padding:20px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:375px;max-width:100%;background:#000;border-radius:36px;border:3px solid #333;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.phone-notch{width:150px;height:28px;background:#000;border-radius:0 0 16px 16px;margin:0 auto}
+.phone-screen{background:var(--line-bg);min-height:650px;max-height:700px;overflow-y:auto;display:flex;flex-direction:column}
+.status-bar{display:flex;justify-content:space-between;padding:4px 20px;font-size:.7rem;color:#fff;background:rgba(0,0,0,.3)}
+/* LINE chat UI */
+.line-header{background:var(--line-green);padding:10px 16px;display:flex;align-items:center;gap:10px;color:#fff}
+.line-header .back{cursor:pointer}.line-header h6{margin:0;font-size:.95rem;font-weight:600}
+.line-avatar{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.line-chat{flex:1;padding:12px;overflow-y:auto}
+.line-msg-row{display:flex;gap:8px;margin-bottom:10px;align-items:flex-end}
+.line-msg-row.user{flex-direction:row-reverse}
+.line-msg-avatar{width:32px;height:32px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.7rem}
+.line-bubble{max-width:75%;padding:10px 14px;border-radius:16px;font-size:.85rem;line-height:1.4;position:relative}
+.line-bubble.bot{background:#fff;color:#333;border-bottom-left-radius:4px}
+.line-bubble.user{background:var(--line-green);color:#fff;border-bottom-right-radius:4px}
+.line-time{font-size:.6rem;color:rgba(255,255,255,.6);margin:0 4px;align-self:flex-end}
+.line-input-area{display:flex;padding:8px;background:#fff;gap:6px;align-items:center}
+.line-input-area input{flex:1;border:none;padding:8px 14px;background:#f0f0f0;border-radius:20px;font-size:.85rem;color:#333}
+.line-input-area input:focus{outline:none}
+.line-input-area button{width:36px;height:36px;border-radius:50%;border:none;background:var(--line-green);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+/* Rich menu */
+.rich-menu{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid #e0e0e0}
+.rich-menu-item{padding:14px 8px;text-align:center;cursor:pointer;border:1px solid #f0f0f0;color:#555;font-size:.7rem;transition:.2s}
+.rich-menu-item:hover{background:#f5f5f5}
+.rich-menu-item i{font-size:1.3rem;display:block;margin-bottom:4px;color:var(--line-green)}
+/* Side panel */
+.side-panel{flex:1;min-width:300px;max-width:500px;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.side-header{background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--border);font-weight:600;font-size:.95rem}
+.side-content{padding:16px;max-height:600px;overflow-y:auto}
+.side-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px}
+.side-tabs{display:flex;border-bottom:1px solid var(--border)}.side-tabs button{flex:1;background:none;border:none;color:var(--muted);padding:10px;font-size:.8rem;cursor:pointer;border-bottom:2px solid transparent}
+.side-tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
+/* FAQ list */
+.faq-item{padding:8px 12px;border-bottom:1px solid var(--border);font-size:.85rem;cursor:pointer;transition:.2s}
+.faq-item:hover{background:rgba(88,166,255,.05)}
+.faq-item .q{color:var(--accent);font-weight:600}.faq-item .a{color:var(--muted);font-size:.8rem;margin-top:2px}
+/* Booking */
+.booking-slot{display:inline-block;padding:6px 14px;border:1px solid var(--line-green);border-radius:20px;margin:3px;font-size:.8rem;cursor:pointer;color:var(--line-green);background:#fff;transition:.2s}
+.booking-slot:hover,.booking-slot.selected{background:var(--line-green);color:#fff}
+/* User management */
+.user-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.user-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+/* Chart */
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:60px}.mini-chart .bar{flex:1;border-radius:2px 2px 0 0}
+/* Sentiment */
+.sentiment-bar{height:8px;border-radius:4px;display:flex;overflow:hidden;margin-top:4px}
+.sentiment-bar .pos{background:var(--accent2)}.sentiment-bar .neu{background:var(--accent)}.sentiment-bar .neg{background:#f97583}
+/* CRM */
+.crm-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px}
+.crm-stat{text-align:center;padding:12px}.crm-stat .num{font-size:1.5rem;font-weight:800}
+/* Scenario builder */
+.scenario-node{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.scenario-node .node-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.scenario-arrow{text-align:center;color:var(--muted);font-size:.8rem;margin:2px 0}
+/* Compare */
+.compare-table{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:20px auto;max-width:900px}
+.compare-table table{width:100%;margin:0}.compare-table th,.compare-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-size:.85rem}
+.compare-table thead th{background:var(--bg)}
+/* Tier sections */
+.tier-panel{display:none}.tier-panel.active{display:flex}
+</style>
+</head>
+<body>
+<div class="header-bar">
+<h2><i class="bi bi-chat-dots"></i> LINE Botデモ</h2>
+<p class="text-secondary mb-0">LINE Bot 3プランを体験</p>
+</div>
+
+<div class="tier-tabs">
+<div class="tier-tab a-ume" onclick="switchLB('ume',this)"><i class="bi bi-flower1"></i> 梅ライト<br><small>FAQ 20件</small></div>
+<div class="tier-tab" onclick="switchLB('take',this)"><i class="bi bi-flower2"></i> 竹スタンダード<br><small>FAQ 100件</small></div>
+<div class="tier-tab" onclick="switchLB('matsu',this)"><i class="bi bi-flower3"></i> 松プレミアム<br><small>フル機能</small></div>
+</div>
+
+<!-- ===== UME LINE BOT ===== -->
+<div class="tier-panel active" id="lb-ume">
+<div class="phone-area">
+<div class="phone">
+<div class="phone-notch"></div>
+<div class="phone-screen" id="ume-screen">
+<div class="status-bar"><span>9:41</span><span><i class="bi bi-wifi"></i> <i class="bi bi-battery-full"></i></span></div>
+<div class="line-header">
+<span class="back" onclick="history.back()"><i class="bi bi-chevron-left"></i></span>
+<div class="line-avatar"><i class="bi bi-robot" style="color:var(--line-green)"></i></div>
+<div><h6>サポートBot</h6><div style="font-size:.65rem;opacity:.8">FAQ自動応答</div></div>
+<span class="badge" style="background:#f97583;color:#000;font-size:.6rem;margin-left:auto">梅</span>
+</div>
+<div class="line-chat" id="ume-chat">
+<div class="line-msg-row">
+<div class="line-msg-avatar"><i class="bi bi-robot" style="color:var(--line-green);font-size:.8rem"></i></div>
+<div class="line-bubble bot">こんにちは！サポートBotです。<br>ご質問は下のメニューからお選びください。</div>
+<div class="line-time">9:41</div>
+</div>
+</div>
+<div class="line-input-area">
+<i class="bi bi-plus-circle" style="color:#aaa;font-size:1.2rem;cursor:pointer"></i>
+<input placeholder="メッセージを入力" id="ume-line-input" onkeydown="if(event.key==='Enter')sendLine('ume')">
+<button onclick="sendLine('ume')"><i class="bi bi-send"></i></button>
+</div>
+<div class="rich-menu">
+<div class="rich-menu-item" onclick="sendLineMsg('ume','営業時間は？')"><i class="bi bi-clock"></i>営業時間</div>
+<div class="rich-menu-item" onclick="sendLineMsg('ume','アクセスを教えて')"><i class="bi bi-geo-alt"></i>アクセス</div>
+<div class="rich-menu-item" onclick="sendLineMsg('ume','予約したい')"><i class="bi bi-calendar-check"></i>予約</div>
+<div class="rich-menu-item" onclick="sendLineMsg('ume','料金を教えて')"><i class="bi bi-currency-yen"></i>料金</div>
+<div class="rich-menu-item" onclick="sendLineMsg('ume','駐車場はありますか？')"><i class="bi bi-p-circle"></i>駐車場</div>
+<div class="rich-menu-item" onclick="sendLineMsg('ume','問い合わせ')"><i class="bi bi-envelope"></i>お問合せ</div>
+</div>
+</div>
+</div>
+
+<div class="side-panel">
+<div class="side-header"><i class="bi bi-list-check"></i> FAQ一覧（20件）</div>
+<div class="side-content">
+<div class="faq-item" onclick="sendLineMsg('ume','営業時間は？')"><div class="q">Q. 営業時間は？</div><div class="a">A. 平日9:00〜18:00、土曜9:00〜12:00、日祝休み</div></div>
+<div class="faq-item" onclick="sendLineMsg('ume','アクセスを教えて')"><div class="q">Q. アクセス方法は？</div><div class="a">A. JR明石駅から徒歩10分、駐車場あり</div></div>
+<div class="faq-item" onclick="sendLineMsg('ume','料金を教えて')"><div class="q">Q. 料金はいくら？</div><div class="a">A. 基本料金5,000円〜。詳細はお問合せください</div></div>
+<div class="faq-item" onclick="sendLineMsg('ume','予約したい')"><div class="q">Q. 予約方法は？</div><div class="a">A. LINEから日時をお選びいただけます</div></div>
+<div class="faq-item" onclick="sendLineMsg('ume','駐車場はありますか？')"><div class="q">Q. 駐車場は？</div><div class="a">A. 10台分の無料駐車場がございます</div></div>
+<div class="faq-item"><div class="q">Q. 支払い方法は？</div><div class="a">A. 現金・クレジットカード・PayPay対応</div></div>
+<div class="faq-item"><div class="q">Q. キャンセルポリシーは？</div><div class="a">A. 前日18時まで無料キャンセル可能</div></div>
+<div class="faq-item"><div class="q">Q. 子供連れOK？</div><div class="a">A. お子様連れ大歓迎です</div></div>
+<div class="faq-item"><div class="q">Q. WiFiはある？</div><div class="a">A. 無料WiFi完備です</div></div>
+<div class="faq-item"><div class="q">Q. 定休日はいつ？</div><div class="a">A. 日曜・祝日が定休日です</div></div>
+<div class="small text-secondary text-center mt-2">... 他10件</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ===== TAKE LINE BOT ===== -->
+<div class="tier-panel" id="lb-take">
+<div class="phone-area">
+<div class="phone">
+<div class="phone-notch"></div>
+<div class="phone-screen">
+<div class="status-bar"><span>9:41</span><span><i class="bi bi-wifi"></i> <i class="bi bi-battery-full"></i></span></div>
+<div class="line-header" style="background:var(--accent)">
+<span class="back"><i class="bi bi-chevron-left"></i></span>
+<div class="line-avatar"><i class="bi bi-robot" style="color:var(--accent);font-size:.9rem"></i></div>
+<div><h6>ビジネスBot Pro</h6><div style="font-size:.65rem;opacity:.8">AI会話分析付き</div></div>
+<span class="badge" style="background:var(--accent);color:#000;font-size:.6rem;margin-left:auto">竹</span>
+</div>
+<div class="line-chat" id="take-chat">
+<div class="line-msg-row">
+<div class="line-msg-avatar"><i class="bi bi-robot" style="color:var(--accent);font-size:.8rem"></i></div>
+<div class="line-bubble bot">ビジネスBot Proです。100件のFAQと、セグメント配信に対応しています。何でもお聞きください。</div>
+<div class="line-time">9:41</div>
+</div>
+</div>
+<div class="line-input-area">
+<i class="bi bi-plus-circle" style="color:#aaa;font-size:1.2rem;cursor:pointer"></i>
+<input placeholder="メッセージを入力" id="take-line-input" onkeydown="if(event.key==='Enter')sendLine('take')">
+<button onclick="sendLine('take')" style="background:var(--accent)"><i class="bi bi-send"></i></button>
+</div>
+<div class="rich-menu">
+<div class="rich-menu-item" onclick="sendLineMsg('take','製品について質問')"><i class="bi bi-box-seam" style="color:var(--accent)"></i>製品情報</div>
+<div class="rich-menu-item" onclick="sendLineMsg('take','見積依頼')"><i class="bi bi-calculator" style="color:var(--accent)"></i>見積依頼</div>
+<div class="rich-menu-item" onclick="sendLineMsg('take','技術相談')"><i class="bi bi-chat-square-text" style="color:var(--accent)"></i>技術相談</div>
+<div class="rich-menu-item" onclick="sendLineMsg('take','納期確認')"><i class="bi bi-truck" style="color:var(--accent)"></i>納期確認</div>
+<div class="rich-menu-item" onclick="sendLineMsg('take','カタログ請求')"><i class="bi bi-file-earmark-pdf" style="color:var(--accent)"></i>カタログ</div>
+<div class="rich-menu-item" onclick="sendLineMsg('take','担当者に繋いで')"><i class="bi bi-headset" style="color:var(--accent)"></i>有人対応</div>
+</div>
+</div>
+</div>
+
+<div class="side-panel">
+<div class="side-tabs">
+<button class="active" onclick="showTakeSide('users',this)"><i class="bi bi-people"></i> ユーザー管理</button>
+<button onclick="showTakeSide('segment',this)"><i class="bi bi-funnel"></i> セグメント配信</button>
+<button onclick="showTakeSide('analytics',this)"><i class="bi bi-graph-up"></i> 会話分析</button>
+</div>
+<div class="side-content">
+<div id="take-side-users" class="side-section active">
+<div class="d-flex justify-content-between align-items-center mb-3">
+<h6 class="small fw-bold mb-0">登録ユーザー（248人）</h6>
+<input style="width:150px;padding:4px 10px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:.8rem" placeholder="検索...">
+</div>
+<div class="user-row"><div class="user-avatar" style="background:var(--accent);color:#000">田</div><div class="flex-grow-1"><div class="small fw-bold">田中 太郎</div><div class="small text-secondary">最終: 今日 9:35</div></div><span class="badge bg-success" style="font-size:.6rem">アクティブ</span></div>
+<div class="user-row"><div class="user-avatar" style="background:var(--accent2);color:#000">佐</div><div class="flex-grow-1"><div class="small fw-bold">佐藤 花子</div><div class="small text-secondary">最終: 昨日 14:20</div></div><span class="badge bg-success" style="font-size:.6rem">アクティブ</span></div>
+<div class="user-row"><div class="user-avatar" style="background:var(--accent3);color:#000">山</div><div class="flex-grow-1"><div class="small fw-bold">山本 次郎</div><div class="small text-secondary">最終: 3日前</div></div><span class="badge bg-secondary" style="font-size:.6rem">非アクティブ</span></div>
+<div class="user-row"><div class="user-avatar" style="background:#f97583;color:#000">鈴</div><div class="flex-grow-1"><div class="small fw-bold">鈴木 美咲</div><div class="small text-secondary">最終: 今日 8:50</div></div><span class="badge bg-success" style="font-size:.6rem">アクティブ</span></div>
+<div class="user-row"><div class="user-avatar" style="background:var(--gold);color:#000">高</div><div class="flex-grow-1"><div class="small fw-bold">高橋 健一</div><div class="small text-secondary">最終: 5日前</div></div><span class="badge bg-secondary" style="font-size:.6rem">非アクティブ</span></div>
+<div class="small text-secondary text-center mt-2">... 他243名</div>
+</div>
+
+<div id="take-side-segment" class="side-section" style="display:none">
+<h6 class="small fw-bold">セグメント配信</h6>
+<div class="side-card">
+<div class="small fw-bold mb-2">配信対象を選択</div>
+<div class="form-check mb-1"><input type="checkbox" class="form-check-input" id="seg1" checked><label class="form-check-label small" for="seg1">全ユーザー（248人）</label></div>
+<div class="form-check mb-1"><input type="checkbox" class="form-check-input" id="seg2"><label class="form-check-label small" for="seg2">アクティブユーザー（156人）</label></div>
+<div class="form-check mb-1"><input type="checkbox" class="form-check-input" id="seg3"><label class="form-check-label small" for="seg3">見積依頼済み（45人）</label></div>
+<div class="form-check mb-1"><input type="checkbox" class="form-check-input" id="seg4"><label class="form-check-label small" for="seg4">新規ユーザー（30日以内）（32人）</label></div>
+</div>
+<div class="side-card">
+<div class="small fw-bold mb-2">メッセージ作成</div>
+<textarea style="width:100%;padding:8px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:.85rem" rows="3" placeholder="配信メッセージを入力...">春の特別キャンペーン！3/31まで全品10%OFFです。</textarea>
+<button style="background:var(--accent);color:#000;border:none;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer;width:100%;margin-top:8px;font-size:.85rem" onclick="alert('配信しました！（デモ）')"><i class="bi bi-send"></i> 配信する（248人）</button>
+</div>
+</div>
+
+<div id="take-side-analytics" class="side-section" style="display:none">
+<h6 class="small fw-bold">AI会話分析</h6>
+<div class="row g-2">
+<div class="col-6"><div class="side-card text-center"><div style="font-size:1.3rem;font-weight:800;color:var(--accent)">1,234</div><div class="small text-secondary">今月の会話数</div></div></div>
+<div class="col-6"><div class="side-card text-center"><div style="font-size:1.3rem;font-weight:800;color:var(--accent2)">89%</div><div class="small text-secondary">自動応答率</div></div></div>
+</div>
+<div class="side-card mt-2"><div class="small fw-bold mb-1">会話数推移</div>
+<div class="mini-chart"><div class="bar" style="height:30%;background:var(--accent)"></div><div class="bar" style="height:50%;background:var(--accent)"></div><div class="bar" style="height:45%;background:var(--accent)"></div><div class="bar" style="height:70%;background:var(--accent)"></div><div class="bar" style="height:60%;background:var(--accent)"></div><div class="bar" style="height:85%;background:var(--accent)"></div><div class="bar" style="height:75%;background:var(--accent)"></div></div>
+<div class="d-flex justify-content-between" style="font-size:.6rem;color:var(--muted)"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
+</div>
+<div class="side-card"><div class="small fw-bold mb-1">よくある質問 TOP5</div>
+<div class="small">1. 営業時間（156回）</div>
+<div class="small">2. 見積依頼（89回）</div>
+<div class="small">3. 納期確認（67回）</div>
+<div class="small">4. 製品仕様（52回）</div>
+<div class="small">5. アクセス（48回）</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ===== MATSU LINE BOT ===== -->
+<div class="tier-panel" id="lb-matsu">
+<div class="phone-area">
+<div class="phone">
+<div class="phone-notch"></div>
+<div class="phone-screen">
+<div class="status-bar"><span>9:41</span><span><i class="bi bi-wifi"></i> <i class="bi bi-battery-full"></i></span></div>
+<div class="line-header" style="background:linear-gradient(90deg,#333,#1a0d0e)">
+<span class="back"><i class="bi bi-chevron-left"></i></span>
+<div class="line-avatar" style="background:var(--gold)"><i class="bi bi-stars" style="color:#333;font-size:.9rem"></i></div>
+<div><h6>Enterprise Bot</h6><div style="font-size:.65rem;opacity:.8">フル機能・感情分析AI</div></div>
+<span class="badge" style="background:var(--gold);color:#000;font-size:.6rem;margin-left:auto">松</span>
+</div>
+<div class="line-chat" id="matsu-chat">
+<div class="line-msg-row">
+<div class="line-msg-avatar" style="background:var(--gold)"><i class="bi bi-stars" style="color:#333;font-size:.7rem"></i></div>
+<div class="line-bubble bot">Enterprise Botです。<br><br>高度なAI感情分析で、お客様の気持ちに寄り添った対応をいたします。<br><br>ビジネスシステムとの完全統合で、在庫・注文・顧客情報もリアルタイムで確認できます。</div>
+<div class="line-time">9:41</div>
+</div>
+</div>
+<div class="line-input-area">
+<i class="bi bi-plus-circle" style="color:#aaa;font-size:1.2rem;cursor:pointer"></i>
+<input placeholder="メッセージを入力" id="matsu-line-input" onkeydown="if(event.key==='Enter')sendLine('matsu')">
+<button onclick="sendLine('matsu')" style="background:var(--gold);color:#000"><i class="bi bi-send"></i></button>
+</div>
+<div class="rich-menu" style="grid-template-columns:repeat(3,1fr)">
+<div class="rich-menu-item" onclick="sendLineMsg('matsu','在庫確認')"><i class="bi bi-box-seam" style="color:#333"></i>在庫確認</div>
+<div class="rich-menu-item" onclick="sendLineMsg('matsu','注文状況')"><i class="bi bi-truck" style="color:#333"></i>注文状況</div>
+<div class="rich-menu-item" onclick="sendLineMsg('matsu','見積依頼')"><i class="bi bi-calculator" style="color:#333"></i>見積依頼</div>
+<div class="rich-menu-item" onclick="sendLineMsg('matsu','顧客情報を確認')"><i class="bi bi-person-vcard" style="color:#333"></i>顧客情報</div>
+<div class="rich-menu-item" onclick="sendLineMsg('matsu','売上レポート')"><i class="bi bi-graph-up" style="color:#333"></i>売上分析</div>
+<div class="rich-menu-item" onclick="sendLineMsg('matsu','担当者を呼んで')"><i class="bi bi-headset" style="color:#333"></i>有人対応</div>
+</div>
+</div>
+</div>
+
+<div class="side-panel" style="min-width:350px">
+<div class="side-tabs">
+<button class="active" onclick="showMatsuSide('crm',this)"><i class="bi bi-person-vcard"></i> CRM</button>
+<button onclick="showMatsuSide('scenario',this)"><i class="bi bi-diagram-3"></i> シナリオ</button>
+<button onclick="showMatsuSide('sentiment',this)"><i class="bi bi-emoji-smile"></i> 感情分析</button>
+<button onclick="showMatsuSide('admin',this)"><i class="bi bi-gear"></i> 管理</button>
+</div>
+<div class="side-content">
+<div id="matsu-side-crm" class="side-section active">
+<h6 class="small fw-bold">CRM 顧客管理パネル</h6>
+<div class="row g-2 mb-3">
+<div class="col-4"><div class="crm-stat" style="background:var(--bg);border-radius:8px"><div class="num" style="color:var(--accent);font-size:1.2rem">1,456</div><div class="small text-secondary">顧客数</div></div></div>
+<div class="col-4"><div class="crm-stat" style="background:var(--bg);border-radius:8px"><div class="num" style="color:var(--accent2);font-size:1.2rem">89</div><div class="small text-secondary">本日対応</div></div></div>
+<div class="col-4"><div class="crm-stat" style="background:var(--bg);border-radius:8px"><div class="num" style="color:var(--gold);font-size:1.2rem">4.8</div><div class="small text-secondary">満足度</div></div></div>
+</div>
+<div class="crm-card">
+<div class="d-flex gap-2 align-items-center">
+<div class="user-avatar" style="background:var(--accent);color:#000">田</div>
+<div class="flex-grow-1"><div class="small fw-bold">田中 太郎（株式会社A工業）</div><div class="small text-secondary">営業部長 / VIP顧客</div></div>
+<span class="badge bg-warning text-dark" style="font-size:.6rem">VIP</span>
+</div>
+<div class="mt-2 small text-secondary">
+<div><i class="bi bi-telephone"></i> 078-000-0001</div>
+<div><i class="bi bi-envelope"></i> tanaka@a-kogyo.co.jp</div>
+<div><i class="bi bi-cart3"></i> 累計注文: &#165;12,450,000（52件）</div>
+<div><i class="bi bi-chat-dots"></i> 最終対話: 本日 9:35</div>
+</div>
+</div>
+<div class="crm-card">
+<div class="d-flex gap-2 align-items-center">
+<div class="user-avatar" style="background:var(--accent2);color:#000">佐</div>
+<div class="flex-grow-1"><div class="small fw-bold">佐藤 花子（B製作所）</div><div class="small text-secondary">購買担当</div></div>
+</div>
+<div class="mt-2 small text-secondary">
+<div><i class="bi bi-cart3"></i> 累計注文: &#165;3,200,000（18件）</div>
+<div><i class="bi bi-chat-dots"></i> 最終対話: 昨日</div>
+</div>
+</div>
+</div>
+
+<div id="matsu-side-scenario" class="side-section" style="display:none">
+<h6 class="small fw-bold">シナリオビルダー</h6>
+<div class="side-card">
+<div class="small fw-bold mb-2">見積依頼シナリオ</div>
+<div class="scenario-node"><div class="node-icon" style="background:var(--line-green)"><i class="bi bi-chat-dots text-white"></i></div><div><div class="small fw-bold">トリガー: 「見積依頼」</div><div class="small text-secondary">キーワードマッチ</div></div></div>
+<div class="scenario-arrow"><i class="bi bi-arrow-down"></i></div>
+<div class="scenario-node"><div class="node-icon" style="background:var(--accent)"><i class="bi bi-question-circle text-white"></i></div><div><div class="small fw-bold">製品カテゴリ確認</div><div class="small text-secondary">選択肢を表示</div></div></div>
+<div class="scenario-arrow"><i class="bi bi-arrow-down"></i></div>
+<div class="scenario-node"><div class="node-icon" style="background:var(--accent3)"><i class="bi bi-input-cursor text-white"></i></div><div><div class="small fw-bold">数量・仕様ヒアリング</div><div class="small text-secondary">フリー入力</div></div></div>
+<div class="scenario-arrow"><i class="bi bi-arrow-down"></i></div>
+<div class="scenario-node"><div class="node-icon" style="background:var(--accent2)"><i class="bi bi-calculator text-white"></i></div><div><div class="small fw-bold">AI自動見積計算</div><div class="small text-secondary">過去データから算出</div></div></div>
+<div class="scenario-arrow"><i class="bi bi-arrow-down"></i></div>
+<div class="scenario-node"><div class="node-icon" style="background:var(--gold)"><i class="bi bi-person text-dark"></i></div><div><div class="small fw-bold">担当者に通知</div><div class="small text-secondary">Slack/メール通知</div></div></div>
+</div>
+<div class="side-card">
+<div class="small fw-bold">登録シナリオ一覧</div>
+<div class="small text-secondary mt-1"><i class="bi bi-diagram-3 text-info"></i> 見積依頼フロー（稼働中）</div>
+<div class="small text-secondary mt-1"><i class="bi bi-diagram-3 text-info"></i> クレーム対応フロー（稼働中）</div>
+<div class="small text-secondary mt-1"><i class="bi bi-diagram-3 text-success"></i> 新規顧客オンボーディング（稼働中）</div>
+<div class="small text-secondary mt-1"><i class="bi bi-diagram-3 text-warning"></i> 再注文リマインド（下書き）</div>
+</div>
+</div>
+
+<div id="matsu-side-sentiment" class="side-section" style="display:none">
+<h6 class="small fw-bold">AI感情分析ダッシュボード</h6>
+<div class="row g-2 mb-3">
+<div class="col-4"><div class="crm-stat" style="background:var(--bg);border-radius:8px"><div class="num" style="color:var(--accent2);font-size:1.2rem">72%</div><div class="small text-secondary">ポジティブ</div></div></div>
+<div class="col-4"><div class="crm-stat" style="background:var(--bg);border-radius:8px"><div class="num" style="color:var(--accent);font-size:1.2rem">21%</div><div class="small text-secondary">ニュートラル</div></div></div>
+<div class="col-4"><div class="crm-stat" style="background:var(--bg);border-radius:8px"><div class="num" style="color:#f97583;font-size:1.2rem">7%</div><div class="small text-secondary">ネガティブ</div></div></div>
+</div>
+<div class="side-card">
+<div class="small fw-bold mb-2">全体の感情分布</div>
+<div class="sentiment-bar"><div class="pos" style="width:72%"></div><div class="neu" style="width:21%"></div><div class="neg" style="width:7%"></div></div>
+<div class="d-flex justify-content-between mt-1" style="font-size:.65rem"><span class="text-success">ポジティブ 72%</span><span style="color:var(--accent)">ニュートラル 21%</span><span class="text-danger">ネガティブ 7%</span></div>
+</div>
+<div class="side-card">
+<div class="small fw-bold mb-2">最近の会話 - 感情タグ</div>
+<div class="d-flex justify-content-between align-items-center mb-2"><div class="small">田中様「納期が遅れていて困る」</div><span class="badge bg-danger" style="font-size:.6rem">不満 <i class="bi bi-emoji-frown"></i></span></div>
+<div class="d-flex justify-content-between align-items-center mb-2"><div class="small">佐藤様「対応が早くて助かります」</div><span class="badge bg-success" style="font-size:.6rem">満足 <i class="bi bi-emoji-smile"></i></span></div>
+<div class="d-flex justify-content-between align-items-center mb-2"><div class="small">山本様「在庫確認をお願いします」</div><span class="badge bg-primary" style="font-size:.6rem">通常 <i class="bi bi-emoji-neutral"></i></span></div>
+<div class="d-flex justify-content-between align-items-center"><div class="small">鈴木様「品質が素晴らしい！」</div><span class="badge bg-success" style="font-size:.6rem">大満足 <i class="bi bi-emoji-laughing"></i></span></div>
+</div>
+<div class="side-card">
+<div class="small fw-bold mb-1">感情推移（週次）</div>
+<div class="mini-chart"><div class="bar" style="height:65%;background:var(--accent2)"></div><div class="bar" style="height:70%;background:var(--accent2)"></div><div class="bar" style="height:55%;background:var(--accent2)"></div><div class="bar" style="height:75%;background:var(--accent2)"></div><div class="bar" style="height:80%;background:var(--accent2)"></div><div class="bar" style="height:72%;background:var(--accent2)"></div><div class="bar" style="height:85%;background:var(--gold)"></div></div>
+<div class="small text-success mt-1"><i class="bi bi-arrow-up-right"></i> 顧客満足度は上昇傾向です</div>
+</div>
+</div>
+
+<div id="matsu-side-admin" class="side-section" style="display:none">
+<h6 class="small fw-bold">管理パネル</h6>
+<div class="side-card">
+<div class="small fw-bold mb-2">Bot設定</div>
+<div class="d-flex justify-content-between align-items-center mb-2"><span class="small">自動応答</span><div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked></div></div>
+<div class="d-flex justify-content-between align-items-center mb-2"><span class="small">感情分析</span><div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked></div></div>
+<div class="d-flex justify-content-between align-items-center mb-2"><span class="small">CRM連携</span><div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked></div></div>
+<div class="d-flex justify-content-between align-items-center mb-2"><span class="small">Slack通知</span><div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked></div></div>
+<div class="d-flex justify-content-between align-items-center"><span class="small">営業時間外自動応答</span><div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked></div></div>
+</div>
+<div class="side-card">
+<div class="small fw-bold mb-2">API連携状況</div>
+<div class="small text-secondary"><i class="bi bi-check-circle text-success"></i> 基幹システム（在庫）</div>
+<div class="small text-secondary mt-1"><i class="bi bi-check-circle text-success"></i> CRM（Salesforce）</div>
+<div class="small text-secondary mt-1"><i class="bi bi-check-circle text-success"></i> 会計（freee）</div>
+<div class="small text-secondary mt-1"><i class="bi bi-check-circle text-success"></i> 通知（Slack）</div>
+<div class="small text-secondary mt-1"><i class="bi bi-check-circle text-success"></i> メール（SendGrid）</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Comparison -->
+<div class="compare-table">
+<table class="table table-dark mb-0" style="background:transparent">
+<thead><tr><th></th><th class="text-center" style="color:#f97583">梅ライト</th><th class="text-center" style="color:var(--accent)">竹スタンダード</th><th class="text-center" style="color:var(--gold)">松プレミアム</th></tr></thead>
+<tbody>
+<tr><td>FAQ数</td><td class="text-center">20件</td><td class="text-center">100件</td><td class="text-center">無制限</td></tr>
+<tr><td>リッチメニュー</td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>予約機能</td><td class="text-center">簡易</td><td class="text-center">高機能</td><td class="text-center">フル機能</td></tr>
+<tr><td>ユーザー管理</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center">CRM連携</td></tr>
+<tr><td>セグメント配信</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>シナリオビルダー</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>AI機能</td><td class="text-center">自然応答</td><td class="text-center">会話分析</td><td class="text-center">感情分析</td></tr>
+<tr><td>管理パネル</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center">基本</td><td class="text-center">カスタム管理</td></tr>
+</tbody>
+</table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function switchLB(tier,el){document.querySelectorAll('.tier-panel').forEach(p=>p.classList.remove('active'));document.getElementById('lb-'+tier).classList.add('active');document.querySelectorAll('.tier-tab').forEach(t=>t.className='tier-tab');el.className='tier-tab a-'+tier}
+
+// FAQ responses
+const faqDB={
+ume:{
+'営業時間':['営業時間は平日9:00〜18:00、土曜9:00〜12:00です。','日曜・祝日は定休日です。'],
+'アクセス':['JR明石駅から徒歩10分です。','〒673-0001 兵庫県明石市明石町1-2-3','駐車場は10台分ございます。'],
+'料金':['基本料金は5,000円〜です。','詳しくはお気軽にお問合せください。','TEL: 078-000-0000'],
+'予約':['ご希望の日時をお選びください：','3/18(月) 10:00 / 14:00','3/19(火) 10:00 / 14:00 / 16:00','3/20(水) 10:00','※上記以外はお電話でご相談ください。'],
+'駐車場':['はい、10台分の無料駐車場がございます。','大型車の場合は事前にご連絡ください。'],
+'問い合わせ':['お問い合わせありがとうございます。','スタッフにお繋ぎします。少々お待ちください。','または TEL: 078-000-0000 までお電話ください。'],
+'default':['申し訳ございません。そのご質問はFAQに登録されていません。','スタッフに確認いたしますので、少々お待ちください。']
+},
+take:{
+'製品':['当社の製品カテゴリは以下の通りです：','1. 精密ベアリング','2. 切削工具','3. 油圧機器','4. 測定器','5. 安全用品','詳しいカタログはWebサイトからダウンロードいただけます。'],
+'見積':['見積依頼を承ります。','以下の情報をお教えください：','1. 製品名・型番','2. 数量','3. 希望納期','担当者より2営業日以内にご回答いたします。'],
+'技術':['技術相談を承ります。','設計段階からのVE提案も可能です。','専門の技術スタッフがご対応いたします。','お気軽にご相談ください。'],
+'納期':['納期確認ですね。','注文番号をお教えいただけますか？','在庫品は通常翌営業日出荷、受注品は2〜4週間です。'],
+'カタログ':['最新カタログをお送りします。','メールアドレスをお教えいただけますか？','PDF版はWebサイトからもダウンロード可能です。'],
+'担当者':['有人対応に切り替えます。','現在の待ち人数: 0人','担当者に接続中です。少々お待ちください...'],
+'default':['ご質問ありがとうございます。','AIが関連する情報を検索しています...','最も近い回答をお伝えします。詳細は担当者にお繋ぎすることも可能です。']
+},
+matsu:{
+'在庫':['在庫状況をリアルタイムで確認いたします。','【精密ベアリング BRG-2000】在庫: 48個','【超硬エンドミル EM-10S】在庫: 5個 ⚠️僅少','【ステンレスシャフト SS-30】在庫: 120個','在庫僅少の商品は早めのご発注をお勧めします。'],
+'注文':['最新の注文状況です：','注文#2026-0315: 配送完了 ✅','注文#2026-0312: 発送済み（追跡: 1234-5678-90）','注文#2026-0310: 製造中（予定: 3/20出荷）'],
+'見積':['AI自動見積を開始します。','製品名・数量をお教えください。','過去の取引実績を基に、最適な価格をご提案いたします。','[感情分析] お客様の状態: 通常 😊'],
+'顧客情報':['顧客データベースにアクセスします。','CRMと連携して、取引履歴・対話履歴を表示できます。','お客様名または会社名をお教えください。'],
+'売上':['今月の売上レポートです：','総売上: &#165;3,456,000（前月比+12.3%）','取引件数: 89件','新規顧客: 5社','リピート率: 78%'],
+'担当者':['有人対応に切り替えます。','[感情分析] お客様の状態を担当者に共有します。','過去の対話履歴も引き継ぎます。','担当者に接続中...'],
+'default':['Enterprise AIが回答を生成しています...','[感情分析] お客様のメッセージを分析中...','関連する社内データを検索し、最適な回答をお伝えします。']
+}
+};
+
+function getResponse(tier,msg){
+const db=faqDB[tier];
+for(const key of Object.keys(db)){if(key!=='default'&&msg.includes(key))return db[key]}
+return db['default'];
+}
+
+function addBotMsg(tier,texts){
+const chat=document.getElementById(tier+'-chat');
+const avatarIcon=tier==='ume'?'bi-robot':tier==='take'?'bi-robot':'bi-stars';
+const avatarColor=tier==='ume'?'var(--line-green)':tier==='take'?'var(--accent)':'';
+const avatarBg=tier==='matsu'?'var(--gold)':'#fff';
+const time=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+texts.forEach((text,i)=>{
+setTimeout(()=>{
+const row=document.createElement('div');row.className='line-msg-row';
+row.innerHTML=`<div class="line-msg-avatar" style="background:${avatarBg}"><i class="bi ${avatarIcon}" style="color:${avatarColor||'#333'};font-size:.8rem"></i></div><div class="line-bubble bot">${text}</div><div class="line-time">${time}</div>`;
+chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+},300*(i+1));
+});
+}
+
+function sendLineMsg(tier,msg){
+const chat=document.getElementById(tier+'-chat');
+const time=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+const row=document.createElement('div');row.className='line-msg-row user';
+row.innerHTML=`<div class="line-bubble user">${msg}</div><div class="line-time">${time}</div>`;
+chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+setTimeout(()=>{addBotMsg(tier,getResponse(tier,msg))},500);
+}
+
+function sendLine(tier){
+const input=document.getElementById(tier+'-line-input');
+const msg=input.value.trim();if(!msg)return;
+input.value='';
+sendLineMsg(tier,msg);
+}
+
+// Side panel tabs
+function showTakeSide(sec,btn){
+document.querySelectorAll('#lb-take .side-section').forEach(s=>s.style.display='none');
+document.getElementById('take-side-'+sec).style.display='block';
+document.querySelectorAll('#lb-take .side-tabs button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+function showMatsuSide(sec,btn){
+document.querySelectorAll('#lb-matsu .side-section').forEach(s=>s.style.display='none');
+document.getElementById('matsu-side-'+sec).style.display='block';
+document.querySelectorAll('#lb-matsu .side-tabs button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+</script>
+</body>
+</html>

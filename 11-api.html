@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API・外部連携デモ | 爆速AI開発ツール</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#00d4ff;--accent2:#7c3aed;--bg-dark:#0a0e1a;--bg-card:#141828;--bg-card2:#1a1f35;--border-color:#2a2f45;--gradient-1:linear-gradient(135deg,#00d4ff,#7c3aed);--gradient-ume:linear-gradient(135deg,#22c55e,#16a34a);--gradient-take:linear-gradient(135deg,#3b82f6,#6366f1);--gradient-matsu:linear-gradient(135deg,#f59e0b,#ef4444)}
+*{font-family:'Noto Sans JP',sans-serif}
+body{background:var(--bg-dark);color:#e2e8f0;min-height:100vh}
+.demo-header{background:linear-gradient(135deg,#0a0e1a 0%,#1a1040 50%,#0a1628 100%);border-bottom:1px solid var(--border-color);padding:1.5rem 0}
+.demo-header h1{font-size:1.5rem;font-weight:900;background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-pills .nav-link{color:#94a3b8;border:1px solid transparent;border-radius:12px;padding:.6rem 1.5rem;font-weight:700;transition:all .3s}
+.nav-pills .nav-link.active.ume{background:var(--gradient-ume);color:#fff}.nav-pills .nav-link.active.take{background:var(--gradient-take);color:#fff}.nav-pills .nav-link.active.matsu{background:var(--gradient-matsu);color:#fff}
+.nav-pills .nav-link:not(.active):hover{border-color:#475569;color:#e2e8f0}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px}
+.glow-border{border:1px solid rgba(0,212,255,.3);box-shadow:0 0 20px rgba(0,212,255,.1)}
+.ai-badge{background:linear-gradient(135deg,#7c3aed,#ec4899);padding:2px 8px;border-radius:8px;font-size:.7rem;font-weight:700;color:#fff}
+.btn-accent{background:var(--gradient-1);border:none;color:#fff;font-weight:700;border-radius:10px}.btn-accent:hover{opacity:.9;color:#fff}
+.json-display{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:1rem;font-family:'Courier New',monospace;font-size:.8rem;color:#c9d1d9;overflow-x:auto;max-height:300px;overflow-y:auto;white-space:pre-wrap}
+.json-key{color:#79c0ff}.json-string{color:#a5d6ff}.json-number{color:#d2a8ff}.json-bool{color:#ff7b72}.json-null{color:#8b949e}
+.api-card{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1rem;transition:all .3s}
+.api-card:hover{border-color:var(--accent)}
+.status-indicator{width:10px;height:10px;border-radius:50%;display:inline-block}
+.status-ok{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.5)}.status-warn{background:#f59e0b;box-shadow:0 0 6px rgba(245,158,11,.5)}.status-err{background:#ef4444;box-shadow:0 0 6px rgba(239,68,68,.5)}
+.method-badge{padding:2px 8px;border-radius:6px;font-size:.7rem;font-weight:700;font-family:monospace}
+.method-get{background:rgba(34,197,94,.2);color:#22c55e}.method-post{background:rgba(59,130,246,.2);color:#3b82f6}.method-put{background:rgba(245,158,11,.2);color:#f59e0b}.method-delete{background:rgba(239,68,68,.2);color:#ef4444}
+.log-entry{padding:.4rem .75rem;border-bottom:1px solid rgba(255,255,255,.05);font-size:.8rem;font-family:monospace}
+.log-entry.error{border-left:3px solid #ef4444}.log-entry.warn{border-left:3px solid #f59e0b}.log-entry.info{border-left:3px solid #22c55e}
+.mapping-row{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--border-color)}
+.mapping-arrow{color:var(--accent);font-size:1.2rem}
+.flow-line{width:2px;height:30px;background:var(--accent);margin:0 auto}
+.flow-box{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:10px;padding:.75rem;text-align:center;font-size:.85rem}
+.monitoring-card{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1rem}
+.pulse-dot{animation:pulseDot 2s infinite}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.4}}
+.sync-toggle{position:relative;width:48px;height:24px;background:#374151;border-radius:12px;cursor:pointer;transition:background .3s}
+.sync-toggle.active{background:#22c55e}
+.sync-toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .3s}
+.sync-toggle.active::after{left:26px}
+.endpoint-row{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:10px;padding:.75rem;margin-bottom:.5rem}
+</style>
+</head>
+<body>
+<div class="demo-header">
+<div class="container">
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+<div><a href="../index.html" class="text-decoration-none text-secondary me-3"><i class="bi bi-arrow-left"></i> 戻る</a><h1 class="d-inline-block mb-0">API・外部連携</h1></div>
+<div class="d-flex align-items-center gap-2"><span class="ai-badge"><i class="bi bi-stars"></i> AI搭載</span><span class="text-secondary small">デモ #11</span></div>
+</div>
+</div>
+</div>
+
+<div class="container-fluid py-3">
+<ul class="nav nav-pills justify-content-center gap-2 mb-4" id="tierTabs">
+<li class="nav-item"><button class="nav-link ume active" data-tier="ume" onclick="switchTier('ume')"><i class="bi bi-flower1 me-1"></i>梅ライト</button></li>
+<li class="nav-item"><button class="nav-link take" data-tier="take" onclick="switchTier('take')"><i class="bi bi-tree me-1"></i>竹スタンダード</button></li>
+<li class="nav-item"><button class="nav-link matsu" data-tier="matsu" onclick="switchTier('matsu')"><i class="bi bi-gem me-1"></i>松プレミアム</button></li>
+</ul>
+
+<!-- ===== 梅ライト ===== -->
+<div class="tier-content" id="tier-ume">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-6">
+<h5 class="mb-3"><i class="bi bi-plug me-2 text-info"></i>API接続設定（1件）</h5>
+<div class="card p-3 mb-3">
+<div class="mb-2"><label class="form-label small fw-bold">接続名</label><input type="text" class="form-control bg-dark border-secondary text-light" value="基幹システム連携" id="umeApiName"></div>
+<div class="mb-2"><label class="form-label small fw-bold">エンドポイントURL</label><input type="text" class="form-control bg-dark border-secondary text-light font-monospace" value="https://api.example.co.jp/v1/products" id="umeEndpoint"></div>
+<div class="row g-2 mb-2">
+<div class="col-4"><label class="form-label small">メソッド</label><select class="form-select form-select-sm bg-dark border-secondary text-light" id="umeMethod"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></div>
+<div class="col-8"><label class="form-label small">APIキー</label><input type="password" class="form-control form-control-sm bg-dark border-secondary text-light" value="sk-xxxx-xxxx-xxxx-xxxx" id="umeApiKey"></div>
+</div>
+<div class="mb-3"><label class="form-label small fw-bold">同期スケジュール</label>
+<select class="form-select form-select-sm bg-dark border-secondary text-light" id="umeSyncSchedule">
+<option value="daily-6">毎日 06:00</option><option value="daily-12">毎日 12:00</option><option value="daily-18">毎日 18:00</option><option value="daily-0">毎日 00:00</option>
+</select></div>
+<div class="d-flex gap-2">
+<button class="btn btn-accent btn-sm" onclick="testApiCall()"><i class="bi bi-play-circle me-1"></i>テスト実行</button>
+<button class="btn btn-outline-success btn-sm" onclick="alert('接続設定を保存しました')"><i class="bi bi-check-lg me-1"></i>保存</button>
+</div>
+</div>
+
+<div class="card p-3 glow-border mb-3">
+<div class="d-flex align-items-center gap-2 mb-2"><span class="ai-badge"><i class="bi bi-stars"></i> AIデータ変換</span></div>
+<p class="small text-secondary mb-2">APIレスポンスを自動でシステムに最適な形式に変換します</p>
+<button class="btn btn-outline-info btn-sm" onclick="showAiTransform()"><i class="bi bi-magic me-1"></i>変換プレビュー</button>
+<div id="aiTransformResult" class="mt-2"></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-shield-exclamation me-2 text-info"></i>エラー通知ログ</h5>
+<div class="card p-0" style="max-height:250px;overflow-y:auto">
+<div class="log-entry info"><span class="text-secondary me-2">03/17 09:00</span><span class="text-success me-1">[SUCCESS]</span>日次同期完了 - 342件更新</div>
+<div class="log-entry info"><span class="text-secondary me-2">03/16 09:00</span><span class="text-success me-1">[SUCCESS]</span>日次同期完了 - 338件更新</div>
+<div class="log-entry warn"><span class="text-secondary me-2">03/15 09:02</span><span class="text-warning me-1">[WARN]</span>レスポンス遅延 - 5.2秒</div>
+<div class="log-entry info"><span class="text-secondary me-2">03/15 09:00</span><span class="text-success me-1">[SUCCESS]</span>日次同期完了 - 341件更新</div>
+<div class="log-entry error"><span class="text-secondary me-2">03/14 09:00</span><span class="text-danger me-1">[ERROR]</span>接続タイムアウト - 再試行で成功</div>
+<div class="log-entry info"><span class="text-secondary me-2">03/13 09:00</span><span class="text-success me-1">[SUCCESS]</span>日次同期完了 - 340件更新</div>
+</div>
+
+<h5 class="mt-3 mb-3"><i class="bi bi-gear me-2 text-info"></i>基本管理パネル</h5>
+<div class="card p-3">
+<div class="row g-3 text-center">
+<div class="col-4"><div class="bg-dark rounded-3 p-2"><h4 class="text-info mb-0">1</h4><small class="text-secondary">API接続</small></div></div>
+<div class="col-4"><div class="bg-dark rounded-3 p-2"><h4 class="text-success mb-0">342</h4><small class="text-secondary">同期済みデータ</small></div></div>
+<div class="col-4"><div class="bg-dark rounded-3 p-2"><h4 class="text-warning mb-0">1</h4><small class="text-secondary">エラー(今週)</small></div></div>
+</div>
+</div>
+</div>
+<div class="col-lg-6">
+<h5 class="mb-3"><i class="bi bi-code-slash me-2 text-info"></i>リクエスト / レスポンス</h5>
+<div class="card p-3">
+<div class="d-flex gap-2 mb-2">
+<span class="method-badge method-get">GET</span>
+<code class="small text-info">https://api.example.co.jp/v1/products</code>
+</div>
+<ul class="nav nav-tabs nav-tabs-sm mb-2" style="border-color:var(--border-color)">
+<li class="nav-item"><a class="nav-link active bg-transparent text-light border-secondary small" data-bs-toggle="tab" href="#reqTab">リクエスト</a></li>
+<li class="nav-item"><a class="nav-link bg-transparent text-secondary border-0 small" data-bs-toggle="tab" href="#resTab">レスポンス</a></li>
+</ul>
+<div class="tab-content">
+<div class="tab-pane active" id="reqTab">
+<div class="json-display" id="requestJson">{
+  <span class="json-key">"headers"</span>: {
+    <span class="json-key">"Authorization"</span>: <span class="json-string">"Bearer sk-xxxx-xxxx"</span>,
+    <span class="json-key">"Content-Type"</span>: <span class="json-string">"application/json"</span>
+  },
+  <span class="json-key">"params"</span>: {
+    <span class="json-key">"limit"</span>: <span class="json-number">100</span>,
+    <span class="json-key">"offset"</span>: <span class="json-number">0</span>
+  }
+}</div>
+</div>
+<div class="tab-pane" id="resTab">
+<div class="json-display" id="responseJson"><span class="text-secondary">テスト実行ボタンを押してください...</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ===== 竹スタンダード ===== -->
+<div class="tier-content" id="tier-take" style="display:none">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-6">
+<h5 class="mb-3"><i class="bi bi-plug me-2 text-info"></i>API接続パネル（3件）</h5>
+<div class="api-card mb-2">
+<div class="d-flex justify-content-between align-items-center mb-2">
+<div class="d-flex align-items-center gap-2"><span class="status-indicator status-ok"></span><strong class="small">基幹システム</strong></div>
+<div class="d-flex align-items-center gap-2"><span class="small text-secondary me-2">リアルタイム同期</span><div class="sync-toggle active" onclick="toggleSync(this)"></div></div>
+</div>
+<div class="d-flex gap-2 small text-secondary"><span>GET /v1/products</span><span>|</span><span>最終同期: 2分前</span><span>|</span><span class="text-success">正常</span></div>
+</div>
+<div class="api-card mb-2">
+<div class="d-flex justify-content-between align-items-center mb-2">
+<div class="d-flex align-items-center gap-2"><span class="status-indicator status-ok"></span><strong class="small">在庫管理API</strong></div>
+<div class="d-flex align-items-center gap-2"><span class="small text-secondary me-2">リアルタイム同期</span><div class="sync-toggle active" onclick="toggleSync(this)"></div></div>
+</div>
+<div class="d-flex gap-2 small text-secondary"><span>POST /v2/inventory</span><span>|</span><span>最終同期: 5分前</span><span>|</span><span class="text-success">正常</span></div>
+</div>
+<div class="api-card mb-3">
+<div class="d-flex justify-content-between align-items-center mb-2">
+<div class="d-flex align-items-center gap-2"><span class="status-indicator status-warn"></span><strong class="small">会計ソフト連携</strong></div>
+<div class="d-flex align-items-center gap-2"><span class="small text-secondary me-2">リアルタイム同期</span><div class="sync-toggle" onclick="toggleSync(this)"></div></div>
+</div>
+<div class="d-flex gap-2 small text-secondary"><span>GET /api/invoices</span><span>|</span><span>最終同期: 1時間前</span><span>|</span><span class="text-warning">遅延あり</span></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-arrow-left-right me-2 text-info"></i>データ変換マッピング</h5>
+<div class="card p-3 mb-3">
+<div class="d-flex justify-content-between mb-2">
+<small class="text-secondary fw-bold">外部API フィールド</small>
+<small class="text-secondary fw-bold">社内システム フィールド</small>
+</div>
+<div class="mapping-row"><code class="small text-info flex-fill">product_id</code><span class="mapping-arrow"><i class="bi bi-arrow-right"></i></span><code class="small text-success flex-fill text-end">商品コード</code></div>
+<div class="mapping-row"><code class="small text-info flex-fill">product_name</code><span class="mapping-arrow"><i class="bi bi-arrow-right"></i></span><code class="small text-success flex-fill text-end">商品名</code></div>
+<div class="mapping-row"><code class="small text-info flex-fill">unit_price</code><span class="mapping-arrow"><i class="bi bi-arrow-right"></i></span><code class="small text-success flex-fill text-end">単価（税抜）</code></div>
+<div class="mapping-row"><code class="small text-info flex-fill">stock_qty</code><span class="mapping-arrow"><i class="bi bi-arrow-right"></i></span><code class="small text-success flex-fill text-end">在庫数</code></div>
+<div class="mapping-row"><code class="small text-info flex-fill">updated_at</code><span class="mapping-arrow"><i class="bi bi-arrow-right"></i></span><code class="small text-success flex-fill text-end">最終更新日</code></div>
+<button class="btn btn-outline-info btn-sm mt-2"><i class="bi bi-plus-lg me-1"></i>マッピング追加</button>
+</div>
+
+<div class="card p-3 glow-border">
+<div class="d-flex align-items-center gap-2 mb-2"><span class="ai-badge"><i class="bi bi-stars"></i> AI異常検知</span></div>
+<p class="small text-secondary mb-2">データの異常パターンを自動検出してアラートします</p>
+<div class="alert alert-warning py-2 small mb-1" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:#fbbf24">
+<i class="bi bi-exclamation-triangle me-1"></i><strong>異常検知:</strong> 在庫数が通常の3倍の変動を検出（商品コード: MC-5000）
+</div>
+<div class="alert alert-info py-2 small mb-0" style="background:rgba(0,212,255,.1);border-color:rgba(0,212,255,.3);color:var(--accent)">
+<i class="bi bi-info-circle me-1"></i><strong>情報:</strong> 会計APIのレスポンス時間が平均より200ms遅くなっています
+</div>
+</div>
+</div>
+<div class="col-lg-6">
+<h5 class="mb-3"><i class="bi bi-terminal me-2 text-info"></i>APIテスト</h5>
+<div class="card p-3 mb-3">
+<div class="d-flex gap-2 mb-2">
+<select class="form-select form-select-sm bg-dark border-secondary text-light" style="width:80px" id="takeMethod">
+<option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+</select>
+<input type="text" class="form-control form-control-sm bg-dark border-secondary text-light font-monospace" value="https://api.example.co.jp/v1/products" id="takeEndpoint">
+<button class="btn btn-accent btn-sm" onclick="takeTestApi()"><i class="bi bi-play-fill"></i></button>
+</div>
+<div class="json-display" id="takeResponse"><span class="text-secondary">実行ボタンを押してください...</span></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-journal-text me-2 text-info"></i>ログ管理</h5>
+<div class="card p-0" style="max-height:300px;overflow-y:auto">
+<div class="d-flex justify-content-between align-items-center p-2 border-bottom" style="border-color:var(--border-color)!important">
+<div class="d-flex gap-2">
+<select class="form-select form-select-sm bg-dark border-secondary text-light" style="width:auto;font-size:.75rem">
+<option>全て</option><option>SUCCESS</option><option>WARNING</option><option>ERROR</option>
+</select>
+<select class="form-select form-select-sm bg-dark border-secondary text-light" style="width:auto;font-size:.75rem">
+<option>全API</option><option>基幹システム</option><option>在庫管理</option><option>会計ソフト</option>
+</select>
+</div>
+<button class="btn btn-outline-secondary btn-sm" style="font-size:.7rem"><i class="bi bi-download me-1"></i>CSV</button>
+</div>
+<div class="log-entry info"><span class="text-secondary me-2">03/17 09:05</span><span class="badge bg-success me-1" style="font-size:.65rem">基幹</span>同期完了 342件</div>
+<div class="log-entry info"><span class="text-secondary me-2">03/17 09:03</span><span class="badge bg-info me-1" style="font-size:.65rem">在庫</span>同期完了 1,247件</div>
+<div class="log-entry warn"><span class="text-secondary me-2">03/17 09:01</span><span class="badge bg-warning text-dark me-1" style="font-size:.65rem">会計</span>レスポンス遅延 3.8s</div>
+<div class="log-entry info"><span class="text-secondary me-2">03/17 06:00</span><span class="badge bg-success me-1" style="font-size:.65rem">基幹</span>定期同期完了</div>
+<div class="log-entry error"><span class="text-secondary me-2">03/16 15:32</span><span class="badge bg-warning text-dark me-1" style="font-size:.65rem">会計</span>認証エラー - 自動リトライ成功</div>
+<div class="log-entry info"><span class="text-secondary me-2">03/16 09:05</span><span class="badge bg-success me-1" style="font-size:.65rem">基幹</span>同期完了 338件</div>
+<div class="log-entry info"><span class="text-secondary me-2">03/16 09:03</span><span class="badge bg-info me-1" style="font-size:.65rem">在庫</span>同期完了 1,245件</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ===== 松プレミアム ===== -->
+<div class="tier-content" id="tier-matsu" style="display:none">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-7">
+<h5 class="mb-3"><i class="bi bi-diagram-3 me-2 text-info"></i>API接続ダッシュボード（5+）</h5>
+<div class="row g-2 mb-3">
+<div class="col-md-4"><div class="api-card text-center"><span class="status-indicator status-ok pulse-dot me-1"></span><strong class="small d-block">基幹システム</strong><small class="text-success">稼働中</small><div class="mt-1 small text-secondary">99.9% uptime</div></div></div>
+<div class="col-md-4"><div class="api-card text-center"><span class="status-indicator status-ok pulse-dot me-1"></span><strong class="small d-block">在庫管理</strong><small class="text-success">稼働中</small><div class="mt-1 small text-secondary">99.8% uptime</div></div></div>
+<div class="col-md-4"><div class="api-card text-center"><span class="status-indicator status-warn me-1"></span><strong class="small d-block">会計ソフト</strong><small class="text-warning">遅延</small><div class="mt-1 small text-secondary">98.5% uptime</div></div></div>
+<div class="col-md-4"><div class="api-card text-center"><span class="status-indicator status-ok pulse-dot me-1"></span><strong class="small d-block">CRM</strong><small class="text-success">稼働中</small><div class="mt-1 small text-secondary">99.7% uptime</div></div></div>
+<div class="col-md-4"><div class="api-card text-center"><span class="status-indicator status-ok pulse-dot me-1"></span><strong class="small d-block">メール配信</strong><small class="text-success">稼働中</small><div class="mt-1 small text-secondary">100% uptime</div></div></div>
+<div class="col-md-4"><div class="api-card text-center" style="border-style:dashed;cursor:pointer" onclick="alert('新しいAPI接続を追加します')"><i class="bi bi-plus-lg text-secondary d-block" style="font-size:1.5rem"></i><small class="text-secondary">追加</small></div></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-tools me-2 text-info"></i>カスタムAPIビルダー</h5>
+<div class="card p-3 mb-3">
+<div class="d-flex justify-content-between align-items-center mb-2">
+<h6 class="mb-0 small">新規エンドポイント作成</h6>
+<button class="btn btn-outline-info btn-sm" onclick="addEndpoint()"><i class="bi bi-plus-lg me-1"></i>追加</button>
+</div>
+<div id="customEndpoints">
+<div class="endpoint-row">
+<div class="d-flex gap-2 mb-1">
+<select class="form-select form-select-sm bg-dark border-secondary text-light" style="width:80px"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select>
+<input type="text" class="form-control form-control-sm bg-dark border-secondary text-light font-monospace" value="/api/v1/custom/products">
+</div>
+<div class="d-flex gap-2">
+<input type="text" class="form-control form-control-sm bg-dark border-secondary text-light" placeholder="パラメータ" value="category=machinery&status=active" style="font-size:.75rem">
+<button class="btn btn-accent btn-sm" onclick="testCustomEndpoint(this)"><i class="bi bi-play-fill"></i></button>
+</div>
+</div>
+<div class="endpoint-row">
+<div class="d-flex gap-2 mb-1">
+<select class="form-select form-select-sm bg-dark border-secondary text-light" style="width:80px"><option>GET</option><option selected>POST</option></select>
+<input type="text" class="form-control form-control-sm bg-dark border-secondary text-light font-monospace" value="/api/v1/custom/orders">
+</div>
+<div class="d-flex gap-2">
+<input type="text" class="form-control form-control-sm bg-dark border-secondary text-light" placeholder="パラメータ" value='{"product_id":"MC-5000","qty":1}' style="font-size:.75rem">
+<button class="btn btn-accent btn-sm" onclick="testCustomEndpoint(this)"><i class="bi bi-play-fill"></i></button>
+</div>
+</div>
+</div>
+<div class="json-display mt-2" id="customApiResult" style="min-height:60px"><span class="text-secondary">エンドポイントを実行してください...</span></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-bezier2 me-2 text-info"></i>データフロー図</h5>
+<div class="card p-3 mb-3">
+<div class="row g-2 text-center">
+<div class="col-4">
+<div class="flow-box" style="border-color:#22c55e"><i class="bi bi-cloud text-success"></i><br><small>基幹システム</small></div>
+<div class="flow-line" style="margin:0 auto"></div>
+</div>
+<div class="col-4">
+<div class="flow-box" style="border-color:#3b82f6"><i class="bi bi-box text-primary"></i><br><small>在庫管理</small></div>
+<div class="flow-line" style="margin:0 auto"></div>
+</div>
+<div class="col-4">
+<div class="flow-box" style="border-color:#f59e0b"><i class="bi bi-calculator text-warning"></i><br><small>会計ソフト</small></div>
+<div class="flow-line" style="margin:0 auto"></div>
+</div>
+</div>
+<div class="text-center my-2"><div class="flow-box d-inline-block px-4" style="border-color:var(--accent);background:rgba(0,212,255,.05)"><i class="bi bi-stars text-info me-1"></i><strong>AIデータハブ</strong><br><small class="text-secondary">変換・統合・異常検知</small></div></div>
+<div class="row g-2 text-center">
+<div class="col-4">
+<div class="flow-line" style="margin:0 auto"></div>
+<div class="flow-box" style="border-color:#ec4899"><i class="bi bi-people" style="color:#ec4899"></i><br><small>CRM</small></div>
+</div>
+<div class="col-4">
+<div class="flow-line" style="margin:0 auto"></div>
+<div class="flow-box" style="border-color:#7c3aed"><i class="bi bi-envelope" style="color:#7c3aed"></i><br><small>メール配信</small></div>
+</div>
+<div class="col-4">
+<div class="flow-line" style="margin:0 auto"></div>
+<div class="flow-box" style="border-color:#06b6d4"><i class="bi bi-bar-chart" style="color:#06b6d4"></i><br><small>分析DB</small></div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-lg-5">
+<h5 class="mb-3"><i class="bi bi-speedometer me-2 text-info"></i>モニタリングダッシュボード</h5>
+<div class="row g-2 mb-3">
+<div class="col-6"><div class="monitoring-card text-center"><h4 class="text-success mb-0">99.7%</h4><small class="text-secondary">全体稼働率</small></div></div>
+<div class="col-6"><div class="monitoring-card text-center"><h4 class="text-info mb-0">127ms</h4><small class="text-secondary">平均応答時間</small></div></div>
+<div class="col-6"><div class="monitoring-card text-center"><h4 class="text-warning mb-0">45,231</h4><small class="text-secondary">今月のAPI呼出</small></div></div>
+<div class="col-6"><div class="monitoring-card text-center"><h4 class="text-danger mb-0">3</h4><small class="text-secondary">今月のエラー</small></div></div>
+</div>
+
+<div class="card p-3 mb-3">
+<h6 class="small mb-2">API応答時間（24時間）</h6>
+<div class="d-flex gap-1 align-items-end" style="height:80px">
+<div class="flex-fill" style="height:30%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+<div class="flex-fill" style="height:35%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+<div class="flex-fill" style="height:25%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+<div class="flex-fill" style="height:40%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+<div class="flex-fill" style="height:28%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+<div class="flex-fill" style="height:32%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+<div class="flex-fill" style="height:85%;background:rgba(245,158,11,.5);border-radius:2px 2px 0 0" title="会計API遅延"></div>
+<div class="flex-fill" style="height:45%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+<div class="flex-fill" style="height:30%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+<div class="flex-fill" style="height:22%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+<div class="flex-fill" style="height:35%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+<div class="flex-fill" style="height:28%;background:rgba(34,197,94,.5);border-radius:2px 2px 0 0"></div>
+</div>
+<div class="d-flex justify-content-between mt-1"><small class="text-secondary" style="font-size:.6rem">0:00</small><small class="text-secondary" style="font-size:.6rem">12:00</small><small class="text-secondary" style="font-size:.6rem">現在</small></div>
+</div>
+
+<div class="card p-3 glow-border mb-3">
+<div class="d-flex align-items-center gap-2 mb-2"><span class="ai-badge"><i class="bi bi-stars"></i> AI自動復旧</span></div>
+<p class="small text-secondary mb-2">エラー検知時にAIが自動で復旧アクションを実行します</p>
+<div class="log-entry info mb-1"><span class="text-secondary me-2">03/16 15:32</span><span class="text-danger me-1">[DETECT]</span>会計API認証エラー</div>
+<div class="log-entry info mb-1"><span class="text-secondary me-2">03/16 15:32</span><span class="text-info me-1">[AI分析]</span>トークン期限切れと判定</div>
+<div class="log-entry info mb-1"><span class="text-secondary me-2">03/16 15:33</span><span class="text-warning me-1">[自動実行]</span>トークン再取得を実行</div>
+<div class="log-entry info"><span class="text-secondary me-2">03/16 15:33</span><span class="text-success me-1">[復旧完了]</span>接続正常化 - ダウンタイム: 47秒</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function switchTier(tier){
+document.querySelectorAll('.tier-content').forEach(el=>el.style.display='none');
+document.getElementById('tier-'+tier).style.display='block';
+document.querySelectorAll('#tierTabs .nav-link').forEach(btn=>btn.classList.remove('active'));
+document.querySelector(`[data-tier="${tier}"]`).classList.add('active');
+}
+
+function testApiCall(){
+const resEl=document.getElementById('responseJson');
+resEl.innerHTML='<span class="text-info"><i class="bi bi-hourglass-split me-1"></i>リクエスト送信中...</span>';
+document.querySelector('[href="#resTab"]').click();
+setTimeout(()=>{
+resEl.innerHTML=`{
+  <span class="json-key">"status"</span>: <span class="json-number">200</span>,
+  <span class="json-key">"data"</span>: [
+    {
+      <span class="json-key">"product_id"</span>: <span class="json-string">"MC-5000"</span>,
+      <span class="json-key">"product_name"</span>: <span class="json-string">"高性能マシニングセンタ MC-5000"</span>,
+      <span class="json-key">"unit_price"</span>: <span class="json-number">12500000</span>,
+      <span class="json-key">"stock_qty"</span>: <span class="json-number">8</span>,
+      <span class="json-key">"category"</span>: <span class="json-string">"machinery"</span>,
+      <span class="json-key">"updated_at"</span>: <span class="json-string">"2026-03-17T09:00:00Z"</span>
+    },
+    {
+      <span class="json-key">"product_id"</span>: <span class="json-string">"TL-200"</span>,
+      <span class="json-key">"product_name"</span>: <span class="json-string">"CNC旋盤 TL-200"</span>,
+      <span class="json-key">"unit_price"</span>: <span class="json-number">8500000</span>,
+      <span class="json-key">"stock_qty"</span>: <span class="json-number">15</span>,
+      <span class="json-key">"category"</span>: <span class="json-string">"lathe"</span>,
+      <span class="json-key">"updated_at"</span>: <span class="json-string">"2026-03-16T14:30:00Z"</span>
+    }
+  ],
+  <span class="json-key">"total"</span>: <span class="json-number">342</span>,
+  <span class="json-key">"page"</span>: <span class="json-number">1</span>
+}`;
+},1000);
+}
+
+function showAiTransform(){
+const el=document.getElementById('aiTransformResult');
+el.innerHTML='<div class="text-info small mt-2"><i class="bi bi-hourglass-split me-1"></i>AI変換プレビュー生成中...</div>';
+setTimeout(()=>{
+el.innerHTML=`<div class="json-display mt-2" style="font-size:.75rem">{
+  <span class="json-key">"変換前"</span>: { <span class="json-key">"unit_price"</span>: <span class="json-number">12500000</span> },
+  <span class="json-key">"変換後"</span>: {
+    <span class="json-key">"単価_税抜"</span>: <span class="json-number">12,500,000</span>,
+    <span class="json-key">"単価_税込"</span>: <span class="json-number">13,750,000</span>,
+    <span class="json-key">"通貨"</span>: <span class="json-string">"JPY"</span>,
+    <span class="json-key">"フォーマット"</span>: <span class="json-string">"¥12,500,000"</span>
+  },
+  <span class="json-key">"AI注記"</span>: <span class="json-string">"税率10%で自動計算。通貨コード付与"</span>
+}</div>`;
+},1000);
+}
+
+function toggleSync(el){el.classList.toggle('active');}
+
+function takeTestApi(){
+const el=document.getElementById('takeResponse');
+const method=document.getElementById('takeMethod').value;
+const endpoint=document.getElementById('takeEndpoint').value;
+el.innerHTML=`<span class="text-info"><i class="bi bi-hourglass-split me-1"></i>${method} ${endpoint} 実行中...</span>`;
+setTimeout(()=>{
+el.innerHTML=`{
+  <span class="json-key">"status"</span>: <span class="json-number">200</span>,
+  <span class="json-key">"method"</span>: <span class="json-string">"${method}"</span>,
+  <span class="json-key">"endpoint"</span>: <span class="json-string">"${endpoint}"</span>,
+  <span class="json-key">"response_time"</span>: <span class="json-string">"${Math.floor(Math.random()*200+50)}ms"</span>,
+  <span class="json-key">"data"</span>: {
+    <span class="json-key">"items"</span>: <span class="json-number">342</span>,
+    <span class="json-key">"synced"</span>: <span class="json-bool">true</span>,
+    <span class="json-key">"last_sync"</span>: <span class="json-string">"${new Date().toISOString()}"</span>
+  }
+}`;
+},800);
+}
+
+function addEndpoint(){
+const container=document.getElementById('customEndpoints');
+const row=document.createElement('div');row.className='endpoint-row';
+row.innerHTML=`<div class="d-flex gap-2 mb-1"><select class="form-select form-select-sm bg-dark border-secondary text-light" style="width:80px"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select><input type="text" class="form-control form-control-sm bg-dark border-secondary text-light font-monospace" placeholder="/api/v1/custom/..." value="/api/v1/custom/new"></div><div class="d-flex gap-2"><input type="text" class="form-control form-control-sm bg-dark border-secondary text-light" placeholder="パラメータ" style="font-size:.75rem"><button class="btn btn-accent btn-sm" onclick="testCustomEndpoint(this)"><i class="bi bi-play-fill"></i></button></div>`;
+container.appendChild(row);
+}
+
+function testCustomEndpoint(btn){
+const row=btn.closest('.endpoint-row');
+const method=row.querySelector('select').value;
+const path=row.querySelector('input[type="text"]').value;
+const el=document.getElementById('customApiResult');
+el.innerHTML=`<span class="text-info"><i class="bi bi-hourglass-split me-1"></i>${method} ${path} 実行中...</span>`;
+setTimeout(()=>{
+el.innerHTML=`{
+  <span class="json-key">"status"</span>: <span class="json-number">200</span>,
+  <span class="json-key">"method"</span>: <span class="json-string">"${method}"</span>,
+  <span class="json-key">"path"</span>: <span class="json-string">"${path}"</span>,
+  <span class="json-key">"response_time"</span>: <span class="json-string">"${Math.floor(Math.random()*150+30)}ms"</span>,
+  <span class="json-key">"result"</span>: <span class="json-string">"success"</span>,
+  <span class="json-key">"records_affected"</span>: <span class="json-number">${Math.floor(Math.random()*100+1)}</span>
+}`;
+},600);
+}
+</script>
+</body>
+</html>

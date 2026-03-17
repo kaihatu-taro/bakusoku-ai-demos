@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ホームページ制作デモ | 爆速AI開発</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+:root{--bs-body-bg:#0d1117;--bs-body-color:#e6edf3;--accent:#58a6ff;--accent2:#3fb950;--accent3:#f0883e;--gold:#ffd700;--card-bg:#161b22;--border-color:#30363d}
+*{box-sizing:border-box}body{background:var(--bs-body-bg);color:var(--bs-body-color);font-family:'Segoe UI','Hiragino Sans',sans-serif}
+.tier-tabs .nav-link{color:#8b949e;border:1px solid transparent;border-radius:8px 8px 0 0;padding:12px 24px;font-weight:600;font-size:1.05rem;transition:.3s}
+.tier-tabs .nav-link.active{border-color:var(--border-color);border-bottom-color:var(--bs-body-bg)}
+.tier-tabs .nav-link[data-tier="ume"].active{color:#f97583;background:rgba(249,117,131,.08)}
+.tier-tabs .nav-link[data-tier="take"].active{color:var(--accent);background:rgba(88,166,255,.08)}
+.tier-tabs .nav-link[data-tier="matsu"].active{color:var(--gold);background:rgba(255,215,0,.08)}
+.demo-frame{background:var(--card-bg);border:1px solid var(--border-color);border-radius:0 0 12px 12px;min-height:600px;overflow:hidden}
+.badge-tier{font-size:.7rem;padding:4px 8px;border-radius:4px}
+.badge-ume{background:#f97583;color:#000}.badge-take{background:var(--accent);color:#000}.badge-matsu{background:var(--gold);color:#000}
+.header-bar{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:20px 0;text-align:center;border-bottom:1px solid var(--border-color)}
+.price-tag{font-size:1.8rem;font-weight:800}
+.feature-list li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.feature-list li i{margin-right:8px}
+/* Demo site styles */
+.demo-nav{background:#1a1a2e;padding:10px 20px;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--border-color)}
+.demo-nav .logo{font-weight:700;font-size:1.2rem;color:var(--accent)}
+.demo-nav a{color:#8b949e;text-decoration:none;font-size:.9rem;transition:.3s}.demo-nav a:hover,.demo-nav a.active{color:#fff}
+.demo-hero{padding:60px 20px;text-align:center;background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a1a2e 100%)}
+.demo-hero h1{font-size:2rem;font-weight:800;margin-bottom:12px}
+.demo-hero p{color:#8b949e;max-width:500px;margin:0 auto 20px}
+.demo-section{padding:40px 20px}
+.demo-card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:12px;padding:20px;margin-bottom:16px;transition:.3s}
+.demo-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.demo-footer{background:#0a0e14;padding:30px 20px;text-align:center;color:#484f58;font-size:.85rem;border-top:1px solid var(--border-color)}
+.demo-form input,.demo-form textarea,.demo-form select{background:#0d1117;border:1px solid var(--border-color);color:#e6edf3;border-radius:8px;padding:10px 14px;width:100%;margin-bottom:12px}
+.demo-form input:focus,.demo-form textarea:focus{border-color:var(--accent);outline:none}
+.demo-btn{background:var(--accent);color:#000;border:none;padding:10px 28px;border-radius:8px;font-weight:600;cursor:pointer;transition:.3s}
+.demo-btn:hover{background:#79c0ff}
+.chat-widget{position:fixed;bottom:20px;right:20px;z-index:1000}
+.chat-bubble{width:56px;height:56px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 15px rgba(88,166,255,.4);transition:.3s}
+.chat-bubble:hover{transform:scale(1.1)}
+.chat-window{position:absolute;bottom:70px;right:0;width:320px;background:var(--card-bg);border:1px solid var(--border-color);border-radius:12px;display:none;overflow:hidden}
+.chat-window.open{display:block}
+.chat-header{background:#1a1a2e;padding:12px 16px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.chat-messages{height:250px;overflow-y:auto;padding:12px}
+.chat-msg{margin-bottom:10px;padding:8px 12px;border-radius:10px;font-size:.9rem;max-width:85%}
+.chat-msg.bot{background:#1a1a2e;color:#e6edf3}.chat-msg.user{background:var(--accent);color:#000;margin-left:auto}
+.chat-input-area{display:flex;padding:8px;border-top:1px solid var(--border-color)}
+.chat-input-area input{flex:1;background:#0d1117;border:1px solid var(--border-color);color:#fff;padding:8px 12px;border-radius:8px;font-size:.85rem}
+.chat-input-area button{background:var(--accent);border:none;color:#000;padding:8px 12px;border-radius:8px;margin-left:6px;cursor:pointer}
+/* CMS Panel */
+.cms-panel{background:#0d1117;border:1px solid var(--border-color);border-radius:8px;margin:16px;overflow:hidden}
+.cms-sidebar{width:200px;background:#161b22;border-right:1px solid var(--border-color);padding:12px}
+.cms-sidebar a{display:block;color:#8b949e;text-decoration:none;padding:8px 12px;border-radius:6px;font-size:.85rem;margin-bottom:4px}
+.cms-sidebar a:hover,.cms-sidebar a.active{background:rgba(88,166,255,.1);color:var(--accent)}
+.cms-main{flex:1;padding:16px}
+.cms-stat{background:var(--card-bg);border:1px solid var(--border-color);border-radius:8px;padding:16px;text-align:center}
+.cms-stat .num{font-size:1.8rem;font-weight:800;color:var(--accent)}
+/* Blog */
+.blog-card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.blog-card .thumb{height:120px;background:linear-gradient(135deg,#1a1a2e,#2d333b)}
+.blog-card .body{padding:14px}
+.blog-card .date{font-size:.75rem;color:#484f58}
+.blog-card h5{font-size:.95rem;margin:6px 0 8px}
+/* SEO meta display */
+.seo-box{background:#0d1117;border:1px solid var(--border-color);border-radius:8px;padding:14px;margin:8px 16px;font-size:.8rem}
+.seo-box .url{color:var(--accent2)}.seo-box .title-line{color:var(--accent);font-size:1rem;font-weight:600}.seo-box .desc{color:#8b949e}
+/* Multilingual */
+.lang-switch{display:flex;gap:4px}.lang-switch button{background:var(--card-bg);border:1px solid var(--border-color);color:#8b949e;padding:4px 10px;border-radius:4px;font-size:.75rem;cursor:pointer}
+.lang-switch button.active{border-color:var(--accent);color:var(--accent)}
+/* Page nav tabs in demo */
+.page-tabs{display:flex;gap:8px;padding:10px 20px;background:#0d1117;border-bottom:1px solid var(--border-color);flex-wrap:wrap}
+.page-tabs button{background:none;border:1px solid var(--border-color);color:#8b949e;padding:4px 12px;border-radius:6px;font-size:.8rem;cursor:pointer}
+.page-tabs button.active{border-color:var(--accent);color:var(--accent)}
+.subpage{display:none}.subpage.active{display:block}
+/* Analytics */
+.analytics-bar{display:flex;align-items:flex-end;gap:4px;height:80px;padding:0 8px}
+.analytics-bar .bar{background:var(--accent);border-radius:3px 3px 0 0;flex:1;min-width:12px;transition:.3s}
+</style>
+</head>
+<body>
+<div class="header-bar">
+<h2><i class="bi bi-globe2"></i> ホームページ制作デモ</h2>
+<p class="text-secondary mb-0">3つのプランの違いを体験できます</p>
+</div>
+
+<div class="container-fluid" style="max-width:1200px;padding:20px">
+<!-- Tier Tabs -->
+<ul class="nav tier-tabs mb-0" role="tablist">
+<li class="nav-item"><a class="nav-link active" data-tier="ume" data-bs-toggle="tab" href="#ume" role="tab"><i class="bi bi-flower1"></i> 梅ライト<br><small>テンプレート5P</small></a></li>
+<li class="nav-item"><a class="nav-link" data-tier="take" data-bs-toggle="tab" href="#take" role="tab"><i class="bi bi-flower2"></i> 竹スタンダード<br><small>オリジナル10P</small></a></li>
+<li class="nav-item"><a class="nav-link" data-tier="matsu" data-bs-toggle="tab" href="#matsu" role="tab"><i class="bi bi-flower3"></i> 松プレミアム<br><small>フルカスタム20P</small></a></li>
+</ul>
+
+<div class="tab-content">
+<!-- ===== UME ===== -->
+<div class="tab-pane fade show active demo-frame" id="ume" role="tabpanel">
+<div class="demo-nav">
+<span class="logo"><i class="bi bi-house-door"></i> サンプル企業</span>
+<a href="#" class="active" onclick="showUmePage('home');return false">ホーム</a>
+<a href="#" onclick="showUmePage('about');return false">会社概要</a>
+<a href="#" onclick="showUmePage('service');return false">サービス</a>
+<a href="#" onclick="showUmePage('news');return false">お知らせ</a>
+<a href="#" onclick="showUmePage('contact');return false">お問合せ</a>
+<span class="badge badge-tier badge-ume ms-auto">梅ライト</span>
+</div>
+<div id="ume-home" class="subpage active">
+<div class="demo-hero">
+<h1>信頼と品質で未来を創る</h1>
+<p>私たちは30年以上の実績で、お客様のビジネスを支えています。</p>
+<button class="demo-btn">詳しく見る <i class="bi bi-arrow-right"></i></button>
+</div>
+<div class="demo-section">
+<div class="row g-3">
+<div class="col-md-4"><div class="demo-card text-center"><i class="bi bi-gear fs-2 text-info"></i><h5 class="mt-2">製造支援</h5><p class="text-secondary small">最新技術で製造プロセスを最適化します</p></div></div>
+<div class="col-md-4"><div class="demo-card text-center"><i class="bi bi-shield-check fs-2 text-success"></i><h5 class="mt-2">品質管理</h5><p class="text-secondary small">ISO9001準拠の徹底した品質管理体制</p></div></div>
+<div class="col-md-4"><div class="demo-card text-center"><i class="bi bi-people fs-2 text-warning"></i><h5 class="mt-2">人材育成</h5><p class="text-secondary small">次世代を担う技術者の育成に注力</p></div></div>
+</div>
+</div>
+</div>
+<div id="ume-about" class="subpage">
+<div class="demo-section"><h3>会社概要</h3><hr style="border-color:var(--border-color)">
+<table class="table table-dark table-borderless" style="background:transparent"><tr><td class="text-secondary" width="120">会社名</td><td>株式会社サンプル製作所</td></tr><tr><td class="text-secondary">設立</td><td>1995年4月</td></tr><tr><td class="text-secondary">代表者</td><td>山田 太郎</td></tr><tr><td class="text-secondary">所在地</td><td>兵庫県神戸市中央区港島1-2-3</td></tr><tr><td class="text-secondary">従業員数</td><td>85名</td></tr><tr><td class="text-secondary">事業内容</td><td>機械部品の設計・製造・販売</td></tr></table>
+</div></div>
+<div id="ume-service" class="subpage">
+<div class="demo-section"><h3>サービス一覧</h3><div class="row g-3 mt-2">
+<div class="col-md-6"><div class="demo-card"><h5><i class="bi bi-wrench text-info"></i> 精密加工</h5><p class="text-secondary small">CNC旋盤・マシニングセンタによる高精度加工。公差±0.01mm対応。</p></div></div>
+<div class="col-md-6"><div class="demo-card"><h5><i class="bi bi-box-seam text-warning"></i> 組立・検査</h5><p class="text-secondary small">三次元測定機による全数検査。トレーサビリティ完備。</p></div></div>
+<div class="col-md-6"><div class="demo-card"><h5><i class="bi bi-truck text-success"></i> 物流サポート</h5><p class="text-secondary small">国内翌日配送。海外輸出にも対応。</p></div></div>
+<div class="col-md-6"><div class="demo-card"><h5><i class="bi bi-lightbulb text-danger"></i> 技術相談</h5><p class="text-secondary small">設計段階からの技術アドバイス。VE提案で コスト削減。</p></div></div>
+</div></div></div>
+<div id="ume-news" class="subpage">
+<div class="demo-section"><h3>お知らせ</h3>
+<div class="demo-card"><span class="badge bg-info">お知らせ</span> <small class="text-secondary ms-2">2026.03.15</small><p class="mt-2 mb-0">春季展示会に出展いたします（4月10日〜12日・ポートアイランド）</p></div>
+<div class="demo-card"><span class="badge bg-success">採用</span> <small class="text-secondary ms-2">2026.03.01</small><p class="mt-2 mb-0">2027年度新卒採用を開始しました</p></div>
+<div class="demo-card"><span class="badge bg-warning text-dark">休業</span> <small class="text-secondary ms-2">2026.02.20</small><p class="mt-2 mb-0">GW休業のお知らせ：4/29〜5/6</p></div>
+</div></div>
+<div id="ume-contact" class="subpage">
+<div class="demo-section" style="max-width:500px;margin:0 auto"><h3>お問い合わせ</h3>
+<div class="demo-form mt-3">
+<label class="small text-secondary">お名前 *</label><input type="text" placeholder="山田 太郎">
+<label class="small text-secondary">メールアドレス *</label><input type="email" placeholder="info@example.com">
+<label class="small text-secondary">電話番号</label><input type="tel" placeholder="078-000-0000">
+<label class="small text-secondary">お問い合わせ内容 *</label>
+<select><option>製品について</option><option>見積依頼</option><option>採用について</option><option>その他</option></select>
+<label class="small text-secondary">メッセージ *</label><textarea rows="4" placeholder="お気軽にお問い合わせください"></textarea>
+<button class="demo-btn w-100" onclick="alert('送信しました！（デモ）')">送信する <i class="bi bi-send"></i></button>
+</div></div></div>
+<div class="demo-footer">&copy; 2026 株式会社サンプル製作所 All Rights Reserved.</div>
+<!-- Chat Widget (Basic) -->
+<div class="chat-widget" id="ume-chat">
+<div class="chat-window" id="ume-chat-win">
+<div class="chat-header"><span><i class="bi bi-robot"></i> AIチャット</span><span style="cursor:pointer" onclick="toggleChat('ume')">&times;</span></div>
+<div class="chat-messages" id="ume-chat-msgs"><div class="chat-msg bot">こんにちは！何かお手伝いできますか？</div></div>
+<div class="chat-input-area"><input id="ume-chat-input" placeholder="質問を入力..." onkeydown="if(event.key==='Enter')sendChat('ume')"><button onclick="sendChat('ume')"><i class="bi bi-send"></i></button></div>
+</div>
+<div class="chat-bubble" onclick="toggleChat('ume')"><i class="bi bi-chat-dots text-white fs-5"></i></div>
+</div>
+</div>
+
+<!-- ===== TAKE ===== -->
+<div class="tab-pane fade demo-frame" id="take" role="tabpanel">
+<div class="demo-nav">
+<span class="logo" style="color:var(--accent)"><i class="bi bi-building"></i> 神戸精密工業</span>
+<a href="#" class="active" onclick="showTakePage('home');return false">ホーム</a>
+<a href="#" onclick="showTakePage('about');return false">会社概要</a>
+<a href="#" onclick="showTakePage('service');return false">事業内容</a>
+<a href="#" onclick="showTakePage('products');return false">製品紹介</a>
+<a href="#" onclick="showTakePage('blog');return false">ブログ</a>
+<a href="#" onclick="showTakePage('recruit');return false">採用</a>
+<a href="#" onclick="showTakePage('contact');return false">お問合せ</a>
+<span class="badge badge-tier badge-take ms-auto">竹スタンダード</span>
+</div>
+<div class="page-tabs" id="take-pages">
+<button class="active" onclick="showTakePage('home')">ホーム</button>
+<button onclick="showTakePage('about')">会社概要</button>
+<button onclick="showTakePage('service')">事業内容</button>
+<button onclick="showTakePage('products')">製品紹介</button>
+<button onclick="showTakePage('tech')">技術力</button>
+<button onclick="showTakePage('quality')">品質管理</button>
+<button onclick="showTakePage('blog')">ブログ</button>
+<button onclick="showTakePage('recruit')">採用情報</button>
+<button onclick="showTakePage('faq')">よくある質問</button>
+<button onclick="showTakePage('contact')">お問合せ</button>
+</div>
+<!-- SEO Preview -->
+<div class="seo-box" id="take-seo">
+<div class="mb-1"><i class="bi bi-search text-secondary"></i> <small class="text-secondary">SEOプレビュー</small></div>
+<div class="url">https://kobe-seimitsu.co.jp/</div>
+<div class="title-line">神戸精密工業株式会社 | 精密機械部品のリーディングカンパニー</div>
+<div class="desc">CNC精密加工・5軸マシニング対応。自動車・航空宇宙・医療機器向け高精度部品を製造。ISO9001/14001認証取得。</div>
+</div>
+
+<div id="take-home" class="subpage active">
+<div class="demo-hero" style="background:linear-gradient(135deg,#0d1117 0%,#1a1a2e 50%,#0d2137 100%)">
+<h1 style="font-size:2.2rem">精密を極める。<br>未来を創る。</h1>
+<p>航空宇宙・医療機器・自動車。あらゆる産業の精密部品を、最先端技術で製造します。</p>
+<div class="d-flex gap-2 justify-content-center">
+<button class="demo-btn">製品を見る</button>
+<button class="demo-btn" style="background:transparent;border:1px solid var(--accent);color:var(--accent)">お問い合わせ</button>
+</div>
+</div>
+<div class="demo-section">
+<div class="row g-3">
+<div class="col-md-3"><div class="demo-card text-center"><div style="font-size:2rem;font-weight:800;color:var(--accent)">30+</div><div class="text-secondary small">年の実績</div></div></div>
+<div class="col-md-3"><div class="demo-card text-center"><div style="font-size:2rem;font-weight:800;color:var(--accent2)">500+</div><div class="text-secondary small">取引先企業</div></div></div>
+<div class="col-md-3"><div class="demo-card text-center"><div style="font-size:2rem;font-weight:800;color:var(--accent3)">99.8%</div><div class="text-secondary small">品質合格率</div></div></div>
+<div class="col-md-3"><div class="demo-card text-center"><div style="font-size:2rem;font-weight:800;color:var(--gold)">120</div><div class="text-secondary small">名のスタッフ</div></div></div>
+</div>
+</div>
+</div>
+<div id="take-blog" class="subpage">
+<div class="demo-section"><h3><i class="bi bi-journal-text"></i> ブログ</h3>
+<div class="row g-3 mt-2">
+<div class="col-md-4"><div class="blog-card"><div class="thumb" style="background:linear-gradient(135deg,#1a3a5c,#2d333b);display:flex;align-items:center;justify-content:center"><i class="bi bi-cpu fs-1 text-info"></i></div><div class="body"><div class="date">2026.03.14</div><h5>5軸加工機を新規導入しました</h5><p class="text-secondary small mb-0">最新のDMG MORI製5軸マシニングセンタを導入。複雑形状の一括加工が可能に...</p></div></div></div>
+<div class="col-md-4"><div class="blog-card"><div class="thumb" style="background:linear-gradient(135deg,#1a3a2c,#2d333b);display:flex;align-items:center;justify-content:center"><i class="bi bi-award fs-1 text-success"></i></div><div class="body"><div class="date">2026.03.01</div><h5>ISO14001認証を更新</h5><p class="text-secondary small mb-0">環境マネジメントシステムの認証を更新。持続可能な製造体制を強化...</p></div></div></div>
+<div class="col-md-4"><div class="blog-card"><div class="thumb" style="background:linear-gradient(135deg,#3a1a2c,#2d333b);display:flex;align-items:center;justify-content:center"><i class="bi bi-people fs-1 text-warning"></i></div><div class="body"><div class="date">2026.02.15</div><h5>新入社員研修プログラム開始</h5><p class="text-secondary small mb-0">ベテラン技術者による6ヶ月間のOJTプログラム。若手技術者の育成に注力...</p></div></div></div>
+</div></div></div>
+<div id="take-about" class="subpage"><div class="demo-section"><h3>会社概要</h3><p class="text-secondary">オリジナルデザインの会社概要ページです。</p></div></div>
+<div id="take-service" class="subpage"><div class="demo-section"><h3>事業内容</h3><p class="text-secondary">事業内容の詳細ページです。</p></div></div>
+<div id="take-products" class="subpage"><div class="demo-section"><h3>製品紹介</h3><p class="text-secondary">製品カタログページです。</p></div></div>
+<div id="take-tech" class="subpage"><div class="demo-section"><h3>技術力</h3><p class="text-secondary">技術紹介ページです。</p></div></div>
+<div id="take-quality" class="subpage"><div class="demo-section"><h3>品質管理</h3><p class="text-secondary">品質管理体制の紹介ページです。</p></div></div>
+<div id="take-recruit" class="subpage"><div class="demo-section"><h3>採用情報</h3><p class="text-secondary">採用情報ページです。</p></div></div>
+<div id="take-faq" class="subpage"><div class="demo-section"><h3>よくある質問</h3><p class="text-secondary">FAQページです。</p></div></div>
+<div id="take-contact" class="subpage"><div class="demo-section" style="max-width:500px;margin:0 auto"><h3>お問い合わせ</h3>
+<div class="demo-form mt-3">
+<label class="small text-secondary">会社名 *</label><input placeholder="株式会社○○">
+<label class="small text-secondary">ご担当者名 *</label><input placeholder="山田 太郎">
+<label class="small text-secondary">メール *</label><input type="email" placeholder="info@example.com">
+<label class="small text-secondary">お問い合わせ種別</label><select><option>製品について</option><option>見積依頼</option><option>技術相談</option><option>採用</option><option>その他</option></select>
+<label class="small text-secondary">メッセージ *</label><textarea rows="4" placeholder="お問い合わせ内容"></textarea>
+<button class="demo-btn w-100" onclick="alert('送信しました！（デモ）')">送信する</button>
+</div></div></div>
+<div class="demo-footer">&copy; 2026 神戸精密工業株式会社 | <a href="#" class="text-secondary">プライバシーポリシー</a> | <a href="#" class="text-secondary">サイトマップ</a></div>
+<!-- Chat Widget (Advanced) -->
+<div class="chat-widget" id="take-chat">
+<div class="chat-window" id="take-chat-win">
+<div class="chat-header"><span><i class="bi bi-robot"></i> AIチャットボット</span><span style="cursor:pointer" onclick="toggleChat('take')">&times;</span></div>
+<div class="chat-messages" id="take-chat-msgs">
+<div class="chat-msg bot">こんにちは！神戸精密工業のAIアシスタントです。製品情報、見積り、採用について何でもお聞きください。</div>
+</div>
+<div class="chat-input-area"><input id="take-chat-input" placeholder="ご質問をどうぞ..." onkeydown="if(event.key==='Enter')sendChat('take')"><button onclick="sendChat('take')"><i class="bi bi-send"></i></button></div>
+</div>
+<div class="chat-bubble" onclick="toggleChat('take')"><i class="bi bi-chat-dots text-white fs-5"></i></div>
+</div>
+</div>
+
+<!-- ===== MATSU ===== -->
+<div class="tab-pane fade demo-frame" id="matsu" role="tabpanel">
+<div class="demo-nav" style="background:linear-gradient(90deg,#1a1a2e,#2d1a0e)">
+<span class="logo" style="color:var(--gold)"><i class="bi bi-stars"></i> 明石テクノ</span>
+<a href="#" class="active" onclick="showMatsuPage('home');return false">ホーム</a>
+<a href="#" onclick="showMatsuPage('about');return false">企業情報</a>
+<a href="#" onclick="showMatsuPage('products');return false">製品</a>
+<a href="#" onclick="showMatsuPage('blog');return false">ブログ</a>
+<a href="#" onclick="showMatsuPage('cms');return false">CMS管理</a>
+<a href="#" onclick="showMatsuPage('analytics');return false">分析</a>
+<a href="#" onclick="showMatsuPage('contact');return false">お問合せ</a>
+<div class="lang-switch ms-auto me-2">
+<button class="active" onclick="setLang('ja',this)">日本語</button>
+<button onclick="setLang('en',this)">EN</button>
+<button onclick="setLang('zh',this)">中文</button>
+</div>
+<span class="badge badge-tier badge-matsu">松プレミアム</span>
+</div>
+<div class="page-tabs" id="matsu-pages">
+<button class="active" onclick="showMatsuPage('home')">ホーム</button>
+<button onclick="showMatsuPage('about')">企業情報</button>
+<button onclick="showMatsuPage('message')">代表挨拶</button>
+<button onclick="showMatsuPage('history')">沿革</button>
+<button onclick="showMatsuPage('products')">製品一覧</button>
+<button onclick="showMatsuPage('tech')">技術</button>
+<button onclick="showMatsuPage('quality')">品質</button>
+<button onclick="showMatsuPage('environment')">環境</button>
+<button onclick="showMatsuPage('csr')">CSR</button>
+<button onclick="showMatsuPage('blog')">ブログ</button>
+<button onclick="showMatsuPage('news')">ニュース</button>
+<button onclick="showMatsuPage('recruit')">採用</button>
+<button onclick="showMatsuPage('ir')">IR情報</button>
+<button onclick="showMatsuPage('partners')">パートナー</button>
+<button onclick="showMatsuPage('global')">海外拠点</button>
+<button onclick="showMatsuPage('gallery')">ギャラリー</button>
+<button onclick="showMatsuPage('faq')">FAQ</button>
+<button onclick="showMatsuPage('sitemap')">サイトマップ</button>
+<button onclick="showMatsuPage('cms')">CMS管理</button>
+<button onclick="showMatsuPage('contact')">お問合せ</button>
+</div>
+<div class="seo-box">
+<div class="mb-1"><i class="bi bi-search text-secondary"></i> <small class="text-secondary">SEOプレビュー</small> <span class="badge bg-success ms-1" style="font-size:.65rem">Google Analytics連携</span> <span class="badge bg-info ms-1" style="font-size:.65rem">Search Console連携</span></div>
+<div class="url">https://akashi-techno.co.jp/</div>
+<div class="title-line">明石テクノ株式会社 | グローバル精密加工のパイオニア</div>
+<div class="desc">世界15カ国に展開する精密機械部品メーカー。航空宇宙・医療・半導体向け超精密加工。ISO9001/14001/IATF16949認証。</div>
+</div>
+
+<div id="matsu-home" class="subpage active">
+<div class="demo-hero" style="background:linear-gradient(135deg,#0d1117 0%,#1a0d2e 30%,#2d1a0e 70%,#0d1117 100%);padding:80px 20px">
+<div class="lang-content" data-lang="ja">
+<h1 style="font-size:2.5rem">精密の、その先へ。</h1>
+<p style="font-size:1.1rem">世界15カ国・500社以上のパートナーと共に、次世代のモノづくりを実現します。</p>
+</div>
+<div class="lang-content" data-lang="en" style="display:none">
+<h1 style="font-size:2.5rem">Beyond Precision.</h1>
+<p style="font-size:1.1rem">With partners in 15 countries, we deliver next-generation manufacturing solutions.</p>
+</div>
+<div class="lang-content" data-lang="zh" style="display:none">
+<h1 style="font-size:2.5rem">超越精密</h1>
+<p style="font-size:1.1rem">与15个国家的500多家合作伙伴一起实现新一代制造。</p>
+</div>
+<div class="d-flex gap-2 justify-content-center mt-3">
+<button class="demo-btn" style="background:var(--gold);color:#000">製品を見る</button>
+<button class="demo-btn" style="background:transparent;border:1px solid var(--gold);color:var(--gold)">お問い合わせ</button>
+</div>
+</div>
+<div class="demo-section">
+<div class="row g-3">
+<div class="col-md-3"><div class="demo-card text-center" style="border-color:rgba(255,215,0,.2)"><div style="font-size:2.2rem;font-weight:800;color:var(--gold)">15</div><div class="text-secondary small">海外拠点</div></div></div>
+<div class="col-md-3"><div class="demo-card text-center" style="border-color:rgba(255,215,0,.2)"><div style="font-size:2.2rem;font-weight:800;color:var(--gold)">2,500+</div><div class="text-secondary small">製品アイテム</div></div></div>
+<div class="col-md-3"><div class="demo-card text-center" style="border-color:rgba(255,215,0,.2)"><div style="font-size:2.2rem;font-weight:800;color:var(--gold)">99.97%</div><div class="text-secondary small">品質合格率</div></div></div>
+<div class="col-md-3"><div class="demo-card text-center" style="border-color:rgba(255,215,0,.2)"><div style="font-size:2.2rem;font-weight:800;color:var(--gold)">450</div><div class="text-secondary small">名のスタッフ</div></div></div>
+</div>
+</div>
+</div>
+<div id="matsu-cms" class="subpage">
+<div class="p-3"><h4><i class="bi bi-gear"></i> CMS管理パネル</h4></div>
+<div class="cms-panel d-flex" style="min-height:400px">
+<div class="cms-sidebar">
+<div class="small text-secondary mb-2">メニュー</div>
+<a href="#" class="active"><i class="bi bi-speedometer2"></i> ダッシュボード</a>
+<a href="#"><i class="bi bi-file-earmark-text"></i> ページ管理</a>
+<a href="#"><i class="bi bi-journal"></i> ブログ記事</a>
+<a href="#"><i class="bi bi-image"></i> メディア</a>
+<a href="#"><i class="bi bi-people"></i> ユーザー</a>
+<a href="#"><i class="bi bi-envelope"></i> 問合せ</a>
+<a href="#"><i class="bi bi-graph-up"></i> アクセス解析</a>
+<a href="#"><i class="bi bi-palette"></i> デザイン</a>
+<a href="#"><i class="bi bi-translate"></i> 多言語</a>
+<a href="#"><i class="bi bi-sliders"></i> 設定</a>
+</div>
+<div class="cms-main">
+<h5>ダッシュボード</h5>
+<div class="row g-3 mt-2">
+<div class="col-4"><div class="cms-stat"><div class="num">20</div><div class="text-secondary small">公開ページ</div></div></div>
+<div class="col-4"><div class="cms-stat"><div class="num" style="color:var(--accent2)">48</div><div class="text-secondary small">ブログ記事</div></div></div>
+<div class="col-4"><div class="cms-stat"><div class="num" style="color:var(--accent3)">12</div><div class="text-secondary small">未読問合せ</div></div></div>
+</div>
+<h6 class="mt-3">今月のアクセス</h6>
+<div class="analytics-bar">
+<div class="bar" style="height:30%"><div class="small text-center text-secondary" style="font-size:.6rem">月</div></div>
+<div class="bar" style="height:45%"></div>
+<div class="bar" style="height:60%"></div>
+<div class="bar" style="height:55%"></div>
+<div class="bar" style="height:80%"></div>
+<div class="bar" style="height:90%"></div>
+<div class="bar" style="height:70%"></div>
+<div class="bar" style="height:50%"></div>
+<div class="bar" style="height:65%"></div>
+<div class="bar" style="height:75%"></div>
+<div class="bar" style="height:95%;background:var(--gold)"></div>
+<div class="bar" style="height:85%"></div>
+<div class="bar" style="height:60%"></div>
+<div class="bar" style="height:40%"></div>
+</div>
+<div class="mt-3 p-2" style="background:var(--card-bg);border-radius:8px;border:1px solid var(--border-color)">
+<h6 class="small">最近の更新</h6>
+<div class="small text-secondary"><i class="bi bi-clock"></i> 3分前 - トップページを更新しました（管理者）</div>
+<div class="small text-secondary"><i class="bi bi-clock"></i> 1時間前 - ブログ「5軸加工の最新動向」を公開（編集者A）</div>
+<div class="small text-secondary"><i class="bi bi-clock"></i> 3時間前 - 製品ページに新商品3点追加（編集者B）</div>
+</div>
+</div>
+</div>
+</div>
+<div id="matsu-analytics" class="subpage">
+<div class="demo-section"><h3><i class="bi bi-graph-up"></i> アクセス分析</h3>
+<div class="row g-3 mt-2">
+<div class="col-md-3"><div class="cms-stat"><div class="num">15,234</div><div class="text-secondary small">月間PV</div></div></div>
+<div class="col-md-3"><div class="cms-stat"><div class="num" style="color:var(--accent2)">3,421</div><div class="text-secondary small">ユニークユーザー</div></div></div>
+<div class="col-md-3"><div class="cms-stat"><div class="num" style="color:var(--accent3)">2:45</div><div class="text-secondary small">平均滞在時間</div></div></div>
+<div class="col-md-3"><div class="cms-stat"><div class="num" style="color:var(--gold)">32%</div><div class="text-secondary small">直帰率</div></div></div>
+</div>
+<h5 class="mt-4">人気ページ TOP5</h5>
+<div class="demo-card p-2"><div class="d-flex justify-content-between"><span class="small">1. /products/precision-parts</span><span class="small text-info">3,245 PV</span></div></div>
+<div class="demo-card p-2"><div class="d-flex justify-content-between"><span class="small">2. /（トップページ）</span><span class="small text-info">2,891 PV</span></div></div>
+<div class="demo-card p-2"><div class="d-flex justify-content-between"><span class="small">3. /recruit</span><span class="small text-info">1,567 PV</span></div></div>
+<div class="demo-card p-2"><div class="d-flex justify-content-between"><span class="small">4. /blog/5axis-machining</span><span class="small text-info">1,203 PV</span></div></div>
+<div class="demo-card p-2"><div class="d-flex justify-content-between"><span class="small">5. /contact</span><span class="small text-info">987 PV</span></div></div>
+</div></div>
+<div id="matsu-about" class="subpage"><div class="demo-section"><h3>企業情報</h3><p class="text-secondary">フルカスタム企業情報ページ</p></div></div>
+<div id="matsu-message" class="subpage"><div class="demo-section"><h3>代表挨拶</h3><p class="text-secondary">代表メッセージページ</p></div></div>
+<div id="matsu-history" class="subpage"><div class="demo-section"><h3>沿革</h3><p class="text-secondary">会社沿革ページ</p></div></div>
+<div id="matsu-products" class="subpage"><div class="demo-section"><h3>製品一覧</h3><p class="text-secondary">製品カタログページ</p></div></div>
+<div id="matsu-tech" class="subpage"><div class="demo-section"><h3>技術力</h3><p class="text-secondary">技術紹介ページ</p></div></div>
+<div id="matsu-quality" class="subpage"><div class="demo-section"><h3>品質管理</h3><p class="text-secondary">品質管理ページ</p></div></div>
+<div id="matsu-environment" class="subpage"><div class="demo-section"><h3>環境</h3><p class="text-secondary">環境への取組みページ</p></div></div>
+<div id="matsu-csr" class="subpage"><div class="demo-section"><h3>CSR</h3><p class="text-secondary">CSR活動ページ</p></div></div>
+<div id="matsu-blog" class="subpage"><div class="demo-section"><h3>ブログ</h3><p class="text-secondary">ブログ一覧ページ</p></div></div>
+<div id="matsu-news" class="subpage"><div class="demo-section"><h3>ニュース</h3><p class="text-secondary">ニュース一覧ページ</p></div></div>
+<div id="matsu-recruit" class="subpage"><div class="demo-section"><h3>採用情報</h3><p class="text-secondary">採用ページ</p></div></div>
+<div id="matsu-ir" class="subpage"><div class="demo-section"><h3>IR情報</h3><p class="text-secondary">IR情報ページ</p></div></div>
+<div id="matsu-partners" class="subpage"><div class="demo-section"><h3>パートナー</h3><p class="text-secondary">パートナー企業ページ</p></div></div>
+<div id="matsu-global" class="subpage"><div class="demo-section"><h3>海外拠点</h3><p class="text-secondary">海外拠点マップページ</p></div></div>
+<div id="matsu-gallery" class="subpage"><div class="demo-section"><h3>ギャラリー</h3><p class="text-secondary">写真ギャラリーページ</p></div></div>
+<div id="matsu-faq" class="subpage"><div class="demo-section"><h3>FAQ</h3><p class="text-secondary">FAQページ</p></div></div>
+<div id="matsu-sitemap" class="subpage"><div class="demo-section"><h3>サイトマップ</h3><p class="text-secondary">サイトマップページ</p></div></div>
+<div id="matsu-contact" class="subpage"><div class="demo-section" style="max-width:500px;margin:0 auto"><h3>お問い合わせ</h3>
+<div class="demo-form mt-3">
+<label class="small text-secondary">会社名 *</label><input placeholder="株式会社○○">
+<label class="small text-secondary">ご担当者名 *</label><input placeholder="山田 太郎">
+<label class="small text-secondary">メール *</label><input type="email" placeholder="info@example.com">
+<label class="small text-secondary">メッセージ *</label><textarea rows="4" placeholder="お問い合わせ内容"></textarea>
+<button class="demo-btn w-100" style="background:var(--gold);color:#000" onclick="alert('送信しました！（デモ）')">送信する</button>
+</div></div></div>
+<div class="demo-footer">&copy; 2026 明石テクノ株式会社 | Global Precision Manufacturing</div>
+<!-- Multilingual Chat Widget -->
+<div class="chat-widget" id="matsu-chat">
+<div class="chat-window" id="matsu-chat-win">
+<div class="chat-header" style="background:linear-gradient(90deg,#1a1a2e,#2d1a0e)">
+<span><i class="bi bi-stars"></i> AI多言語チャット</span>
+<div class="lang-switch">
+<button class="active" onclick="setChatLang('ja')">日</button>
+<button onclick="setChatLang('en')">EN</button>
+<button onclick="setChatLang('zh')">中</button>
+</div>
+<span style="cursor:pointer" onclick="toggleChat('matsu')">&times;</span>
+</div>
+<div class="chat-messages" id="matsu-chat-msgs"><div class="chat-msg bot">こんにちは！明石テクノのAIアシスタントです。日本語・英語・中国語で対応いたします。何でもお聞きください。</div></div>
+<div class="chat-input-area"><input id="matsu-chat-input" placeholder="ご質問をどうぞ（多言語対応）..." onkeydown="if(event.key==='Enter')sendChat('matsu')"><button onclick="sendChat('matsu')" style="background:var(--gold)"><i class="bi bi-send"></i></button></div>
+</div>
+<div class="chat-bubble" style="background:var(--gold)" onclick="toggleChat('matsu')"><i class="bi bi-chat-dots fs-5" style="color:#000"></i></div>
+</div>
+</div>
+</div><!-- tab-content end -->
+
+<!-- Feature Comparison -->
+<div class="mt-4 p-4" style="background:var(--card-bg);border:1px solid var(--border-color);border-radius:12px">
+<h4 class="text-center mb-3">プラン比較表</h4>
+<table class="table table-dark table-sm" style="background:transparent;font-size:.9rem">
+<thead><tr><th></th><th class="text-center" style="color:#f97583">梅ライト</th><th class="text-center" style="color:var(--accent)">竹スタンダード</th><th class="text-center" style="color:var(--gold)">松プレミアム</th></tr></thead>
+<tbody>
+<tr><td>ページ数</td><td class="text-center">5P</td><td class="text-center">10P</td><td class="text-center">20P</td></tr>
+<tr><td>デザイン</td><td class="text-center">テンプレート</td><td class="text-center">オリジナル</td><td class="text-center">フルカスタム</td></tr>
+<tr><td>お問い合わせフォーム</td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>レスポンシブ</td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>ブログ</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>SEO最適化</td><td class="text-center">基本</td><td class="text-center">メタタグ</td><td class="text-center">SEO+分析</td></tr>
+<tr><td>CMS管理パネル</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>多言語対応</td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-x-lg text-danger"></i></td><td class="text-center"><i class="bi bi-check-lg text-success"></i></td></tr>
+<tr><td>AIチャット</td><td class="text-center">基本</td><td class="text-center">チャットボット</td><td class="text-center">多言語AI</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Page navigation
+function showUmePage(p){document.querySelectorAll('[id^="ume-"]:not([id$="-chat"]):not([id$="-chat-win"]):not([id$="-chat-msgs"]):not([id$="-chat-input"])').forEach(el=>{if(el.classList.contains('subpage'))el.classList.remove('active')});document.getElementById('ume-'+p)?.classList.add('active');document.querySelectorAll('#ume .demo-nav a').forEach((a,i)=>{a.classList.remove('active')});event?.target?.classList?.add('active')}
+
+function showTakePage(p){document.querySelectorAll('[id^="take-"]:not([id$="-chat"]):not([id$="-chat-win"]):not([id$="-chat-msgs"]):not([id$="-chat-input"]):not([id$="-seo"]):not([id$="-pages"])').forEach(el=>{if(el.classList.contains('subpage'))el.classList.remove('active')});document.getElementById('take-'+p)?.classList.add('active');document.querySelectorAll('#take-pages button').forEach(b=>b.classList.remove('active'));event?.target?.classList?.add('active');
+const seoData={home:{url:'/',title:'神戸精密工業株式会社 | 精密機械部品のリーディングカンパニー',desc:'CNC精密加工・5軸マシニング対応。'},blog:{url:'/blog/',title:'ブログ | 神戸精密工業株式会社',desc:'技術情報・企業ニュースを発信中。'},contact:{url:'/contact/',title:'お問い合わせ | 神戸精密工業株式会社',desc:'製品・見積り・技術相談はこちら。'}};
+const s=seoData[p]||{url:'/'+p+'/',title:p+' | 神戸精密工業株式会社',desc:'神戸精密工業の'+p+'ページです。'};
+document.querySelector('#take-seo .url').textContent='https://kobe-seimitsu.co.jp'+s.url;document.querySelector('#take-seo .title-line').textContent=s.title;document.querySelector('#take-seo .desc').textContent=s.desc}
+
+function showMatsuPage(p){document.querySelectorAll('[id^="matsu-"]:not([id$="-chat"]):not([id$="-chat-win"]):not([id$="-chat-msgs"]):not([id$="-chat-input"]):not([id$="-pages"])').forEach(el=>{if(el.classList.contains('subpage'))el.classList.remove('active')});document.getElementById('matsu-'+p)?.classList.add('active');document.querySelectorAll('#matsu-pages button').forEach(b=>b.classList.remove('active'));event?.target?.classList?.add('active')}
+
+// Language switching
+function setLang(lang,btn){document.querySelectorAll('.lang-content').forEach(el=>{el.style.display=el.dataset.lang===lang?'block':'none'});document.querySelectorAll('.lang-switch button').forEach(b=>b.classList.remove('active'));btn?.classList.add('active')}
+function setChatLang(lang){const msgs={'ja':'日本語でお手伝いします。何でもお聞きください。','en':'How can I help you? Feel free to ask in English.','zh':'我可以用中文帮助您。请随时提问。'};const el=document.getElementById('matsu-chat-msgs');el.innerHTML='<div class="chat-msg bot">'+msgs[lang]+'</div>'}
+
+// Chat widget
+function toggleChat(tier){document.getElementById(tier+'-chat-win').classList.toggle('open')}
+const botResponses={ume:['お問い合わせありがとうございます。担当者にお繋ぎします。','営業時間は9:00〜17:00です。','お気軽にお電話でもお問い合わせください。'],take:['ご質問ありがとうございます。','精密加工のお見積りは通常2営業日以内にご回答いたします。','技術仕様についてはカタログをダウンロードいただけます。','ISO9001認証を取得しております。品質管理には万全を期しています。'],matsu:['ありがとうございます。AIが最適な回答を検索しています...','当社の5軸加工は±0.005mmの精度を実現します。詳しくは製品ページをご覧ください。','海外拠点は15カ国にございます。最寄りの拠点をご案内いたします。','多言語対応のカタログをご用意しております。メールでお送りいたしますか？']};
+function sendChat(tier){const input=document.getElementById(tier+'-chat-input');const msg=input.value.trim();if(!msg)return;const msgs=document.getElementById(tier+'-chat-msgs');msgs.innerHTML+='<div class="chat-msg user">'+msg+'</div>';input.value='';msgs.scrollTop=msgs.scrollHeight;setTimeout(()=>{const responses=botResponses[tier];const r=responses[Math.floor(Math.random()*responses.length)];msgs.innerHTML+='<div class="chat-msg bot">'+r+'</div>';msgs.scrollTop=msgs.scrollHeight},800)}
+</script>
+</body>
+</html>

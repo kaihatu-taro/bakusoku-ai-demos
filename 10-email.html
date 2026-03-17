@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>メール自動化デモ | 爆速AI開発ツール</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#00d4ff;--accent2:#7c3aed;--bg-dark:#0a0e1a;--bg-card:#141828;--bg-card2:#1a1f35;--border-color:#2a2f45;--gradient-1:linear-gradient(135deg,#00d4ff,#7c3aed);--gradient-ume:linear-gradient(135deg,#22c55e,#16a34a);--gradient-take:linear-gradient(135deg,#3b82f6,#6366f1);--gradient-matsu:linear-gradient(135deg,#f59e0b,#ef4444)}
+*{font-family:'Noto Sans JP',sans-serif}
+body{background:var(--bg-dark);color:#e2e8f0;min-height:100vh}
+.demo-header{background:linear-gradient(135deg,#0a0e1a 0%,#1a1040 50%,#0a1628 100%);border-bottom:1px solid var(--border-color);padding:1.5rem 0}
+.demo-header h1{font-size:1.5rem;font-weight:900;background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-pills .nav-link{color:#94a3b8;border:1px solid transparent;border-radius:12px;padding:.6rem 1.5rem;font-weight:700;transition:all .3s}
+.nav-pills .nav-link.active.ume{background:var(--gradient-ume);color:#fff}.nav-pills .nav-link.active.take{background:var(--gradient-take);color:#fff}.nav-pills .nav-link.active.matsu{background:var(--gradient-matsu);color:#fff}
+.nav-pills .nav-link:not(.active):hover{border-color:#475569;color:#e2e8f0}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px}
+.glow-border{border:1px solid rgba(0,212,255,.3);box-shadow:0 0 20px rgba(0,212,255,.1)}
+.ai-badge{background:linear-gradient(135deg,#7c3aed,#ec4899);padding:2px 8px;border-radius:8px;font-size:.7rem;font-weight:700;color:#fff}
+.btn-accent{background:var(--gradient-1);border:none;color:#fff;font-weight:700;border-radius:10px}.btn-accent:hover{opacity:.9;color:#fff}
+.template-card{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1rem;cursor:pointer;transition:all .3s}
+.template-card:hover,.template-card.selected{border-color:var(--accent);box-shadow:0 0 15px rgba(0,212,255,.2)}
+.template-card.selected{background:rgba(0,212,255,.05)}
+.counter-box{background:var(--bg-card2);border-radius:12px;padding:1rem;text-align:center}
+.counter-value{font-size:2rem;font-weight:900;background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.progress{height:8px;border-radius:4px;background:var(--bg-card2)}
+.editor-toolbar{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px 12px 0 0;padding:.5rem;display:flex;gap:.25rem;flex-wrap:wrap}
+.editor-toolbar button{background:transparent;border:1px solid var(--border-color);color:#94a3b8;border-radius:6px;padding:4px 8px;font-size:.8rem;cursor:pointer;transition:all .2s}
+.editor-toolbar button:hover{background:rgba(0,212,255,.1);color:var(--accent);border-color:var(--accent)}
+.editor-body{background:var(--bg-dark);border:1px solid var(--border-color);border-top:none;border-radius:0 0 12px 12px;min-height:200px;padding:1rem;color:#e2e8f0;outline:none}
+.segment-chip{display:inline-block;padding:4px 12px;border-radius:20px;font-size:.8rem;cursor:pointer;transition:all .2s;border:1px solid var(--border-color);background:transparent;color:#94a3b8;margin:2px}
+.segment-chip.active{background:rgba(0,212,255,.15);border-color:var(--accent);color:var(--accent)}
+.ab-variant{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1rem}
+.flow-node{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:.75rem;text-align:center;position:relative}
+.flow-arrow{color:var(--accent);font-size:1.5rem;text-align:center;padding:.25rem 0}
+.analytics-bar{height:28px;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:.8rem;color:#fff;font-weight:700;margin-bottom:6px;transition:width .8s ease}
+.stat-card{background:var(--bg-card2);border-radius:12px;padding:1rem;text-align:center}
+.stat-card h3{font-weight:900}
+.delivery-row{padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.9rem}
+.preview-box{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1.5rem;max-height:400px;overflow-y:auto}
+.preview-box .email-subject{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:.5rem}
+.preview-box .email-body{color:#cbd5e1;line-height:1.8}
+.crm-card{background:var(--bg-card2);border:1px solid var(--border-color);border-radius:12px;padding:1rem}
+</style>
+</head>
+<body>
+<div class="demo-header">
+<div class="container">
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+<div><a href="../index.html" class="text-decoration-none text-secondary me-3"><i class="bi bi-arrow-left"></i> 戻る</a><h1 class="d-inline-block mb-0">メール自動化</h1></div>
+<div class="d-flex align-items-center gap-2"><span class="ai-badge"><i class="bi bi-stars"></i> AI搭載</span><span class="text-secondary small">デモ #10</span></div>
+</div>
+</div>
+</div>
+
+<div class="container-fluid py-3">
+<ul class="nav nav-pills justify-content-center gap-2 mb-4" id="tierTabs">
+<li class="nav-item"><button class="nav-link ume active" data-tier="ume" onclick="switchTier('ume')"><i class="bi bi-flower1 me-1"></i>梅ライト</button></li>
+<li class="nav-item"><button class="nav-link take" data-tier="take" onclick="switchTier('take')"><i class="bi bi-tree me-1"></i>竹スタンダード</button></li>
+<li class="nav-item"><button class="nav-link matsu" data-tier="matsu" onclick="switchTier('matsu')"><i class="bi bi-gem me-1"></i>松プレミアム</button></li>
+</ul>
+
+<!-- ===== 梅ライト ===== -->
+<div class="tier-content" id="tier-ume">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-7">
+<h5 class="mb-3"><i class="bi bi-envelope me-2 text-info"></i>テンプレート選択（5種類）</h5>
+<div class="row g-2 mb-4" id="umeTemplates">
+<div class="col-6"><div class="template-card selected" onclick="selectTemplate(this,0)"><i class="bi bi-megaphone text-info d-block mb-1" style="font-size:1.5rem"></i><strong class="small">新商品のご案内</strong><small class="text-secondary d-block">製品リリース通知</small></div></div>
+<div class="col-6"><div class="template-card" onclick="selectTemplate(this,1)"><i class="bi bi-calendar-event text-success d-block mb-1" style="font-size:1.5rem"></i><strong class="small">セミナー招待</strong><small class="text-secondary d-block">イベント案内</small></div></div>
+<div class="col-6"><div class="template-card" onclick="selectTemplate(this,2)"><i class="bi bi-gift text-warning d-block mb-1" style="font-size:1.5rem"></i><strong class="small">キャンペーン告知</strong><small class="text-secondary d-block">セール・割引情報</small></div></div>
+<div class="col-6"><div class="template-card" onclick="selectTemplate(this,3)"><i class="bi bi-newspaper text-danger d-block mb-1" style="font-size:1.5rem"></i><strong class="small">ニュースレター</strong><small class="text-secondary d-block">月次情報配信</small></div></div>
+<div class="col-6"><div class="template-card" onclick="selectTemplate(this,4)"><i class="bi bi-heart text-pink d-block mb-1" style="font-size:1.5rem;color:#ec4899"></i><strong class="small">お礼メール</strong><small class="text-secondary d-block">購入後フォロー</small></div></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-send me-2 text-info"></i>一括送信フォーム</h5>
+<div class="card p-3 mb-3">
+<div class="mb-2"><label class="form-label small">件名</label><input type="text" class="form-control bg-dark border-secondary text-light" id="umeSubject" value="【新商品】高性能マシニングセンタ MC-5000のご案内"></div>
+<div class="mb-2"><label class="form-label small">送信先リスト</label><input type="text" class="form-control bg-dark border-secondary text-light" placeholder="CSVファイルまたはメールアドレス" value="顧客リストA（342件）"></div>
+<div class="mb-3"><label class="form-label small">送信予定日時</label><input type="datetime-local" class="form-control bg-dark border-secondary text-light" value="2026-03-18T09:00"></div>
+<div class="d-flex justify-content-between align-items-center">
+<button class="btn btn-accent" onclick="simulateSend('ume')"><i class="bi bi-send me-1"></i>送信予約</button>
+<div id="umeSendResult"></div>
+</div>
+</div>
+
+<div class="card p-3 glow-border mb-3">
+<div class="d-flex align-items-center gap-2 mb-2"><span class="ai-badge"><i class="bi bi-stars"></i> AI件名最適化</span></div>
+<p class="small text-secondary mb-2">AIが開封率の高い件名を提案します</p>
+<button class="btn btn-outline-info btn-sm mb-2" onclick="generateSubjects()"><i class="bi bi-magic me-1"></i>件名を最適化</button>
+<div id="aiSubjects"></div>
+</div>
+</div>
+<div class="col-lg-5">
+<h5 class="mb-3"><i class="bi bi-eye me-2 text-info"></i>プレビュー</h5>
+<div class="preview-box mb-3" id="umePreview">
+<div class="text-center mb-3" style="background:linear-gradient(135deg,#1a1f35,#0a1628);padding:1.5rem;border-radius:8px">
+<div style="font-size:2rem;font-weight:900;color:var(--accent)">SMILE70</div>
+<small class="text-secondary">テクノロジーで未来を創る</small>
+</div>
+<div class="email-subject">【新商品】高性能マシニングセンタ MC-5000のご案内</div>
+<div class="email-body">
+<p>いつもお世話になっております。<br>合同会社SMILE70です。</p>
+<p>この度、最新の高性能マシニングセンタ「MC-5000」を発売いたしました。</p>
+<p><strong>主な特徴:</strong></p>
+<ul>
+<li>加工精度 ±0.001mm</li>
+<li>5軸同時制御</li>
+<li>AI予知保全機能搭載</li>
+<li>消費電力30%削減</li>
+</ul>
+<p>詳細はWebサイトをご覧ください。<br>デモ機のご見学も承っております。</p>
+<p style="color:#94a3b8;font-size:.8rem;margin-top:2rem">────────────────<br>合同会社SMILE70<br>TEL: 078-XXX-XXXX</p>
+</div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-speedometer2 me-2 text-info"></i>配信状況</h5>
+<div class="counter-box mb-3">
+<div class="counter-value" id="umeCounter">237 / 1,000</div>
+<small class="text-secondary">今月の配信数 / 月間上限</small>
+<div class="progress mt-2"><div class="progress-bar" style="width:23.7%;background:var(--gradient-1)"></div></div>
+</div>
+<h5 class="mb-3"><i class="bi bi-table me-2 text-info"></i>配信レポート</h5>
+<div class="card p-0">
+<table class="table table-dark table-sm mb-0" style="border-radius:16px;overflow:hidden">
+<thead><tr><th>日時</th><th>対象</th><th>送信</th><th>開封率</th><th>状態</th></tr></thead>
+<tbody>
+<tr><td>3/15</td><td>顧客A</td><td>342</td><td>24.3%</td><td><span class="badge bg-success">完了</span></td></tr>
+<tr><td>3/10</td><td>見込B</td><td>189</td><td>31.2%</td><td><span class="badge bg-success">完了</span></td></tr>
+<tr><td>3/05</td><td>全体</td><td>521</td><td>18.7%</td><td><span class="badge bg-success">完了</span></td></tr>
+<tr><td>3/01</td><td>VIP</td><td>87</td><td>42.1%</td><td><span class="badge bg-success">完了</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ===== 竹スタンダード ===== -->
+<div class="tier-content" id="tier-take" style="display:none">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-7">
+<h5 class="mb-3"><i class="bi bi-pencil-square me-2 text-info"></i>テンプレートエディタ（無制限）</h5>
+<div class="card p-3 mb-3">
+<div class="d-flex justify-content-between align-items-center mb-2">
+<select class="form-select form-select-sm bg-dark border-secondary text-light" style="width:auto" id="takeTemplateSelect" onchange="loadTakeTemplate()">
+<option>新商品のご案内</option><option>セミナー招待</option><option>キャンペーン告知</option><option>ニュースレター</option><option>お礼メール</option><option>フォローアップ</option><option>アンケート依頼</option>
+</select>
+<button class="btn btn-outline-info btn-sm" onclick="alert('新しいテンプレートを作成しました')"><i class="bi bi-plus-lg me-1"></i>新規作成</button>
+</div>
+<div class="mb-2"><label class="form-label small">件名</label><input type="text" class="form-control bg-dark border-secondary text-light" id="takeSubject" value="【新商品】高性能マシニングセンタ MC-5000のご案内"></div>
+<div class="editor-toolbar">
+<button onclick="execCmd('bold')"><i class="bi bi-type-bold"></i></button>
+<button onclick="execCmd('italic')"><i class="bi bi-type-italic"></i></button>
+<button onclick="execCmd('underline')"><i class="bi bi-type-underline"></i></button>
+<button onclick="execCmd('strikethrough')"><i class="bi bi-type-strikethrough"></i></button>
+<span class="border-start border-secondary mx-1"></span>
+<button onclick="execCmd('justifyLeft')"><i class="bi bi-text-left"></i></button>
+<button onclick="execCmd('justifyCenter')"><i class="bi bi-text-center"></i></button>
+<button onclick="execCmd('justifyRight')"><i class="bi bi-text-right"></i></button>
+<span class="border-start border-secondary mx-1"></span>
+<button onclick="execCmd('insertUnorderedList')"><i class="bi bi-list-ul"></i></button>
+<button onclick="execCmd('insertOrderedList')"><i class="bi bi-list-ol"></i></button>
+<span class="border-start border-secondary mx-1"></span>
+<button onclick="insertVar()" title="変数挿入"><i class="bi bi-braces"></i> 変数</button>
+<button class="ms-auto" style="background:rgba(124,58,237,.2);border-color:#7c3aed;color:#c084fc" onclick="aiGenerateBody()"><i class="bi bi-stars me-1"></i>AI本文生成</button>
+</div>
+<div class="editor-body" contenteditable="true" id="takeEditor">
+<p>いつもお世話になっております。<br>{{company_name}} の {{sender_name}} です。</p>
+<p>この度、最新の高性能マシニングセンタ「MC-5000」を発売いたしました。</p>
+<p><strong>主な特徴:</strong></p>
+<ul>
+<li>加工精度 ±0.001mm</li>
+<li>5軸同時制御</li>
+<li>AI予知保全機能搭載</li>
+</ul>
+<p>{{customer_name}} 様のご要望に合わせたカスタマイズも承っております。<br>ぜひお気軽にお問い合わせください。</p>
+</div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-people me-2 text-info"></i>セグメント選択</h5>
+<div class="card p-3 mb-3">
+<div class="mb-2 d-flex flex-wrap gap-1" id="segments">
+<span class="segment-chip active" onclick="toggleSegment(this)">全顧客 (1,247)</span>
+<span class="segment-chip" onclick="toggleSegment(this)">新規 (189)</span>
+<span class="segment-chip" onclick="toggleSegment(this)">VIP (87)</span>
+<span class="segment-chip" onclick="toggleSegment(this)">製造業 (432)</span>
+<span class="segment-chip" onclick="toggleSegment(this)">商社 (156)</span>
+<span class="segment-chip" onclick="toggleSegment(this)">休眠 (203)</span>
+</div>
+<div class="d-flex justify-content-between align-items-center mt-2">
+<small class="text-secondary">選択中: <span id="selectedSegment">全顧客 (1,247件)</span></small>
+<button class="btn btn-accent btn-sm" onclick="simulateSend('take')"><i class="bi bi-send me-1"></i>送信予約</button>
+</div>
+<div id="takeSendResult" class="mt-2"></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-shuffle me-2 text-info"></i>A/Bテスト設定</h5>
+<div class="row g-3">
+<div class="col-md-6">
+<div class="ab-variant">
+<h6 class="text-info mb-2">パターンA（50%）</h6>
+<input type="text" class="form-control form-control-sm bg-dark border-secondary text-light mb-2" value="【新商品】MC-5000のご案内">
+<small class="text-secondary">開封率: <strong class="text-success">計測中...</strong></small>
+</div>
+</div>
+<div class="col-md-6">
+<div class="ab-variant">
+<h6 class="text-warning mb-2">パターンB（50%）</h6>
+<input type="text" class="form-control form-control-sm bg-dark border-secondary text-light mb-2" value="加工精度が10倍向上！新型MC-5000">
+<small class="text-secondary">開封率: <strong class="text-success">計測中...</strong></small>
+</div>
+</div>
+</div>
+</div>
+<div class="col-lg-5">
+<div class="counter-box mb-3">
+<div class="counter-value">1,892 / 10,000</div>
+<small class="text-secondary">今月の配信数 / 月間上限</small>
+<div class="progress mt-2"><div class="progress-bar" style="width:18.9%;background:var(--gradient-take)"></div></div>
+</div>
+<div class="card p-3 mb-3 glow-border">
+<div class="d-flex align-items-center gap-2 mb-2"><span class="ai-badge"><i class="bi bi-stars"></i> AI本文生成</span></div>
+<p class="small text-secondary mb-2">キーワードから自動で本文を生成します</p>
+<input type="text" class="form-control form-control-sm bg-dark border-secondary text-light mb-2" placeholder="キーワード: 新商品, マシニングセンタ, 高精度" id="aiKeywords">
+<button class="btn btn-outline-info btn-sm" onclick="aiGenerateBody()"><i class="bi bi-magic me-1"></i>本文を生成</button>
+<div id="aiBodyResult" class="mt-2"></div>
+</div>
+<h5 class="mb-3"><i class="bi bi-table me-2 text-info"></i>配信レポート</h5>
+<div class="card p-0">
+<table class="table table-dark table-sm mb-0" style="border-radius:16px;overflow:hidden">
+<thead><tr><th>日時</th><th>件名</th><th>送信</th><th>開封</th><th>クリック</th></tr></thead>
+<tbody>
+<tr><td>3/15</td><td>MC-5000案内A</td><td>623</td><td>28.4%</td><td>8.2%</td></tr>
+<tr><td>3/15</td><td>MC-5000案内B</td><td>624</td><td>34.1%</td><td>11.5%</td></tr>
+<tr><td>3/10</td><td>セミナー招待</td><td>432</td><td>31.2%</td><td>15.3%</td></tr>
+<tr><td>3/05</td><td>月次NL</td><td>1247</td><td>22.8%</td><td>6.7%</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ===== 松プレミアム ===== -->
+<div class="tier-content" id="tier-matsu" style="display:none">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-7">
+<h5 class="mb-3"><i class="bi bi-diagram-3 me-2 text-info"></i>シナリオ配信フロー</h5>
+<div class="card p-3 mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3">
+<select class="form-select form-select-sm bg-dark border-secondary text-light" style="width:auto">
+<option>新規顧客フォローアップ</option><option>休眠顧客掘り起こし</option><option>セミナー後フォロー</option><option>購入後サポート</option>
+</select>
+<button class="btn btn-outline-info btn-sm"><i class="bi bi-plus-lg me-1"></i>新規シナリオ</button>
+</div>
+<div class="flow-node"><i class="bi bi-flag text-success me-1"></i><strong>トリガー:</strong> 問い合わせフォーム送信</div>
+<div class="flow-arrow"><i class="bi bi-arrow-down"></i></div>
+<div class="flow-node"><i class="bi bi-envelope text-info me-1"></i><strong>即時:</strong> お礼メール送信<br><small class="text-secondary">テンプレート: 問い合わせお礼</small></div>
+<div class="flow-arrow"><i class="bi bi-arrow-down"></i><small class="text-secondary ms-2">3日後</small></div>
+<div class="flow-node"><i class="bi bi-question-circle text-warning me-1"></i><strong>条件分岐:</strong> メール開封した？<br>
+<div class="d-flex justify-content-center gap-3 mt-2">
+<div class="text-center"><small class="text-success">YES →</small><br><small>資料送付メール</small></div>
+<div class="text-center"><small class="text-danger">NO →</small><br><small>リマインドメール</small></div>
+</div>
+</div>
+<div class="flow-arrow"><i class="bi bi-arrow-down"></i><small class="text-secondary ms-2">7日後</small></div>
+<div class="flow-node"><i class="bi bi-envelope text-info me-1"></i><strong>フォロー:</strong> 商談アポイント案内<br><small class="text-secondary">テンプレート: 商談案内</small></div>
+<div class="flow-arrow"><i class="bi bi-arrow-down"></i><small class="text-secondary ms-2">14日後</small></div>
+<div class="flow-node"><i class="bi bi-trophy text-warning me-1"></i><strong>ゴール:</strong> 商談成立 or 次回アクション設定</div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-link-45deg me-2 text-info"></i>CRM連携パネル</h5>
+<div class="row g-3 mb-3">
+<div class="col-md-6"><div class="crm-card"><div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-database text-info" style="font-size:1.5rem"></i><div><strong class="small">Salesforce</strong><br><span class="badge bg-success">接続中</span></div></div><small class="text-secondary">顧客データ: 3,456件同期済み</small></div></div>
+<div class="col-md-6"><div class="crm-card"><div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-kanban text-warning" style="font-size:1.5rem"></i><div><strong class="small">HubSpot</strong><br><span class="badge bg-success">接続中</span></div></div><small class="text-secondary">商談パイプライン連携</small></div></div>
+<div class="col-md-6"><div class="crm-card"><div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-chat-dots text-success" style="font-size:1.5rem"></i><div><strong class="small">LINE公式</strong><br><span class="badge bg-success">接続中</span></div></div><small class="text-secondary">友だち: 1,234人</small></div></div>
+<div class="col-md-6"><div class="crm-card"><div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-shop text-danger" style="font-size:1.5rem"></i><div><strong class="small">ECサイト</strong><br><span class="badge bg-warning text-dark">設定中</span></div></div><small class="text-secondary">購買データ連携準備中</small></div></div>
+</div>
+
+<div class="card p-3 mb-3 glow-border">
+<div class="d-flex align-items-center gap-2 mb-2"><span class="ai-badge"><i class="bi bi-stars"></i> AI配信時間最適化</span></div>
+<p class="small text-secondary mb-2">過去の開封データからセグメント別の最適配信時間を算出</p>
+<button class="btn btn-outline-info btn-sm mb-2" onclick="aiOptimizeTime()"><i class="bi bi-clock me-1"></i>最適時間を分析</button>
+<div id="aiTimeResult"></div>
+</div>
+</div>
+<div class="col-lg-5">
+<div class="counter-box mb-3">
+<div class="counter-value">12,847 / 50,000</div>
+<small class="text-secondary">今月の配信数 / 月間上限</small>
+<div class="progress mt-2"><div class="progress-bar" style="width:25.7%;background:var(--gradient-matsu)"></div></div>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-graph-up me-2 text-info"></i>開封・クリック分析</h5>
+<div class="card p-3 mb-3">
+<h6 class="small mb-2">チャネル別開封率</h6>
+<div class="mb-1"><small class="text-secondary">メール</small><div class="analytics-bar" style="width:72%;background:var(--gradient-1)">28.4%</div></div>
+<div class="mb-1"><small class="text-secondary">LINE</small><div class="analytics-bar" style="width:90%;background:linear-gradient(135deg,#22c55e,#16a34a)">68.2%</div></div>
+<div class="mb-3"><small class="text-secondary">SMS</small><div class="analytics-bar" style="width:55%;background:linear-gradient(135deg,#f59e0b,#ef4444)">45.1%</div></div>
+<h6 class="small mb-2">時間帯別開封率</h6>
+<div class="d-flex gap-1 align-items-end" style="height:100px">
+<div class="flex-fill text-center"><div style="height:20%;background:rgba(0,212,255,.3);border-radius:4px 4px 0 0"></div><small class="text-secondary" style="font-size:.6rem">6</small></div>
+<div class="flex-fill text-center"><div style="height:45%;background:rgba(0,212,255,.4);border-radius:4px 4px 0 0"></div><small class="text-secondary" style="font-size:.6rem">8</small></div>
+<div class="flex-fill text-center"><div style="height:85%;background:rgba(0,212,255,.7);border-radius:4px 4px 0 0"></div><small class="text-secondary" style="font-size:.6rem">10</small></div>
+<div class="flex-fill text-center"><div style="height:60%;background:rgba(0,212,255,.5);border-radius:4px 4px 0 0"></div><small class="text-secondary" style="font-size:.6rem">12</small></div>
+<div class="flex-fill text-center"><div style="height:70%;background:rgba(0,212,255,.6);border-radius:4px 4px 0 0"></div><small class="text-secondary" style="font-size:.6rem">14</small></div>
+<div class="flex-fill text-center"><div style="height:50%;background:rgba(0,212,255,.4);border-radius:4px 4px 0 0"></div><small class="text-secondary" style="font-size:.6rem">16</small></div>
+<div class="flex-fill text-center"><div style="height:30%;background:rgba(0,212,255,.3);border-radius:4px 4px 0 0"></div><small class="text-secondary" style="font-size:.6rem">18</small></div>
+<div class="flex-fill text-center"><div style="height:15%;background:rgba(0,212,255,.2);border-radius:4px 4px 0 0"></div><small class="text-secondary" style="font-size:.6rem">20</small></div>
+</div>
+</div>
+
+<div class="row g-3 mb-3">
+<div class="col-6"><div class="stat-card"><h3 class="text-info">28.4%</h3><small class="text-secondary">平均開封率</small></div></div>
+<div class="col-6"><div class="stat-card"><h3 class="text-success">11.2%</h3><small class="text-secondary">平均クリック率</small></div></div>
+<div class="col-6"><div class="stat-card"><h3 class="text-warning">¥2.4M</h3><small class="text-secondary">メール経由売上</small></div></div>
+<div class="col-6"><div class="stat-card"><h3 class="text-danger">0.3%</h3><small class="text-secondary">配信停止率</small></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const templates=[
+{subject:'【新商品】高性能マシニングセンタ MC-5000のご案内',body:'<p>いつもお世話になっております。</p><p>この度、最新の高性能マシニングセンタ「MC-5000」を発売いたしました。</p><p><strong>主な特徴:</strong></p><ul><li>加工精度 ±0.001mm</li><li>5軸同時制御</li><li>AI予知保全機能搭載</li></ul>'},
+{subject:'【ご招待】最新技術セミナーのご案内',body:'<p>お世話になっております。</p><p>下記の日程でセミナーを開催いたします。</p><p><strong>日時:</strong> 2026年4月15日(火) 14:00〜16:00<br><strong>場所:</strong> オンライン（Zoom）<br><strong>テーマ:</strong> AI×製造業の最新トレンド</p>'},
+{subject:'【期間限定】春の特別キャンペーンのお知らせ',body:'<p>いつもご愛顧いただきありがとうございます。</p><p>3月末まで特別キャンペーンを実施中です！</p><p><strong>対象商品 20%OFF</strong></p><ul><li>MC-3000シリーズ</li><li>CNC旋盤 TL-200</li><li>消耗品全品</li></ul>'},
+{subject:'【月刊ニュース】SMILE70 3月号',body:'<p>いつもお世話になっております。</p><p>今月のトピックス:</p><ol><li>新工場稼働開始のお知らせ</li><li>ISO14001認証取得</li><li>展示会出展レポート</li></ol>'},
+{subject:'【御礼】ご購入ありがとうございました',body:'<p>この度はMC-5000をご購入いただき、誠にありがとうございました。</p><p>ご不明な点がございましたら、お気軽にお問い合わせください。</p><p>今後とも宜しくお願いいたします。</p>'}
+];
+
+function switchTier(tier){
+document.querySelectorAll('.tier-content').forEach(el=>el.style.display='none');
+document.getElementById('tier-'+tier).style.display='block';
+document.querySelectorAll('#tierTabs .nav-link').forEach(btn=>btn.classList.remove('active'));
+document.querySelector(`[data-tier="${tier}"]`).classList.add('active');
+}
+
+function selectTemplate(el,idx){
+document.querySelectorAll('#umeTemplates .template-card').forEach(c=>c.classList.remove('selected'));
+el.classList.add('selected');
+document.getElementById('umeSubject').value=templates[idx].subject;
+const preview=document.getElementById('umePreview');
+preview.querySelector('.email-subject').textContent=templates[idx].subject;
+preview.querySelector('.email-body').innerHTML=templates[idx].body;
+}
+
+function generateSubjects(){
+const el=document.getElementById('aiSubjects');
+el.innerHTML='<div class="text-info small"><i class="bi bi-hourglass-split me-1"></i>AI分析中...</div>';
+setTimeout(()=>{
+el.innerHTML=`
+<div class="list-group list-group-flush">
+<button class="list-group-item list-group-item-action bg-transparent border-secondary text-light small" onclick="applySubject(this)"><i class="bi bi-lightning text-warning me-1"></i>加工精度10倍向上！新型MC-5000のご案内 <span class="badge bg-success ms-1">推奨</span></button>
+<button class="list-group-item list-group-item-action bg-transparent border-secondary text-light small" onclick="applySubject(this)"><i class="bi bi-star text-info me-1"></i>【限定公開】製造コスト30%削減を実現する新技術</button>
+<button class="list-group-item list-group-item-action bg-transparent border-0 text-light small" onclick="applySubject(this)"><i class="bi bi-graph-up-arrow text-success me-1"></i>生産性が劇的に変わる！MC-5000を特別価格でご提供</button>
+</div>`;
+},1000);
+}
+function applySubject(btn){
+const text=btn.textContent.replace('推奨','').trim().replace(/^[^\s]+\s/,'');
+document.getElementById('umeSubject').value=text;
+}
+
+function simulateSend(tier){
+const el=document.getElementById(tier+'SendResult');
+el.innerHTML='<span class="text-info small"><i class="bi bi-hourglass-split me-1"></i>送信処理中...</span>';
+setTimeout(()=>{el.innerHTML='<span class="text-success small"><i class="bi bi-check-circle me-1"></i>送信予約が完了しました！</span>';},1200);
+}
+
+function execCmd(cmd){document.execCommand(cmd,false,null);}
+function insertVar(){
+const v=prompt('変数名を選択:\n1. {{customer_name}} - 顧客名\n2. {{company_name}} - 会社名\n3. {{sender_name}} - 送信者名\n4. {{product_name}} - 商品名','{{customer_name}}');
+if(v)document.execCommand('insertText',false,v);
+}
+
+function toggleSegment(el){
+document.querySelectorAll('.segment-chip').forEach(c=>c.classList.remove('active'));
+el.classList.add('active');
+document.getElementById('selectedSegment').textContent=el.textContent+'件';
+}
+
+function aiGenerateBody(){
+const el=document.getElementById('aiBodyResult');
+el.innerHTML='<div class="text-info small"><i class="bi bi-hourglass-split me-1"></i>AI生成中...</div>';
+setTimeout(()=>{
+el.innerHTML=`<div class="card p-2 mt-1" style="background:rgba(124,58,237,.1);border-color:rgba(124,58,237,.3)"><p class="small mb-1"><strong>AI生成結果:</strong></p><p class="small mb-0">お世話になっております。この度、従来比10倍の加工精度を実現した最新型マシニングセンタ「MC-5000」をご案内いたします。5軸同時制御とAI予知保全により、ダウンタイムを最小限に抑えながら高品質な加工を実現します。<br><br>現在、初回導入キャンペーンとして特別価格でご提供中です。詳細資料をお送りいたしますので、ぜひご検討ください。</p></div>`;
+},1500);
+}
+
+function loadTakeTemplate(){/* placeholder */}
+
+function aiOptimizeTime(){
+const el=document.getElementById('aiTimeResult');
+el.innerHTML='<div class="text-info small"><i class="bi bi-hourglass-split me-1"></i>過去データ分析中...</div>';
+setTimeout(()=>{
+el.innerHTML=`<div class="card p-2 mt-1" style="background:rgba(124,58,237,.1);border-color:rgba(124,58,237,.3)">
+<p class="small mb-1"><strong>AI分析結果:</strong></p>
+<table class="table table-dark table-sm mb-0 small">
+<tr><td>製造業顧客</td><td class="text-success fw-bold">火曜 10:00</td><td>開封率+12%</td></tr>
+<tr><td>商社</td><td class="text-success fw-bold">水曜 14:00</td><td>開封率+8%</td></tr>
+<tr><td>VIP顧客</td><td class="text-success fw-bold">月曜 9:00</td><td>開封率+15%</td></tr>
+</table></div>`;
+},1200);
+}
+</script>
+</body>
+</html>
